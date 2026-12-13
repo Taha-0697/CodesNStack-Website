@@ -444,11 +444,11 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
         name: 'Google Ads',
         color: 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/20',
         icon: (
-          <svg className="w-3.5 h-3.5 inline mr-1" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.35 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.35 24 12 24z" />
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
           </svg>
         )
       };
@@ -499,7 +499,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       )}
 
       {/* Header Banner */}
-      <div className="glass-panel p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 shadow-xl relative overflow-hidden text-slate-900 dark:text-white">
+      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 shadow-sm relative overflow-hidden text-slate-900 dark:text-white">
         <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
@@ -511,7 +511,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Omnichannel Marketing & Ad Campaign Hub
             </h2>
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-2xl mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-2xl mt-1.5 leading-relaxed">
               Create, run, schedule, and orchestrate paid campaigns & organic content across{' '}
               <strong className="text-blue-700 dark:text-sky-300 font-bold">Google Ads</strong>,{' '}
               <strong className="text-indigo-800 dark:text-indigo-300 font-bold">Meta Ads</strong>,{' '}
@@ -521,7 +521,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
           </div>
 
           {/* Quick Metrics Capsule */}
-          <div className="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-white/5 backdrop-blur-md p-3 rounded-2xl border border-slate-200 dark:border-white/10">
+          <div className="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-white/5 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 shrink-0">
             <div className="px-3 py-1 border-r border-slate-200 dark:border-white/10">
               <span className="block text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase font-semibold">Active Budget</span>
               <span className="text-base font-bold text-emerald-700 dark:text-emerald-400">${totalDailyBudget}/day</span>
@@ -610,7 +610,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       {/* SUBTAB 1: UNIFIED CAMPAIGN MANAGER                        */}
       {/* ========================================================= */}
       {activeSubTab === 'campaigns' && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           
           {/* Controls Bar */}
           <div className="glass-panel p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
@@ -816,10 +816,10 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* Left Column: Form Inputs (7 Cols) */}
-            <div className="lg:col-span-7 glass-panel p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-sky-400">
+            <div className="lg:col-span-7 glass-panel p-6 sm:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-sky-400">
                     <Share2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -837,138 +837,154 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                 </span>
               </div>
 
-              {/* Target Platforms Multi-Select */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold mb-1.5">
-                  Distribute Across Networks
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
-                    { id: 'Google Ads', name: 'Google Ads', color: 'border-blue-500/50 text-blue-400' },
-                    { id: 'Meta Ads', name: 'Meta (FB / IG)', color: 'border-indigo-500/50 text-indigo-400' },
-                    { id: 'LinkedIn', name: 'LinkedIn B2B', color: 'border-sky-500/50 text-sky-400' },
-                    { id: 'X', name: '𝕏 Twitter', color: 'border-slate-400/50 text-slate-200' }
-                  ].map(platform => {
-                    const isSelected = composerForm.platforms.includes(platform.id);
-                    return (
-                      <button
-                        key={platform.id}
-                        type="button"
-                        onClick={() => {
-                          setComposerForm(prev => ({
-                            ...prev,
-                            platforms: isSelected
-                              ? prev.platforms.filter(p => p !== platform.id)
-                              : [...prev.platforms, platform.id]
-                          }));
-                        }}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                          isSelected
-                            ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
-                            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
-                        }`}
-                      >
-                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                        <span>{platform.name}</span>
-                      </button>
-                    );
-                  })}
+              {/* Block 1: Target Networks & Copy */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  1. Target Networks &amp; Copy
                 </div>
-              </div>
 
-              {/* Headline */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold mb-1">
-                  Ad / Post Headline
-                </label>
-                <input
-                  type="text"
-                  value={composerForm.headline}
-                  onChange={e => setComposerForm({ ...composerForm, headline: e.target.value })}
-                  placeholder="e.g. Engineering High-Performance Web ERPs & Custom .NET Portals"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white"
-                />
-              </div>
-
-              {/* Body Copy */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold">
-                    Creative Ad Copy / Content
-                  </label>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {composerForm.copy.length} chars
-                  </span>
-                </div>
-                <textarea
-                  rows={4}
-                  value={composerForm.copy}
-                  onChange={e => setComposerForm({ ...composerForm, copy: e.target.value })}
-                  placeholder="Draft your promotional text..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white leading-relaxed"
-                />
-              </div>
-
-              {/* Media URL & CTA Button */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Target Platforms Multi-Select */}
                 <div>
-                  <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold mb-1">
-                    Visual Media / Thumbnail URL
+                  <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold mb-1.5">
+                    Distribute Across Networks
                   </label>
-                  <input
-                    type="text"
-                    value={composerForm.mediaUrl}
-                    onChange={e => setComposerForm({ ...composerForm, mediaUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold mb-1">
-                    Call To Action Button Label
-                  </label>
-                  <select
-                    value={composerForm.ctaText}
-                    onChange={e => setComposerForm({ ...composerForm, ctaText: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white cursor-pointer"
-                  >
-                    <option value="Book Architecture Review">Book Architecture Review</option>
-                    <option value="Claim Free Audit">Claim Free Audit</option>
-                    <option value="Learn More">Learn More</option>
-                    <option value="Contact Engineers">Contact Engineers</option>
-                    <option value="Explore Solutions">Explore Solutions</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Destination URL */}
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-slate-400 font-semibold mb-1">
-                  Destination Target Link
-                </label>
-                <input
-                  type="text"
-                  value={composerForm.targetUrl}
-                  onChange={e => setComposerForm({ ...composerForm, targetUrl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                />
-              </div>
-
-              {/* Schedule / Immediate Toggle */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-indigo-500" />
-                  <div>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white block">
-                      Automated Scheduler
-                    </span>
-                    <span className="text-[10px] text-slate-500">
-                      Release simultaneously across selected platform timezones.
-                    </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { id: 'Google Ads', name: 'Google Ads', color: 'border-blue-500/50 text-blue-400' },
+                      { id: 'Meta Ads', name: 'Meta (FB / IG)', color: 'border-indigo-500/50 text-indigo-400' },
+                      { id: 'LinkedIn', name: 'LinkedIn B2B', color: 'border-sky-500/50 text-sky-400' },
+                      { id: 'X', name: '𝕏 Twitter', color: 'border-slate-400/50 text-slate-200' }
+                    ].map(platform => {
+                      const isSelected = composerForm.platforms.includes(platform.id);
+                      return (
+                        <button
+                          key={platform.id}
+                          type="button"
+                          onClick={() => {
+                            setComposerForm(prev => ({
+                              ...prev,
+                              platforms: isSelected
+                                ? prev.platforms.filter(p => p !== platform.id)
+                                : [...prev.platforms, platform.id]
+                            }));
+                          }}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                            isSelected
+                              ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
+                          <span>{platform.name}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* Headline */}
+                <div>
+                  <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                    Ad / Post Headline
+                  </label>
+                  <input
+                    type="text"
+                    value={composerForm.headline}
+                    onChange={e => setComposerForm({ ...composerForm, headline: e.target.value })}
+                    placeholder="e.g. Engineering High-Performance Web ERPs & Custom .NET Portals"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white"
+                  />
+                </div>
+
+                {/* Body Copy */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold">
+                      Creative Ad Copy / Content
+                    </label>
+                    <span className="text-[10px] font-mono text-slate-400">
+                      {composerForm.copy.length} chars
+                    </span>
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={composerForm.copy}
+                    onChange={e => setComposerForm({ ...composerForm, copy: e.target.value })}
+                    placeholder="Draft your promotional text..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Block 2: Creative Media & CTA */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  2. Creative Media &amp; CTA
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                      Visual Media / Thumbnail URL
+                    </label>
+                    <input
+                      type="text"
+                      value={composerForm.mediaUrl}
+                      onChange={e => setComposerForm({ ...composerForm, mediaUrl: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                      Call To Action Button Label
+                    </label>
+                    <select
+                      value={composerForm.ctaText}
+                      onChange={e => setComposerForm({ ...composerForm, ctaText: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white cursor-pointer"
+                    >
+                      <option value="Book Architecture Review">Book Architecture Review</option>
+                      <option value="Claim Free Audit">Claim Free Audit</option>
+                      <option value="Learn More">Learn More</option>
+                      <option value="Contact Engineers">Contact Engineers</option>
+                      <option value="Explore Solutions">Explore Solutions</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                    Destination Target Link
+                  </label>
+                  <input
+                    type="text"
+                    value={composerForm.targetUrl}
+                    onChange={e => setComposerForm({ ...composerForm, targetUrl: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Block 3: Schedule & Publish */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  3. Schedule &amp; Publish
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                        Automated Scheduler
+                      </span>
+                      <span className="text-[10px] text-slate-500">
+                        Release simultaneously across selected platform timezones.
+                      </span>
+                    </div>
+                  </div>
+
                   <input
                     type="datetime-local"
                     value={composerForm.scheduledDateTime}
@@ -976,27 +992,26 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                     className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-800 dark:text-slate-200"
                   />
                 </div>
-              </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => handlePublishComposerPost(true)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Clock className="w-4 h-4" />
-                  <span>Schedule Post</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-700/60">
+                  <button
+                    type="button"
+                    onClick={() => handlePublishComposerPost(true)}
+                    className="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Clock className="w-4 h-4" />
+                    <span>Schedule Post</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => handlePublishComposerPost(false)}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Publish to {composerForm.platforms.length} Platforms Now</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePublishComposerPost(false)}
+                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Publish to {composerForm.platforms.length} Platforms Now</span>
+                  </button>
+                </div>
               </div>
 
             </div>

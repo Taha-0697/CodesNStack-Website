@@ -53,12 +53,19 @@ export interface MarqueeSettings {
 
 export interface CaseStudy {
   id: string;
+  slug?: string;
   title: string;
   categoryTag: string;
   serviceField: ServiceField;
   summary: string;
+  challenge?: string;
+  solution?: string;
   outcomeHighlight: string;
+  impactMetrics?: string[];
+  techStack?: string[];
+  linkedProjectId?: string;
   imageUrl: string;
+  websiteUrl?: string;
   storyUrl: string;
   client: string;
   industry: string;
@@ -71,19 +78,10 @@ export interface CaseStudy {
   order: number;
 }
 
-export interface CaseStudiesSettings {
-  eyebrowLabel: string;
-  headingText: string;
-  subtitleText: string;
-  primaryCtaText: string;
-  secondaryCtaText: string;
-}
-
 const STORAGE_KEYS = {
   LOGOS: 'codesnstack_b2b_logos_v5',
   MARQUEE_SETTINGS: 'codesnstack_b2b_marquee_settings_v5',
   CASE_STUDIES: 'codesnstack_b2b_casestudies_v5',
-  CASE_STUDIES_SETTINGS: 'codesnstack_b2b_casestudies_settings_v5',
 };
 
 // Automatic legacy cleanup: purge any old version keys or entries containing legacy names
@@ -239,142 +237,6 @@ export const DEFAULT_MARQUEE_SETTINGS: MarqueeSettings = {
   headingText: 'Trusted by engineering and operations leaders worldwide'
 };
 
-// Default Case Studies covering all 7 core service fields
-export const DEFAULT_CASE_STUDIES: CaseStudy[] = [
-  {
-    id: 'cs-medpulse-clinical-erp',
-    title: 'MedPulse Clinical Operations & Multi-Branch Patient Workflow ERP',
-    categoryTag: 'CUSTOM .NET WEB ERP · HEALTHCARE',
-    serviceField: 'Custom Web ERP (.NET Core)',
-    summary: 'Orchestrated patient billing, electronic health records (EHR), lab orders, and pharmacy inventory across 18 specialty medical facilities in the UAE into an ultra-low latency C# .NET Core and Next.js portal.',
-    outcomeHighlight: '99.99% system uptime across 18 clinics with sub-100ms prescription processing and compliant HIPAA/MOH audit logs.',
-    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'MedPulse Health Systems',
-    industry: 'Healthcare Operations',
-    isHero: true,
-    isStacked: false,
-    order: 1
-  },
-  {
-    id: 'cs-odoo-warehouse-rescue',
-    title: 'Multi-Warehouse Inventory & Supply Chain Consolidation on Odoo 17',
-    categoryTag: 'ODOO RESCUE · DIGITAL SERVICES',
-    serviceField: 'Odoo Enterprise & Python Bridges',
-    summary: 'A GCC distribution group with 14 regional fulfillment depots suffered critical inventory desynchronization and audit bottlenecks across legacy ERP silos. CodesNStack engineered a high-concurrency Odoo 17 Enterprise pipeline with bidirectional MSSQL inventory bridges and real-time barcode telemetry.',
-    outcomeHighlight: 'Reduced inter-warehouse reconciliation cycles by 83% while eliminating over $420,000 in redundant stock bloat within the first 90 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Vanguard Global Logistics',
-    industry: 'Supply Chain & Distribution',
-    isHero: false,
-    isStacked: true,
-    stackedPosition: 1,
-    order: 2
-  },
-  {
-    id: 'cs-respos-franchise-engine',
-    title: 'Respos Real-Time Restaurant & Franchise Inventory Management System',
-    categoryTag: 'NEXT.JS & .NET CORE · HIGH-THROUGHPUT POS',
-    serviceField: 'Custom Web Apps & REST APIs',
-    summary: 'Replaced rigid proprietary POS terminals with a progressive web application back-ended by ASP.NET Web APIs and Redis cache clusters, handling multi-branch recipe costing and live table telemetry.',
-    outcomeHighlight: 'Processed 2.4M monthly orders with zero latency spikes across GCC franchise outlets during peak Ramadan evening rushes.',
-    imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Respos International Franchises',
-    industry: 'Retail & Hospitality',
-    isHero: false,
-    isStacked: true,
-    stackedPosition: 2,
-    order: 3
-  },
-  {
-    id: 'cs-vanguard-custom-tms',
-    title: 'Vanguard Global Fleet Telemetry & Customs Brokerage Mobile Suite',
-    categoryTag: 'FLUTTER & FASTAPI · MOBILE TELEMETRICS',
-    serviceField: 'Custom Mobile Apps (iOS, Android & Flutter)',
-    summary: 'Engineered a high-performance cross-border driver mobile app in Flutter and Python FastAPI, handling live geolocation tracking, offline bill-of-lading (e-BOL) signatures, and automated customs checkpoint notifications.',
-    outcomeHighlight: 'Accelerated cross-border clearing times from 36 hours down to 4.2 hours with automated compliance filings across 1,200 commercial haulers.',
-    imageUrl: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Vanguard Freight Network',
-    industry: 'Freight & Transportation',
-    isHero: false,
-    isStacked: false,
-    order: 4
-  },
-  {
-    id: 'cs-cogniflow-agentic-ai',
-    title: 'CogniFlow Enterprise RAG & Autonomous Document Intelligence Pipeline',
-    categoryTag: 'PYTHON FASTAPI, LLMS & PGVECTOR · AGENTIC AI',
-    serviceField: 'AI Integrations, LLMs & Agentic Automation',
-    summary: 'Developed an autonomous agentic ingestion pipeline using LlamaIndex, pgvector, and local enterprise LLM inference to automatically classify, extract, and reconcile cross-entity commercial contracts and complex financial statements.',
-    outcomeHighlight: 'Indexed 1.8M regulatory filing pages with sub-second semantic retrieval, slashing due-diligence review cycles by 78%.',
-    imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Meridian Capital Assets',
-    industry: 'Asset Management & Private Equity',
-    isHero: false,
-    isStacked: false,
-    order: 5
-  },
-  {
-    id: 'cs-apex-cloud-sre',
-    title: 'Apex High-Availability SRE Infrastructure & Zero-Downtime Kubernetes Failover',
-    categoryTag: 'KUBERNETES & TERRAFORM · SRE CLUSTER',
-    serviceField: '24/7 Server Management & Cloud DevOps',
-    summary: 'Architected and maintain a 24/7 mission-critical multi-region EKS cluster with automated Istio traffic management, zero-loss database read replicas, and 24/7 dedicated SRE incident triage.',
-    outcomeHighlight: 'Sustained 99.999% SLA availability across multi-region AWS and Azure hybrid clusters under sudden 10x traffic bursts.',
-    imageUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Apex Industrial Automations',
-    industry: 'Industrial IoT & Manufacturing',
-    isHero: false,
-    isStacked: false,
-    order: 6
-  },
-  {
-    id: 'cs-zenith-erp-modernization',
-    title: 'Legacy AS400 & On-Prem Oracle to Cloud-Native PostgreSQL Event-Driven Migration',
-    categoryTag: 'KAFKA & MSSQL · ZERO-DOWNTIME CUTOVER',
-    serviceField: 'ERP Modernization & System Integration',
-    summary: 'Decommissioned a 19-year-old monolithic legacy database by introducing Apache Kafka event sourcing, CDC (Change Data Capture), and synchronized cloud-native microservices without interrupting operational plant floor scheduling.',
-    outcomeHighlight: 'Migrated 12 million transactional records without a single minute of plant production stoppage or financial ledger reconciliation gap.',
-    imageUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'Zenith Petrochem Operations',
-    industry: 'Energy & Refining',
-    isHero: false,
-    isStacked: false,
-    order: 7
-  },
-  {
-    id: 'cs-codesnstack-flow-suite',
-    title: 'CodesNStack Flow™ Enterprise ERP & Autonomous Operations Suite',
-    categoryTag: '.NET 9 CORE, REACT 19 & REDIS · PROPRIETARY SUITE',
-    serviceField: 'Proprietary Suite',
-    summary: 'Turnkey proprietary operations and resource planning suite engineered for mid-to-large enterprises. Integrates supply chain inventory, real-time banking rails, and automated multi-branch financial ledgers with 100% intellectual property ownership and zero recurring per-seat licensing fees.',
-    outcomeHighlight: 'Turnkey deployment in under 14 days, 100% IP ownership, and sub-35ms live telemetry across 45+ enterprise distribution nodes.',
-    imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
-    storyUrl: '#contact',
-    client: 'CodesNStack Software Assets',
-    industry: 'Enterprise Software & Supply Chain',
-    isHero: false,
-    isStacked: false,
-    isProprietary: true,
-    demoProductName: 'CodesNStack Flow™ Enterprise Suite',
-    order: 8
-  }
-];
-
-export const DEFAULT_CASE_STUDIES_SETTINGS: CaseStudiesSettings = {
-  eyebrowLabel: 'PROVEN DELIVERABLES',
-  headingText: 'Enterprise Case Studies & Operational Outcomes',
-  subtitleText: 'Deep-dive into verified engineering achievements across custom .NET ERPs, Odoo bridges, mobile telematics, and 24/7 mission-critical infrastructures.',
-  primaryCtaText: 'Discuss My System Architecture →',
-  secondaryCtaText: 'Calculate Project Cost →'
-};
-
 // Helper: Broadcast state update event across window
 function broadcastUpdate() {
   if (typeof window !== 'undefined') {
@@ -507,49 +369,61 @@ export function toggleLogoActive(id: string): void {
 // ----------------------------------------------------------------------
 
 export function getCaseStudies(): CaseStudy[] {
-  if (typeof window === 'undefined') return DEFAULT_CASE_STUDIES;
+  if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.CASE_STUDIES);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.CASE_STUDIES, JSON.stringify(DEFAULT_CASE_STUDIES));
-      return DEFAULT_CASE_STUDIES;
-    }
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_CASE_STUDIES;
+    return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     console.error('Failed to load case studies from localStorage:', err);
-    return DEFAULT_CASE_STUDIES;
+    return [];
   }
+}
+
+export const OTHERS_SERVICE_PREFIX = 'Others: ';
+
+export function parseServicesField(serviceField?: string | null): string[] {
+  if (!serviceField) return [];
+  return String(serviceField)
+    .split('|')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+export function serializeServicesField(selected: string[], customOtherText?: string): string {
+  const cleaned = selected
+    .map(s => s.trim())
+    .filter(s => s && s !== 'Others' && !s.startsWith(OTHERS_SERVICE_PREFIX));
+
+  const hasOthers = selected.some(
+    s => s === 'Others' || s.startsWith(OTHERS_SERVICE_PREFIX)
+  );
+  if (hasOthers) {
+    const custom = (customOtherText || '').trim();
+    cleaned.push(custom ? `${OTHERS_SERVICE_PREFIX}${custom}` : 'Others');
+  }
+
+  return cleaned.join(' | ') || SERVICE_FIELDS[0];
+}
+
+export function caseStudyMatchesService(cs: CaseStudy, targetService: string): boolean {
+  const list = parseServicesField(cs.serviceField);
+  if (list.includes(targetService)) return true;
+  if (targetService === 'Others') {
+    return list.some(s => s === 'Others' || s.startsWith(OTHERS_SERVICE_PREFIX));
+  }
+  return cs.serviceField === targetService;
 }
 
 export function getCaseStudiesByService(serviceField: ServiceField): CaseStudy[] {
   const all = getCaseStudies();
-  return all.filter(cs => cs.serviceField === serviceField);
+  return all.filter(cs => caseStudyMatchesService(cs, serviceField));
 }
 
 export function saveCaseStudies(caseStudies: CaseStudy[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEYS.CASE_STUDIES, JSON.stringify(caseStudies));
-  broadcastUpdate();
-}
-
-export function getCaseStudiesSettings(): CaseStudiesSettings {
-  if (typeof window === 'undefined') return DEFAULT_CASE_STUDIES_SETTINGS;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.CASE_STUDIES_SETTINGS);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.CASE_STUDIES_SETTINGS, JSON.stringify(DEFAULT_CASE_STUDIES_SETTINGS));
-      return DEFAULT_CASE_STUDIES_SETTINGS;
-    }
-    return { ...DEFAULT_CASE_STUDIES_SETTINGS, ...JSON.parse(raw) };
-  } catch (err) {
-    return DEFAULT_CASE_STUDIES_SETTINGS;
-  }
-}
-
-export function saveCaseStudiesSettings(settings: CaseStudiesSettings): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(STORAGE_KEYS.CASE_STUDIES_SETTINGS, JSON.stringify(settings));
   broadcastUpdate();
 }
 
@@ -591,11 +465,115 @@ export function assignStackedCaseStudy(id: string, position: 1 | 2): void {
   }).catch(() => {});
 }
 
+export function extractCaseStudyWebsiteUrl(cs: {
+  websiteUrl?: string | null;
+  storyUrl?: string | null;
+}): string | undefined {
+  const candidates = [cs.websiteUrl, cs.storyUrl];
+  for (const raw of candidates) {
+    const trimmed = typeof raw === 'string' ? raw.trim() : '';
+    if (trimmed && /^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+  }
+  return undefined;
+}
+
+export function getCaseStudyByIdOrSlug(idOrSlug: string | null | undefined): CaseStudy | undefined {
+  if (!idOrSlug) return undefined;
+  const list = getCaseStudies();
+  const normalized = idOrSlug.trim().toLowerCase();
+  return list.find(
+    cs =>
+      cs.id === idOrSlug ||
+      cs.linkedProjectId === idOrSlug ||
+      (cs.slug && cs.slug.toLowerCase() === normalized) ||
+      cs.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') === normalized
+  );
+}
+
+export function openCaseStudyPage(caseStudyId: string): void {
+  if (typeof window === 'undefined' || !caseStudyId) return;
+  window.dispatchEvent(
+    new CustomEvent('codesnstack_open_case_study', { detail: { projectId: caseStudyId } })
+  );
+}
+
+const LINKED_PROJECT_PREFIX = 'project:';
+
+function extractLinkedProjectId(metrics: unknown): string | undefined {
+  if (!Array.isArray(metrics)) return undefined;
+  const entry = metrics.find(
+    (m): m is string => typeof m === 'string' && m.startsWith(LINKED_PROJECT_PREFIX)
+  );
+  return entry ? entry.slice(LINKED_PROJECT_PREFIX.length).trim() || undefined : undefined;
+}
+
+function stripLinkedProjectMetric(metrics: unknown): string[] {
+  if (!Array.isArray(metrics)) return [];
+  return metrics.filter(
+    (m): m is string => typeof m === 'string' && !m.startsWith(LINKED_PROJECT_PREFIX)
+  );
+}
+
+function mergeLinkedProjectMetric(metrics: string[] | undefined, linkedProjectId?: string): string[] {
+  const clean = stripLinkedProjectMetric(metrics);
+  const id = linkedProjectId?.trim();
+  return id ? [`${LINKED_PROJECT_PREFIX}${id}`, ...clean] : clean;
+}
+
+export function findLinkedCaseStudyForProject(project: {
+  id: string;
+  title?: string | { en?: string; ar?: string };
+  client?: string;
+}): CaseStudy | undefined {
+  const list = getCaseStudies();
+  const byId = list.find(cs => cs.linkedProjectId === project.id);
+  if (byId) return byId;
+
+  const projectTitle = (
+    typeof project.title === 'object' ? project.title?.en : project.title || ''
+  )
+    .trim()
+    .toLowerCase();
+  if (!projectTitle) return undefined;
+
+  return list.find(cs => cs.title.trim().toLowerCase() === projectTitle);
+}
+
+export function getDefaultTechStackForService(serviceField: ServiceField | string): string[] {
+  switch (serviceField) {
+    case 'Custom Web ERP (.NET Core)':
+      return ['.NET Core', 'C#', 'Next.js', 'PostgreSQL', 'Redis'];
+    case 'Odoo Enterprise & Python Bridges':
+      return ['Odoo Enterprise', 'Python', 'PostgreSQL', 'MSSQL Bridge', 'Docker'];
+    case 'Custom Web Apps & REST APIs':
+      return ['React / Next.js', 'ASP.NET Web API', 'TypeScript', 'Redis'];
+    case 'Custom Mobile Apps (iOS, Android & Flutter)':
+      return ['Flutter', 'iOS & Android', 'Python FastAPI', 'PostgreSQL'];
+    case 'AI Integrations, LLMs & Agentic Automation':
+      return ['Python FastAPI', 'LLMs / RAG', 'pgvector', 'LlamaIndex'];
+    case '24/7 Server Management & Cloud DevOps':
+      return ['Kubernetes', 'Terraform', 'AWS / Azure', 'Istio', 'Grafana'];
+    case 'ERP Modernization & System Integration':
+      return ['Apache Kafka', 'PostgreSQL', 'CDC', 'Microservices'];
+    case 'Proprietary Suite':
+      return ['.NET 9 Core', 'React 19', 'Redis', 'PostgreSQL'];
+    default:
+      return ['Enterprise Architecture', 'REST APIs', 'Cloud Native'];
+  }
+}
+
 export function addCaseStudy(cs: Omit<CaseStudy, 'id' | 'order' | 'isHero' | 'isStacked'>): CaseStudy {
   const current = getCaseStudies();
+  const resolvedWebsiteUrl = extractCaseStudyWebsiteUrl(cs);
+  const cleanMetrics = stripLinkedProjectMetric(cs.impactMetrics);
   const newCs: CaseStudy = {
     ...cs,
     id: `cs-${Date.now()}`,
+    impactMetrics: cleanMetrics,
+    websiteUrl: resolvedWebsiteUrl,
+    storyUrl: resolvedWebsiteUrl || cs.storyUrl || '#contact',
     isHero: false,
     isStacked: false,
     order: current.length + 1
@@ -606,7 +584,11 @@ export function addCaseStudy(cs: Omit<CaseStudy, 'id' | 'order' | 'isHero' | 'is
   fetch('/api/b2b/casestudies', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newCs),
+    body: JSON.stringify({
+      ...newCs,
+      coverImageUrl: newCs.imageUrl,
+      impactMetrics: mergeLinkedProjectMetric(cleanMetrics, newCs.linkedProjectId),
+    }),
   })
     .then(res => (res.ok ? res.json() : null))
     .then(created => {
@@ -622,13 +604,55 @@ export function addCaseStudy(cs: Omit<CaseStudy, 'id' | 'order' | 'isHero' | 'is
 
 export function updateCaseStudy(id: string, updates: Partial<CaseStudy>): void {
   const current = getCaseStudies();
-  const updated = current.map(cs => (cs.id === id ? { ...cs, ...updates } : cs));
+  const existing = current.find(cs => cs.id === id);
+  const normalizedUpdates: Partial<CaseStudy> = { ...updates };
+  if ('websiteUrl' in updates) {
+    const cleanWeb = updates.websiteUrl?.trim();
+    if (cleanWeb && /^https?:\/\//i.test(cleanWeb)) {
+      normalizedUpdates.websiteUrl = cleanWeb;
+      if (!normalizedUpdates.storyUrl || normalizedUpdates.storyUrl === '#contact' || normalizedUpdates.storyUrl === '#') {
+        normalizedUpdates.storyUrl = cleanWeb;
+      }
+    } else {
+      normalizedUpdates.websiteUrl = undefined;
+      if (normalizedUpdates.storyUrl && /^https?:\/\//i.test(normalizedUpdates.storyUrl)) {
+        normalizedUpdates.storyUrl = '#contact';
+      }
+    }
+  }
+
+  const nextLinkedProjectId =
+    'linkedProjectId' in normalizedUpdates
+      ? normalizedUpdates.linkedProjectId
+      : existing?.linkedProjectId;
+  const nextCleanMetrics =
+    'impactMetrics' in normalizedUpdates
+      ? stripLinkedProjectMetric(normalizedUpdates.impactMetrics)
+      : existing?.impactMetrics;
+
+  const updated = current.map(cs =>
+    cs.id === id
+      ? {
+          ...cs,
+          ...normalizedUpdates,
+          ...(nextCleanMetrics !== undefined ? { impactMetrics: nextCleanMetrics } : {}),
+        }
+      : cs
+  );
   saveCaseStudies(updated);
+
+  const apiPayload: Record<string, any> = {
+    ...normalizedUpdates,
+    ...(normalizedUpdates.imageUrl ? { coverImageUrl: normalizedUpdates.imageUrl } : {}),
+  };
+  if ('linkedProjectId' in normalizedUpdates || 'impactMetrics' in normalizedUpdates) {
+    apiPayload.impactMetrics = mergeLinkedProjectMetric(nextCleanMetrics, nextLinkedProjectId);
+  }
 
   fetch(`/api/b2b/casestudies/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(updates),
+    body: JSON.stringify(apiPayload),
   }).catch(err => console.warn('[B2B] Failed to update case study in Neon DB:', err));
 }
 
@@ -675,15 +699,22 @@ export async function syncB2bFromNeon(): Promise<void> {
 
     if (csRes.ok) {
       const dbCs = await csRes.json();
-      if (Array.isArray(dbCs) && dbCs.length > 0) {
+      if (Array.isArray(dbCs)) {
         const mappedCs: CaseStudy[] = dbCs.map((cs: any) => ({
           id: cs.id,
+          slug: cs.slug || undefined,
           title: cs.title,
           categoryTag: cs.categoryTag || 'ERP Modernization',
           serviceField: (cs.serviceField || 'Custom Web ERP (.NET Core)') as ServiceField,
           summary: cs.summary || '',
+          challenge: cs.challenge || undefined,
+          solution: cs.solution || undefined,
           outcomeHighlight: cs.outcomeHighlight || '',
+          impactMetrics: stripLinkedProjectMetric(cs.impactMetrics),
+          linkedProjectId: extractLinkedProjectId(cs.impactMetrics),
+          techStack: Array.isArray(cs.techStack) ? cs.techStack : [],
           imageUrl: cs.coverImageUrl || cs.imageUrl || '',
+          websiteUrl: extractCaseStudyWebsiteUrl(cs),
           storyUrl: cs.storyUrl || '#',
           client: cs.clientName || cs.client || 'Enterprise Partner',
           industry: cs.industry || 'Enterprise Logistics',
@@ -732,7 +763,5 @@ export function resetB2BSectionsToDefault(): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(DEFAULT_LOGOS));
   localStorage.setItem(STORAGE_KEYS.MARQUEE_SETTINGS, JSON.stringify(DEFAULT_MARQUEE_SETTINGS));
-  localStorage.setItem(STORAGE_KEYS.CASE_STUDIES, JSON.stringify(DEFAULT_CASE_STUDIES));
-  localStorage.setItem(STORAGE_KEYS.CASE_STUDIES_SETTINGS, JSON.stringify(DEFAULT_CASE_STUDIES_SETTINGS));
-  broadcastUpdate();
+  syncB2bFromNeon();
 }

@@ -61,7 +61,7 @@ export default async function handler(req: any, res: any) {
 
   // POST /api/projects/capture-screenshot
   if (segments[0] === "capture-screenshot" && req.method === "POST") {
-    if (!requireAuth(req, res, ["super_admin", "admin", "project_manager"]))
+    if (!requireAuth(req, res, ["super_admin", "admin", "project_manager", "marketing_manager"]))
       return;
     try {
       const body = parseBody(req);

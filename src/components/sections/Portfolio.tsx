@@ -3,6 +3,15 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useData } from '../../context/DataContext';
 import type { Project, ServiceCategory } from '../../types';
 import {
+  B2B_SECTIONS_EVENT,
+  findLinkedCaseStudyForProject,
+  openCaseStudyPage,
+} from '../../services/b2bSectionsService';
+import {
+  parseProjectServices,
+  projectMatchesServiceFilter,
+} from '../../utils/projectServices';
+import {
   translateToArabicCached,
   getCachedArabicTranslation,
   hasArabicCharacters
@@ -26,6 +35,13 @@ interface PortfolioProps {
 export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
   const { language, t } = useLanguage();
   const { projects } = useData();
+  const [, setB2bSyncTick] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setB2bSyncTick(v => v + 1);
+    window.addEventListener(B2B_SECTIONS_EVENT, sync);
+    return () => window.removeEventListener(B2B_SECTIONS_EVENT, sync);
+  }, []);
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [videoWalkthroughProject, setVideoWalkthroughProject] = useState<Project | null>(null);
@@ -142,20 +158,9 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
     };
   }, [language, projects]);
 
-  const filteredProjects = activeCategory === 'all'
-    ? projects
-    : projects.filter(p => {
-      if (activeCategory === 'proprietary') {
-        return p.category === 'proprietary' || p.isProprietary === true || (p.categories && p.categories.includes('proprietary'));
-      }
-      if (activeCategory === 'others') {
-        return p.category === 'others' || (p.categories && p.categories.includes('others'));
-      }
-      if (p.categories && p.categories.length > 0) {
-        return p.categories.includes(activeCategory);
-      }
-      return p.category === activeCategory;
-    });
+  const filteredProjects = projects.filter(p =>
+    projectMatchesServiceFilter(p, activeCategory)
+  );
 
   return (
     <section id="portfolio" className="py-12 sm:py-16 lg:py-20 relative bg-slate-50 section-surface-1 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
@@ -266,11 +271,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
 
-                      {/* Category Pills */}
-                      <div className="absolute top-3 left-3 flex flex-wrap gap-1 max-w-[60%]">
-                        {(project.categories && project.categories.length > 0 ? project.categories : [project.category]).map(cat => {
+                      {/* Service Pills */}
+                      <div className="absolute top-3 left-3 flex flex-wrap gap-1 max-w-[75%]">
+                        {parseProjectServices(project.category, project.customCategory).selectedIds.slice(0, 3).map(cat => {
                           const isOther = cat === 'others';
-                          const displayCat = isOther ? displayCustomCategory : cat;
+                          const displayCat = isOther
+                            ? (parseProjectServices(project.category, project.customCategory).customOther || displayCustomCategory)
+                            : cat;
                           return (
                             <span key={cat} className="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-indigo-400/40 text-[9px] font-mono uppercase font-bold text-sky-300 backdrop-blur-md">
                               {displayCat}
@@ -345,20 +352,29 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
                       </button>
 
                       <div className="flex items-center gap-2">
-                        {/* Requirement 2: Project Website URL Link */}
-                        {(project.websiteUrl || project.liveDemoUrl || (project as any).projectUrl) && (
-                          <a
-                            href={project.websiteUrl || project.liveDemoUrl || (project as any).projectUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-sky-300 text-xs font-bold transition-all shadow-xs hover:scale-[1.02] active:scale-95 cursor-pointer"
-                            title={language === 'ar' ? 'زيارة موقع المشروع المباشر' : 'Visit Live Project Website'}
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>{language === 'ar' ? 'الموقع المباشر' : 'Live Website'}</span>
-                          </a>
-                        )}
+                        {/* Open Website Link (from linked B2B Case Study or Project) */}
+                        {(() => {
+                          const linkedStudy = findLinkedCaseStudyForProject(project);
+                          const cardWebsiteUrl =
+                            linkedStudy?.websiteUrl ||
+                            project.websiteUrl ||
+                            project.liveDemoUrl ||
+                            (project as any).projectUrl;
+                          if (!cardWebsiteUrl) return null;
+                          return (
+                            <a
+                              href={cardWebsiteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-sky-300 text-xs font-bold transition-all shadow-xs hover:scale-[1.02] active:scale-95 cursor-pointer"
+                              title={language === 'ar' ? 'فتح الموقع الإلكتروني' : 'Open Website'}
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>{language === 'ar' ? 'فتح الموقع' : 'Open Website'}</span>
+                            </a>
+                          );
+                        })()}
 
                         {/* Action Button: Live Demo or Book Free Live Demo for Proprietary */}
                         {project.category === 'proprietary' || project.isProprietary ? (
@@ -527,34 +543,42 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-6 border-t border-slate-200 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => {
-                  const projectId = selectedProject.id;
-                  setSelectedProject(null);
-                  window.dispatchEvent(
-                    new CustomEvent('codesnstack_open_case_study', { detail: { projectId } })
-                  );
-                }}
-                className="px-5 py-2.5 rounded-xl bg-indigo-50 dark:bg-sky-500/10 border border-indigo-200 dark:border-sky-500/30 text-indigo-700 dark:text-sky-300 font-bold text-xs flex items-center gap-2 transition-all hover:bg-indigo-100 dark:hover:bg-sky-500/20 cursor-pointer"
-              >
-                <ArrowUpRight className="w-4 h-4" />
-                <span>{language === 'ar' ? 'قراءة دراسة الحالة الكاملة' : 'Read Full Case Study'}</span>
-              </button>
+            {(() => {
+              const linkedStudy = findLinkedCaseStudyForProject(selectedProject);
+              const modalWebsiteUrl =
+                linkedStudy?.websiteUrl ||
+                selectedProject.websiteUrl ||
+                selectedProject.liveDemoUrl ||
+                (selectedProject as any).projectUrl;
 
-              {/* Requirement 2: Live Project Website Link */}
-              {(selectedProject.websiteUrl || selectedProject.liveDemoUrl || (selectedProject as any).projectUrl) && (
-                <a
-                  href={selectedProject.websiteUrl || selectedProject.liveDemoUrl || (selectedProject as any).projectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 transition-all shadow-md hover:opacity-90 cursor-pointer"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>{language === 'ar' ? 'زيارة موقع المشروع المباشر' : 'Visit Live Project Website'}</span>
-                </a>
-              )}
+              return (
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-6 border-t border-slate-200 dark:border-slate-800">
+                  {linkedStudy && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedProject(null);
+                        openCaseStudyPage(linkedStudy.id);
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-indigo-50 dark:bg-sky-500/10 border border-indigo-200 dark:border-sky-500/30 text-indigo-700 dark:text-sky-300 font-bold text-xs flex items-center gap-2 transition-all hover:bg-indigo-100 dark:hover:bg-sky-500/20 cursor-pointer"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'قراءة دراسة الحالة الكاملة' : 'Read Full Case Study'}</span>
+                    </button>
+                  )}
+
+                  {/* Open Website Link */}
+                  {modalWebsiteUrl && (
+                    <a
+                      href={modalWebsiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-2 transition-all shadow-md hover:opacity-90 cursor-pointer"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'فتح الموقع' : 'Open Website'}</span>
+                    </a>
+                  )}
 
               {(selectedProject.category === 'proprietary' || selectedProject.isProprietary) && (
                 <button
@@ -580,7 +604,9 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
               >
                 {language === 'ar' ? 'إغلاق' : 'Close'}
               </button>
-            </div>
+                </div>
+              );
+            })()}
 
           </div>
         </div>
