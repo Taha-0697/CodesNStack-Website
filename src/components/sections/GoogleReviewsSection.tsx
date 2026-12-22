@@ -445,7 +445,7 @@ export const GoogleReviewsSection: React.FC = () => {
                       </div>
 
                       <div className="flex text-amber-500 shrink-0">
-                        {[...Array(spotlightReview.rating || 5)].map((_, i) => (
+                        {[...Array(Math.min(5, Math.max(1, Math.round(Number(spotlightReview.rating) || 5))))].map((_, i) => (
                           <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
                         ))}
                       </div>
@@ -560,7 +560,7 @@ export const GoogleReviewsSection: React.FC = () => {
                         {/* Stars & Date */}
                         <div className="flex items-center gap-2 mb-3">
                           <div className="flex text-amber-500">
-                            {[...Array(review.rating || 5)].map((_, i) => (
+                            {[...Array(Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5))))].map((_, i) => (
                               <Star key={i} className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                             ))}
                           </div>

@@ -21,13 +21,13 @@ const translations: Record<string, { en: string; ar: string }> = {
   'nav.quote': { en: 'Get a Proposal', ar: 'اطلب عرض سعر' },
 
   // Hero
-  'hero.badge': { en: 'Premier Enterprise Software House & Cloud Systems', ar: 'الرواد في هندسة البرمجيات وإدارة السيرفرات السحابية' },
-  'hero.titleLine1': { en: 'Architecting Scalable', ar: 'نهندس برمجيات' },
-  'hero.titleHighlight': { en: 'Digital Infrastructure', ar: 'المستقبل الرقمي' },
-  'hero.titleLine2': { en: '& Enterprise Software', ar: 'وأنظمة المؤسسات الكبرى' },
+  'hero.badge': { en: 'Global Engineering Partner • USA • UK • Germany • UAE • Oman • Pakistan', ar: 'شريك هندسة رقمية عالمي • أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان' },
+  'hero.titleLine1': { en: 'We Engineer', ar: 'نطوّر' },
+  'hero.titleHighlight': { en: 'Custom Code & Low-Code', ar: 'الأنظمة المخصصة ومنصات Low-Code' },
+  'hero.titleLine2': { en: 'Products That Scale', ar: 'لنمو أعمالك عالمياً' },
   'hero.sub': {
-    en: 'CodesNStack engineers mission-critical solutions across Custom ERP, Odoo ERP, 24/7 cloud server administration, high-throughput web portals, and native iOS & Android applications.',
-    ar: 'تقدم CodesNStack حلولاً برمجية متقدمة تشمل أنظمة ERP المخصصة و Odoo ERP، وإدارة السيرفرات والبنى السحابية 24/7، وتطبيقات الجوال الأصلية، ومنصات الويب عالية الأداء.'
+    en: 'CodesNStack partners with ambitious teams across the USA, UK, Germany, UAE, Oman, and Pakistan to ship custom ERPs, websites, web apps, and Android & iOS mobile apps—plus agile WordPress, Shopify, and Odoo platforms.',
+    ar: 'تتعاون CodesNStack مع الشركات الطموحة في أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان لبناء أنظمة ERP والمواقع وتطبيقات الويب والجوال لنظامي Android و iOS، إضافة إلى حلول WordPress و Shopify و Odoo.'
   },
   'hero.ctaServices': { en: 'Explore Capabilities', ar: 'استكشف خدماتنا' },
   'hero.ctaEstimator': { en: 'Calculate Project Cost', ar: 'احسب تكلفة مشروعك' },
@@ -40,8 +40,8 @@ const translations: Record<string, { en: string; ar: string }> = {
   'services.badge': { en: 'End-to-End Capabilities', ar: 'قدراتنا التقنية المتكاملة' },
   'services.title': { en: 'Engineered for Performance & Scale', ar: 'حلول مصممة للأداء والتوسع المؤسسي' },
   'services.sub': {
-    en: 'From bare-metal Linux server clusters to complex Odoo ERPs and slick mobile apps, we cover the complete engineering lifecycle.',
-    ar: 'من إدارة الخوادم والبنى التحتية إلى أنظمة أودو وتطبيقات الجوال والويب، نغطي الدورة الهندسية الكاملة.'
+    en: 'Custom-coded ERPs, websites, web apps, and Android & iOS mobile apps—alongside agile low-code solutions built with WordPress, Shopify, and Odoo.',
+    ar: 'أنظمة ERP ومواقع وتطبيقات ويب وجوال لنظامي Android و iOS بأكواد مخصصة، إضافة إلى حلول Low-Code سريعة الإطلاق عبر WordPress و Shopify و Odoo.'
   },
 
   // Estimator
@@ -62,8 +62,8 @@ const translations: Record<string, { en: string; ar: string }> = {
   'portfolio.badge': { en: 'Proven Track Record', ar: 'سجل إنجازاتنا' },
   'portfolio.title': { en: 'Featured Enterprise Case Studies', ar: 'أحدث المشاريع ودراسات الحالة' },
   'portfolio.sub': {
-    en: 'Explore mission-critical ERPs, cloud deployments, and mobile applications engineered by our software house.',
-    ar: 'استعرض نماذج حية من أنظمة الـ ERP، البنى السحابية وتطبيقات الجوال التي تم إنجازها لعملائنا.'
+    en: 'Explore high-impact ERPs, web platforms, cloud deployments, and mobile applications shipped for clients across Western, GCC, and South Asian markets.',
+    ar: 'استعرض نماذج حية من أنظمة الـ ERP، منصات الويب، البنى السحابية وتطبيقات الجوال التي تم إنجازها لعملائنا في الأسواق الغربية والخليجية والآسيوية.'
   },
   'portfolio.all': { en: 'All Systems', ar: 'جميع الأنظمة' },
   'portfolio.web': { en: 'Web Applications', ar: 'تطبيقات الويب' },
@@ -128,7 +128,7 @@ const translations: Record<string, { en: string; ar: string }> = {
 
   // Footer
   'footer.rights': { en: 'All rights reserved. CodesNStack Technologies Inc.', ar: 'جميع الحقوق محفوظة. شركة CodesNStack للتقنية.' },
-  'footer.tagline': { en: 'Full-Spectrum Software Engineering, Cloud Architecture & Enterprise ERPs.', ar: 'هندسة برمجيات متكاملة، بنى سحابية وأنظمة مؤسسية متطورة.' }
+  'footer.tagline': { en: 'Global Digital Engineering Partner — Custom ERPs, Web & Mobile Apps (Android & iOS), WordPress, Shopify & Odoo. Serving USA, UK, Germany, UAE, Oman & Pakistan.', ar: 'شريك الهندسة الرقمية العالمي — أنظمة ERP ومواقع وتطبيقات ويب وجوال (Android و iOS)، وحلول WordPress و Shopify و Odoo. نخدم أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان.' }
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);

@@ -9,11 +9,11 @@ import type {
 export const initialGoogleSettings: GoogleReviewSettings = {
   placeId: 'ChIJN1t_tDeuEmsRUsoyG83frY4',
   syncEnabled: true,
-  businessName: 'CodesNStack Software House & Cloud Operations',
+  businessName: 'CodesNStack Digital Engineering & Cloud Operations',
   overallRating: 0,
   totalReviewsCount: 0,
   lastSyncTimestamp: 'Just now (Live Verified)',
-  googleMapsUrl: 'https://maps.google.com/?q=CodesNStack+Software+House',
+  googleMapsUrl: 'https://maps.google.com/?q=CodesNStack',
   googleBusinessProfileUrl: '',
   googleMapsEmbedUrl: '',
   googlePlacesApiKey: '',
@@ -539,11 +539,11 @@ export const initialMarketingSettings: MarketingSettings = {
   },
   bannerUrl: '#contact',
   seoTitle:
-    'CodesNStack | Custom Web ERP, Portals, Apps, .NET & Cloud Software House',
+    'CodesNStack | Global Digital Engineering — Custom ERPs, Web, Mobile, WordPress, Shopify & Odoo',
   seoDescription:
-    'Premier enterprise software house specializing in Custom Web ERPs, React & Next.js web portals, .NET Core Web APIs, MSSQL, Kotlin, Swift, Flutter, and AI integrations.',
+    'Global digital engineering partner serving the USA, UK, Germany, UAE, Oman, and Pakistan with custom ERPs, web apps, Android & iOS apps, WordPress, Shopify, and Odoo.',
   focusKeywords:
-    'Custom ERP, .NET Core Web API, Next.js, React, MSSQL, Swift iOS, Kotlin Android, Flutter, Software House, Cloud DevOps',
+    'Custom ERP, Web Apps, Android iOS Apps, WordPress, Shopify, Odoo, Digital Engineering Partner, USA, UK, Germany, UAE, Oman, Pakistan',
   googleAnalyticsId: 'G-CODESNSTACK2026',
   metaPixelId: '108492049284920',
   linkedInInsightId: '9840291',

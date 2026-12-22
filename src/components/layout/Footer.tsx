@@ -84,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </ul>
           </div>
 
-          {/* Core Software House Engineering */}
+          {/* Core Digital Engineering Services */}
           <div className="space-y-3">
             <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] font-heading">
               {language === 'ar' ? 'الخدمات الهندسية الأساسية' : 'Flagship Services'}

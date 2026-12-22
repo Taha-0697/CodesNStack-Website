@@ -3609,7 +3609,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
               Add Management Team Member
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Create an account with role-based access for your software house.
+              Create an account with role-based access for your team.
             </p>
 
             <form onSubmit={handleCreateUser} className="space-y-3 text-xs">

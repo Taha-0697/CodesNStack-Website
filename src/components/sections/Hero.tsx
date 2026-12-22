@@ -47,8 +47,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-sky-400" />
             <span>
               {language === 'ar'
-                ? 'بيت برمجيات متكامل • أنظمة ERP مخصصة و Odoo ERP • بوابات وتطبيقات سحابية'
-                : 'Enterprise Software House • Custom ERP & Odoo ERP • Web Portals & Apps'}
+                ? 'استوديو هندسة رقمية عالمي • أنظمة ERP ومواقع وتطبيقات iOS و Android • حلول WordPress و Shopify و Odoo'
+                : 'Global Engineering Partner • USA • UK • Germany • UAE • Oman • Pakistan'}
             </span>
           </div>
         </div>
@@ -56,18 +56,18 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
         {/* Main Headline */}
         <div className="text-center max-w-4xl mx-auto">
           <h1 className="text-3xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12] mb-4 sm:mb-6">
-            <span>{language === 'ar' ? 'نهندس ' : 'Engineering '}</span>
+            <span>{language === 'ar' ? 'نطوّر ' : 'We Engineer '}</span>
             <span className="text-gradient-cyan">
-              {language === 'ar' ? 'أنظمة Custom & Odoo ERP' : 'Custom & Odoo ERPs'}
+              {language === 'ar' ? 'الأنظمة المخصصة ومنصات Low-Code' : 'Custom Code & Low-Code'}
             </span>
             <br className="hidden sm:inline" />
-            <span>{language === 'ar' ? ' وبوابات وتطبيقات مخصصة' : ' & High-Impact Portals'}</span>
+            <span>{language === 'ar' ? ' لنمو أعمالك عالمياً' : ' Products That Scale'}</span>
           </h1>
 
           <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-6 sm:mb-9 leading-relaxed font-normal">
             {language === 'ar'
-              ? 'بيت برمجيات متخصص في بناء أنظمة تخطيط الموارد المخصصة (Custom ERP) وأنظمة Odoo ERP المؤسسية والبوابات وتطبيقات الجوال. نعتمد على .NET Core Web API و Python و React / Next.js و Node.js وقواعد بيانات MSSQL و PostgreSQL، مع تطبيقات أصيلة بـ Swift و Kotlin و Flutter.'
-              : 'Full-cycle enterprise software house crafting bespoke Custom ERPs, Odoo ERP implementations, client portals, and mobile apps. Powered by .NET Core Web API, Python, React, Next.js, Node.js, MSSQL & PostgreSQL, with native iOS Swift, Android Kotlin, Flutter, and AI integrations built for scale.'}
+              ? 'شريكك التقني في الولايات المتحدة وبريطانيا وألمانيا والإمارات وعُمان وباكستان. نبني أنظمة ERP المخصصة والمواقع وتطبيقات الويب وتطبيقات الجوال لنظامي Android و iOS بأكواد احترافية، إضافة إلى منصات Low-Code السريعة عبر WordPress و Shopify و Odoo.'
+              : 'Your digital engineering partner across the USA, UK, Germany, UAE, Oman, and Pakistan. We design and ship custom-coded ERPs, websites, web apps, and Android & iOS mobile apps—alongside high-converting low-code platforms built on WordPress, Shopify, and Odoo.'}
           </p>
 
           {/* Primary CTA Row — 2 prominent buttons */}
@@ -107,8 +107,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
               <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
               <span className="text-slate-600 dark:text-slate-300 font-medium">
                 {language === 'ar'
-                  ? 'موثوق من قادة الهندسة التقنية في دبي ولندن ومسقط'
-                  : 'Trusted by engineering leaders in Dubai, London, and Muscat'}
+                  ? 'موثوق من قادة الأعمال في أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان'
+                  : 'Trusted across USA, UK, Germany, UAE, Oman & Pakistan'}
               </span>
             </div>
           </div>

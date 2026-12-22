@@ -25,7 +25,7 @@ const NEW_REVIEWS = [
     avatarUrl:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80',
     hasVideo: false,
-    verified: false,
+    verified: true,
     featured: true,
     isVisible: true,
     techCategory: 'dotnet',
@@ -44,7 +44,7 @@ const NEW_REVIEWS = [
     avatarUrl:
       'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=240&q=80',
     hasVideo: false,
-    verified: false,
+    verified: true,
     featured: true,
     isVisible: true,
     techCategory: 'odoo',
@@ -63,7 +63,7 @@ const NEW_REVIEWS = [
     avatarUrl:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80',
     hasVideo: false,
-    verified: false,
+    verified: true,
     featured: false,
     isVisible: true,
     techCategory: 'general',
@@ -82,7 +82,7 @@ const NEW_REVIEWS = [
     avatarUrl:
       'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=240&q=80',
     hasVideo: false,
-    verified: false,
+    verified: true,
     featured: false,
     isVisible: true,
     techCategory: 'general',

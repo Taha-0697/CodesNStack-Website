@@ -137,8 +137,8 @@ export const WhyChooseUs: React.FC = () => {
         ar: 'هل نحتاج لتوظيف شركات مختلفة لتطوير الويب والجوال والسيرفرات السحابية؟'
       },
       answer: {
-        en: 'No. CodesNStack operates as a unified, full-cycle software engineering house. Our core capabilities span Custom Web ERPs, Odoo ERP, high-velocity Next.js 15 SSR web portals, native iOS (Swift/SwiftUI), native Android (Kotlin), and Flutter cross-platform applications, supported by automated Docker/Kubernetes cloud orchestration on AWS, Azure, and Neon PostgreSQL.',
-        ar: 'لا إطلاقاً. CodesNStack بيت برمجيات متكامل يغطي كافة المراحل تحت سقف واحد. قدراتنا تشمل أنظمة ERP المخصصة و Odoo ERP وبوابات Next.js 15 السريعة، وتطبيقات الجوال الأصيلة بـ Swift للآيفون و Kotlin للأندرويد وفلاتر، إلى جانب إدارة السيرفرات السحابية بـ Docker و Kubernetes على AWS و Azure و Neon PostgreSQL.'
+        en: 'No. CodesNStack operates as a unified digital engineering partner. Our capabilities span custom-coded ERPs, high-velocity web apps, Android (Kotlin) & iOS (Swift/Flutter) mobile apps, and agile low-code platforms (WordPress, Shopify, and Odoo)—backed by automated cloud operations on AWS, Azure, and Neon PostgreSQL.',
+        ar: 'لا إطلاقاً. CodesNStack شريك هندسة رقمية متكامل يغطي كافة المراحل تحت سقف واحد: أنظمة ERP المخصصة، تطبيقات الويب السريعة، تطبيقات الجوال لنظامي Android و iOS، ومنصات Low-Code مثل WordPress و Shopify و Odoo، مدعومة ببنية سحابية حديثة على AWS و Azure و Neon PostgreSQL.'
       },
       highlights: {
         en: [

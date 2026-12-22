@@ -11,9 +11,9 @@ const BASE_URL = 'https://codesnstack.com';
 
 export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
   website: {
-    title: 'CodesNStack | Enterprise Software House, Custom ERP, Odoo ERP, Cloud & Mobile Apps',
+    title: 'CodesNStack | Global Digital Engineering — Custom ERPs, Apps, WordPress, Shopify & Odoo',
     description:
-      'CodesNStack delivers custom ERP platforms, Odoo ERP implementations, 24/7 cloud server management, iOS & Android apps, and AI-enabled web applications across Oman and the GCC.',
+      'Digital engineering partner for the USA, UK, Germany, UAE, Oman, and Pakistan. Custom-coded ERPs, websites, web apps, Android & iOS mobile apps, plus WordPress, Shopify, and Odoo platforms.',
     canonicalPath: '/',
   },
   'case-studies': {

@@ -1142,7 +1142,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                           <span>CodesNStack</span>
                           <span className="text-[10px] text-slate-400 font-normal">• Promoted</span>
                         </div>
-                        <span className="text-[10px] text-slate-400">Enterprise Software House • Custom Web ERPs & Cloud</span>
+                        <span className="text-[10px] text-slate-400">Global Digital Engineering • Custom ERPs, Apps & Low-Code Platforms</span>
                       </div>
                     </div>
 

@@ -38,7 +38,7 @@ model Review {
   role            String
   company         String
   location        String
-  rating          Int       @default(5)
+  rating          Float     @default(5.0)
   reviewText      String
   reviewTextAr    String?
   hasVideo        Boolean   @default(false)
