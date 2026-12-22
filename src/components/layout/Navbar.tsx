@@ -3,6 +3,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useData } from '../../context/DataContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CodesNStackLogo } from '../common/CodesNStackLogo';
+import { SHOW_COST_ESTIMATOR } from '../../config/features';
 import {
   Menu,
   X,
@@ -330,18 +331,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Dropdown Footer CTA */}
-                    <div className="pt-3 flex items-center justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        {language === 'ar' ? 'هل تريد معرفة نطاق وتكلفة مشروعك؟' : 'Need an architecture scope and budget estimate?'}
-                      </span>
-                      <button
-                        onClick={() => scrollToSection('estimator')}
-                        className="font-bold text-indigo-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>{language === 'ar' ? 'افتح الحاسبة التفاعلية' : 'Open Cost Estimator'}</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </div>
+                    {SHOW_COST_ESTIMATOR && (
+                      <div className="pt-3 flex items-center justify-between text-xs">
+                        <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                          {language === 'ar' ? 'هل تريد معرفة نطاق وتكلفة مشروعك؟' : 'Need an architecture scope and budget estimate?'}
+                        </span>
+                        <button
+                          onClick={() => scrollToSection('estimator')}
+                          className="font-bold text-indigo-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{language === 'ar' ? 'افتح الحاسبة التفاعلية' : 'Open Cost Estimator'}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -363,12 +366,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 {t('nav.portfolio')}
               </button>
-              <button
-                onClick={() => scrollToSection('estimator')}
-                className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
-              >
-                {t('nav.estimator')}
-              </button>
+              {SHOW_COST_ESTIMATOR && (
+                <button
+                  onClick={() => scrollToSection('estimator')}
+                  className="px-2 xl:px-2.5 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                >
+                  {t('nav.estimator')}
+                </button>
+              )}
 
               <button
                 onClick={() => scrollToSection('tech-stack')}
@@ -587,12 +592,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {t('nav.portfolio')}
             </button>
-            <button
-              onClick={() => scrollToSection('estimator')}
-              className="block w-full text-left py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-sky-400"
-            >
-              {t('nav.estimator')}
-            </button>
+            {SHOW_COST_ESTIMATOR && (
+              <button
+                onClick={() => scrollToSection('estimator')}
+                className="block w-full text-left py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-sky-400"
+              >
+                {t('nav.estimator')}
+              </button>
+            )}
             <button
               onClick={() => scrollToSection('tech-stack')}
               className="block w-full text-left py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-sky-400"

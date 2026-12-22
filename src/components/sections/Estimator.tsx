@@ -539,7 +539,7 @@ const EstimatorComponent: React.FC<EstimatorProps> = ({ onRequestProposalWithSco
       estimatedTimeline: `${baseEstimate.weeksMin} - ${baseEstimate.weeksMax} ${language === 'ar' ? 'أسابيع' : 'Weeks'}`,
       customStack: selectedStackSpecs,
     });
-  }, [selectedServices, language, currentCurrencyObj.symbol, convertedMin, convertedMax, selectedCurrency, onRequestProposalWithScope, projectScale, supportTier, baseEstimate.weeksMin, baseEstimate.weeksMax, selectedStackSpecs]);
+  }, [selectedServices, language, currentCurrencyObj.symbol, convertedMin, convertedMax, selectedCurrency, onRequestProposalWithScope, projectScale, supportTier, baseEstimate.hoursMin, baseEstimate.hoursMax, baseEstimate.weeksMin, baseEstimate.weeksMax, selectedStackSpecs]);
 
   return (
     <section id="estimator" className="py-12 sm:py-16 lg:py-20 relative overflow-hidden bg-white section-surface-2 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">

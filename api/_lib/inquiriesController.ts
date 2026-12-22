@@ -1,4 +1,5 @@
 import { prisma } from './prisma.js';
+import { emitN8nEvent } from './n8n.js';
 
 export interface FormattedInquiry {
   id: string;
@@ -103,7 +104,9 @@ export async function createInquiryRecord(data: any): Promise<FormattedInquiry> 
     },
   });
 
-  return formatInquiry(created);
+  const formatted = formatInquiry(created);
+  await emitN8nEvent('inquiry.created', formatted);
+  return formatted;
 }
 
 export async function updateInquiryStatus(id: string, status: string, notes?: string): Promise<FormattedInquiry> {
@@ -120,7 +123,16 @@ export async function updateInquiryStatus(id: string, status: string, notes?: st
     data: updateData,
   });
 
-  return formatInquiry(updated);
+  const formatted = formatInquiry(updated);
+  await emitN8nEvent('inquiry.status_updated', {
+    id: formatted.id,
+    email: formatted.email,
+    fullName: formatted.fullName,
+    company: formatted.company,
+    status: formatted.status,
+    notes: formatted.notes,
+  });
+  return formatted;
 }
 
 export async function deleteInquiryRecord(id: string): Promise<{ success: boolean; deletedId: string }> {

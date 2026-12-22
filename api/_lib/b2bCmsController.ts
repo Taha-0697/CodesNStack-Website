@@ -260,7 +260,7 @@ export async function getB2bMarqueeSettings() {
 export async function updateB2bMarqueeSettings(data: any) {
   const updateData: any = {};
   if (data.isPlaying !== undefined || data.isPaused !== undefined) {
-    updateData.isPlaying = data.isPlaying !== undefined ? Boolean(data.isPlaying) : !Boolean(data.isPaused);
+    updateData.isPlaying = data.isPlaying !== undefined ? Boolean(data.isPlaying) : !data.isPaused;
   }
   if (data.direction !== undefined) updateData.direction = String(data.direction);
   if (data.speedSeconds !== undefined || data.speed !== undefined) {

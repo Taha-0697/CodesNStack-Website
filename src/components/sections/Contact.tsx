@@ -141,7 +141,7 @@ export const Contact: React.FC<ContactProps> = ({ initialService = '' }) => {
             spread: 80,
             origin: { y: 0.6 }
           })
-        } catch (err) {
+        } catch {
           // ignore
         }
 
@@ -231,10 +231,10 @@ export const Contact: React.FC<ContactProps> = ({ initialService = '' }) => {
                       Direct / WhatsApp
                     </div>
                     <a
-                      href='tel:+96894122731'
+                      href='tel:+96874198879'
                       className='text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-sky-400'
                     >
-                      +968 9412 2731
+                      +968 7419 8879
                     </a>
                     &nbsp; / &nbsp;
                     <a

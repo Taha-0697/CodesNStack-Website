@@ -34,3 +34,10 @@ dist-ssr
 # Temporary / Cache
 .next
 .neon
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

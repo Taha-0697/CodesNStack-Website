@@ -26,6 +26,7 @@ const ProjectCaseStudyPage = React.lazy(() => import('./components/pages/Project
 import { TrustedByMarquee } from './components/sections/TrustedByMarquee';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
+import { SHOW_COST_ESTIMATOR } from './config/features';
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -227,7 +228,7 @@ const MainApp: React.FC = () => {
   }, []);
 
   const handleNavigateToEstimator = useCallback(() => {
-    handleNavigate('website', 'estimator');
+    handleNavigate('website', SHOW_COST_ESTIMATOR ? 'estimator' : 'contact');
   }, [handleNavigate]);
 
   const handleOpenDemoModal = useCallback((project?: any) => {
@@ -309,7 +310,9 @@ const MainApp: React.FC = () => {
                   <TrustedByMarquee />
                   <ErrorBoundary fallbackTitle="Portfolio Section Error">
                     <Portfolio onBookDemo={handleOpenDemoModal} />
-                    <Estimator onRequestProposalWithScope={handleOpenQuoteWithScope} />
+                    {SHOW_COST_ESTIMATOR && (
+                      <Estimator onRequestProposalWithScope={handleOpenQuoteWithScope} />
+                    )}
                   </ErrorBoundary>
                   <TechStack />
                   <WhyChooseUs />

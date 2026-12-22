@@ -1,4 +1,5 @@
 import { prisma } from './prisma.js';
+import { emitN8nEvent } from './n8n.js';
 
 // --- MARKETING CAMPAIGNS ---
 export async function getAllMarketingCampaigns() {
@@ -87,7 +88,7 @@ export async function createMarketingPost(data: any) {
     targetNetworks = data.targetNetworks.split(',').map((s: string) => s.trim()).filter(Boolean);
   }
 
-  return await prisma.marketingPostAd.create({
+  const created = await prisma.marketingPostAd.create({
     data: {
       title,
       headline: data.headline || null,
@@ -101,6 +102,10 @@ export async function createMarketingPost(data: any) {
       publishedAt: data.publishedAt ? new Date(data.publishedAt) : (data.status === 'published' ? new Date() : null),
     },
   });
+  if (created.status === 'published') {
+    await emitN8nEvent('marketing.post_published', created);
+  }
+  return created;
 }
 
 export async function updateMarketingPost(id: string, data: any) {
@@ -127,10 +132,14 @@ export async function updateMarketingPost(id: string, data: any) {
     updateData.publishedAt = data.publishedAt ? new Date(data.publishedAt) : null;
   }
 
-  return await prisma.marketingPostAd.update({
+  const updated = await prisma.marketingPostAd.update({
     where: { id },
     data: updateData,
   });
+  if (updateData.status === 'published') {
+    await emitN8nEvent('marketing.post_published', updated);
+  }
+  return updated;
 }
 
 export async function deleteMarketingPost(id: string) {

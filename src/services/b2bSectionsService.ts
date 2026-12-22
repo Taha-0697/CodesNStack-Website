@@ -417,7 +417,7 @@ export function getMarqueeSettings(): MarqueeSettings {
       return DEFAULT_MARQUEE_SETTINGS;
     }
     return { ...DEFAULT_MARQUEE_SETTINGS, ...JSON.parse(raw) };
-  } catch (err) {
+  } catch {
     return DEFAULT_MARQUEE_SETTINGS;
   }
 }
@@ -542,7 +542,7 @@ export function getCaseStudiesSettings(): CaseStudiesSettings {
       return DEFAULT_CASE_STUDIES_SETTINGS;
     }
     return { ...DEFAULT_CASE_STUDIES_SETTINGS, ...JSON.parse(raw) };
-  } catch (err) {
+  } catch {
     return DEFAULT_CASE_STUDIES_SETTINGS;
   }
 }

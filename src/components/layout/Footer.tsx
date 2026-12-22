@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { CodesNStackLogo } from '../common/CodesNStackLogo';
+import { SHOW_COST_ESTIMATOR } from '../../config/features';
 import { ShieldCheck } from 'lucide-react';
 import type { AppView } from './Navbar';
 
@@ -58,11 +59,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   {t('nav.portfolio')}
                 </button>
               </li>
-              <li>
-                <button onClick={() => handleLinkClick('estimator')} className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors cursor-pointer">
-                  {t('nav.estimator')}
-                </button>
-              </li>
+              {SHOW_COST_ESTIMATOR && (
+                <li>
+                  <button onClick={() => handleLinkClick('estimator')} className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors cursor-pointer">
+                    {t('nav.estimator')}
+                  </button>
+                </li>
+              )}
               <li>
                 <button onClick={() => handleLinkClick('tech-stack')} className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors cursor-pointer">
                   {t('nav.techStack')}
@@ -183,7 +186,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             © {new Date().getFullYear()} CodesNStack. {language === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
           </div>
           <div className="flex items-center gap-6">
-            <span>Oman • UAE • USA • Paksitan • Malaysia</span>
+            <span>Oman • UAE • USA • Pakistan • Malaysia</span>
             <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
             <span className="font-mono text-emerald-600 dark:text-emerald-400">99.99% SLA Guaranteed</span>
           </div>

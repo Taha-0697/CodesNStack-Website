@@ -537,7 +537,7 @@ export const initialMarketingSettings: MarketingSettings = {
     en: 'Claim Free Audit',
     ar: 'احجز الآن'
   },
-  bannerUrl: '#estimator',
+  bannerUrl: '#contact',
   seoTitle:
     'CodesNStack | Custom Web ERP, Portals, Apps, .NET & Cloud Software House',
   seoDescription:

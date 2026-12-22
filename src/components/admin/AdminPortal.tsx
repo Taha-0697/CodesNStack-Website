@@ -294,7 +294,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       } else if (user.roles.includes('review_manager')) {
         setActiveTab('reviews');
       }
-    } catch (err: any) {
+    } catch {
       setAuthError('Connection error. Please check your network and try again.');
     } finally {
       setIsLoggingIn(false);
