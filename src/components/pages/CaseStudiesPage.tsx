@@ -86,7 +86,7 @@ export const CaseStudiesPage: React.FC<CaseStudiesPageProps> = ({
               className="px-6 py-3.5 rounded-xl btn-secondary-outline text-sm font-bold flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4" />
-              <span>Open Scope & Cost Estimator</span>
+              <span>Request a Scoping Call</span>
             </button>
           </div>
 

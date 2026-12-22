@@ -176,8 +176,8 @@ export const CustomDotNetErpPage: React.FC<CustomDotNetErpPageProps> = ({
 
           <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
             {language === 'ar'
-              ? 'احسب التكلفة التقديرية بدقة عبر حاسبة المشاريع التفاعلية أو اطلب مراجعة معمارية مجانية مع كبار مهندسي نيكسورا.'
-              : 'Configure your custom module specifications in our interactive estimator or schedule an architecture review with our lead engineers.'}
+              ? 'احجز جلسة تحديد نطاق مجانية أو اطلب مراجعة معمارية مع كبار مهندسي CodesNStack.'
+              : 'Book a free scoping call to review your module requirements or schedule an architecture review with our lead engineers.'}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -186,7 +186,7 @@ export const CustomDotNetErpPage: React.FC<CustomDotNetErpPageProps> = ({
               className="px-6 py-3.5 rounded-xl btn-primary-cta text-white font-extrabold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4" />
-              <span>{language === 'ar' ? 'فتح حاسبة التكلفة التفاعلية' : 'Open Interactive Cost Estimator'}</span>
+              <span>{language === 'ar' ? 'اطلب جلسة تحديد النطاق' : 'Request a Scoping Call'}</span>
             </button>
 
             <button

@@ -128,7 +128,7 @@ export const CustomWebAppsPage: React.FC<CustomWebAppsPageProps> = ({
           </h3>
 
           <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            Configure your technical scope, expected concurrent user load, and API integrations in our interactive estimator or request a formal engineering proposal.
+            Share your technical scope, expected concurrent user load, and API integrations during a free scoping call or request a formal engineering proposal.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -137,7 +137,7 @@ export const CustomWebAppsPage: React.FC<CustomWebAppsPageProps> = ({
               className="px-6 py-3.5 rounded-xl btn-primary-cta text-white font-extrabold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4" />
-              <span>Open Cost Estimator</span>
+              <span>Request a Scoping Call</span>
             </button>
 
             <button

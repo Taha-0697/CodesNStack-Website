@@ -169,8 +169,8 @@ export const AiAndCloudPage: React.FC<AiAndCloudPageProps> = ({
 
           <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
             {language === 'ar'
-              ? 'احصل على دراسة جدوى وتكلفة تقديرية خلال دقائق أو تحدث مع رئيس مهندسي الذكاء الاصطناعي والبنية السحابية في نيكسورا.'
-              : 'Calculate your architecture budget in our interactive estimator or book a technical deep-dive with our AI & DevOps architects.'}
+              ? 'احجز جلسة تحديد نطاق مجانية أو تحدث مع رئيس مهندسي الذكاء الاصطناعي والبنية السحابية في CodesNStack.'
+              : 'Book a free scoping call or schedule a technical deep-dive with our AI & DevOps architects.'}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -179,7 +179,7 @@ export const AiAndCloudPage: React.FC<AiAndCloudPageProps> = ({
               className="px-6 py-3.5 rounded-xl btn-primary-cta text-white font-extrabold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4" />
-              <span>{language === 'ar' ? 'فتح حاسبة التكلفة التفاعلية' : 'Open Interactive Cost Estimator'}</span>
+              <span>{language === 'ar' ? 'اطلب جلسة تحديد النطاق' : 'Request a Scoping Call'}</span>
             </button>
 
             <button

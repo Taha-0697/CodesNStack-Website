@@ -257,7 +257,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
           onClick={onNavigateToEstimator}
           className="text-sm font-semibold text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer"
         >
-          {isAr ? 'حاسبة تكلفة المشروع ←' : 'Open Scope Estimator →'}
+          {isAr ? 'اطلب جلسة تحديد النطاق ←' : 'Request a Scoping Call →'}
         </button>
       </div>
     </div>

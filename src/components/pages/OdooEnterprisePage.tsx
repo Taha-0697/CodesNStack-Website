@@ -175,8 +175,8 @@ export const OdooEnterprisePage: React.FC<OdooEnterprisePageProps> = ({
 
           <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
             {language === 'ar'
-              ? 'احسب استثمار مشروع Odoo بدقة بعملتك المحلية أو اطلب مراجعة معمارية لربط قواعد بياناتك الحالية.'
-              : 'Estimate your Odoo customization and bridge implementation in our calculator or speak directly with our senior Python/Odoo engineers.'}
+              ? 'احجز جلسة تحديد نطاق لمشروع Odoo أو اطلب مراجعة معمارية لربط قواعد بياناتك الحالية.'
+              : 'Book a free scoping call for your Odoo customization and bridge implementation or speak directly with our senior Python/Odoo engineers.'}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -185,7 +185,7 @@ export const OdooEnterprisePage: React.FC<OdooEnterprisePageProps> = ({
               className="px-6 py-3.5 rounded-xl btn-primary-cta text-white font-extrabold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4" />
-              <span>{language === 'ar' ? 'فتح حاسبة تكلفة Odoo' : 'Calculate Odoo Scope in Estimator'}</span>
+              <span>{language === 'ar' ? 'اطلب جلسة تحديد النطاق' : 'Request a Scoping Call'}</span>
             </button>
 
             <button
