@@ -268,7 +268,7 @@ export const Contact: React.FC<ContactProps> = ({ initialService = '' }) => {
                   <ShieldCheck className='w-4 h-4 text-indigo-600 dark:text-sky-400' />
                   <span>
                     {language === 'ar'
-                      ? 'ضمانات نيكسورا الهندسية'
+                      ? 'ضمانات CodesNStack الهندسية'
                       : 'CodesNStack Engineering Guarantees'}
                   </span>
                 </div>

@@ -1,0 +1,180 @@
+{
+  "name": "CodesNStack — Marketing, Email, Leads & SEO Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "codesnstack-automation",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-main",
+      "name": "CodesNStack Event Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "inquiry.created",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lead Created"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "lead.followup_due",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lead Follow-Up"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "marketing.post_published",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Marketing Publish"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "seo.audit_requested",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SEO Check"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-router",
+      "name": "Route Automation Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 320]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "emailSubject",
+              "value": "=Thanks for contacting CodesNStack — {{ $json.body.data.serviceInterest || 'Project Inquiry' }}"
+            },
+            {
+              "name": "recipient",
+              "value": "={{ $json.body.data.email }}"
+            },
+            {
+              "name": "slackSummary",
+              "value": "=New Lead: {{ $json.body.data.fullName }} | {{ $json.body.data.phone || 'No phone' }} | {{ $json.body.data.budgetRange || 'Budget TBD' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prep-lead-email",
+      "name": "Prepare Lead Welcome & Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [760, 140]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "followupNote",
+              "value": "=48h follow-up due for {{ $json.body.data.fullName }} ({{ $json.body.data.email }})"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prep-followup",
+      "name": "Prepare 48h Follow-Up Draft",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [760, 280]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "campaignSummary",
+              "value": "=Fan-out post '{{ $json.body.data.title }}' to {{ ($json.body.data.targetNetworks || []).join(', ') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prep-marketing",
+      "name": "Prepare Social Fan-Out",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [760, 420]
+    },
+    {
+      "parameters": {
+        "url": "https://codesnstack.com/sitemap.xml",
+        "options": {}
+      },
+      "id": "fetch-sitemap",
+      "name": "Weekly Sitemap Ping",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 560]
+    }
+  ],
+  "connections": {
+    "CodesNStack Event Webhook": {
+      "main": [[{ "node": "Route Automation Event", "type": "main", "index": 0 }]]
+    },
+    "Route Automation Event": {
+      "main": [
+        [{ "node": "Prepare Lead Welcome & Alert", "type": "main", "index": 0 }],
+        [{ "node": "Prepare 48h Follow-Up Draft", "type": "main", "index": 0 }],
+        [{ "node": "Prepare Social Fan-Out", "type": "main", "index": 0 }],
+        [{ "node": "Weekly Sitemap Ping", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

@@ -1,34 +1,40 @@
-/* codenstack Command Center (#admin) Contrast & Component Styles */
+/* CodesNStack Command Center (#admin) Contrast & Component Styles */
 
 /* KPI Capsule & Metrics in Light / Dark Modes */
 .admin-metric-value-green {
   color: #047857;
-  /* text-emerald-700 */
+  font-variant-numeric: tabular-nums;
 }
 
 html.dark .admin-metric-value-green {
   color: #34d399;
-  /* text-emerald-400 */
 }
 
 .admin-metric-value-blue {
   color: #1d4ed8;
-  /* text-blue-700 */
+  font-variant-numeric: tabular-nums;
 }
 
 html.dark .admin-metric-value-blue {
   color: #38bdf8;
-  /* text-sky-400 */
 }
 
 .admin-metric-value-amber {
   color: #92400e;
-  /* text-amber-800 */
+  font-variant-numeric: tabular-nums;
 }
 
 html.dark .admin-metric-value-amber {
   color: #fcd34d;
-  /* text-amber-300 */
+}
+
+/* Dense ERP Table Surface */
+.admin-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--surface-subtle);
+  backdrop-filter: blur(8px);
 }
 
 /* Status Pill Contrast */
@@ -54,4 +60,16 @@ html.dark .status-pill-paused {
   background-color: rgba(120, 53, 15, 0.6);
   color: #fcd34d;
   border: 1px solid rgba(180, 83, 9, 0.6);
+}
+
+.status-pill-ready {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+html.dark .status-pill-ready {
+  background-color: rgba(30, 58, 138, 0.55);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.55);
 }

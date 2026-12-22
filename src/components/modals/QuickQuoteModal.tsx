@@ -215,7 +215,7 @@ const QuickQuoteModalComponent: React.FC<QuickQuoteModalProps> = ({
                   ? `شكراً لاهتمامك بـ ${prefillScope?.productName || 'أنظمتنا الحصرية'}. سيقوم مهندس الحلول بإرسال دعوة التقويم ورابط بيئة العرض المباشرة عبر بريدك الإلكتروني.`
                   : `Thank you for booking a live demo for ${prefillScope?.productName || 'our proprietary suite'}. Our lead systems architect will email you a calendar invite with private live staging environment credentials.`)
                 : (language === 'ar' 
-                  ? 'شكراً لتواصلك مع نيكسورا سيستمز. تم إدراج طلبك في بوابة الإدارة وسيقوم مهندس الحلول بالتواصل معك خلال ساعات قليلة.'
+                  ? 'شكراً لتواصلك مع CodesNStack. تم إدراج طلبك في بوابة الإدارة وسيقوم مهندس الحلول بالتواصل معك خلال ساعات قليلة.'
                   : 'Thank you for connecting with CodesNStack. Our solution engineering lead will review your requirements and reach out within 4 hours.')}
             </p>
             <button

@@ -27,6 +27,7 @@ import { TrustedByMarquee } from './components/sections/TrustedByMarquee';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 import { SHOW_COST_ESTIMATOR } from './config/features';
+import { applyRouteSeo } from './utils/seoManager';
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -38,6 +39,10 @@ const MainApp: React.FC = () => {
   const { language } = useLanguage();
   const [currentView, setCurrentView] = useState<AppView>('website');
   const [activeCaseStudyProjectId, setActiveCaseStudyProjectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    applyRouteSeo(currentView, language);
+  }, [currentView, language]);
 
   // Modal State
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);

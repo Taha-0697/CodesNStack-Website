@@ -1,7 +1,9 @@
 export type N8nEventType =
   | 'inquiry.created'
   | 'inquiry.status_updated'
-  | 'marketing.post_published';
+  | 'lead.followup_due'
+  | 'marketing.post_published'
+  | 'seo.audit_requested';
 
 export interface N8nWebhookPayload<T = Record<string, unknown>> {
   event: N8nEventType;
@@ -19,11 +21,18 @@ const DEFAULT_TIMEOUT_MS = 4000;
  */
 function resolveWebhookUrl(event: N8nEventType): string {
   const env = process.env;
-  if (event === 'inquiry.created' || event === 'inquiry.status_updated') {
+  if (
+    event === 'inquiry.created' ||
+    event === 'inquiry.status_updated' ||
+    event === 'lead.followup_due'
+  ) {
     return (env.N8N_INQUIRY_WEBHOOK_URL || env.N8N_WEBHOOK_URL || '').trim();
   }
   if (event === 'marketing.post_published') {
     return (env.N8N_MARKETING_WEBHOOK_URL || env.N8N_WEBHOOK_URL || '').trim();
+  }
+  if (event === 'seo.audit_requested') {
+    return (env.N8N_SEO_WEBHOOK_URL || env.N8N_WEBHOOK_URL || '').trim();
   }
   return (env.N8N_WEBHOOK_URL || '').trim();
 }

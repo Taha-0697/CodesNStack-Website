@@ -43,9 +43,11 @@ import {
   ChevronRight,
   Layers,
   ChevronDown,
-  Check
+  Check,
+  Zap
 } from 'lucide-react';
 import { EnterpriseCmsModule } from './EnterpriseCmsModule';
+import { AutomationHubModule } from './AutomationHubModule';
 import { getCaseStudies, B2B_SECTIONS_EVENT } from '../../services/b2bSectionsService';
 import {
   PROJECT_SERVICE_OPTIONS,
@@ -156,7 +158,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<
-    'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'
+    'projects' | 'casestudies' | 'marketing' | 'automation' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'
   >('projects');
   const [caseStudiesCount, setCaseStudiesCount] = useState<number>(() => getCaseStudies().length);
 
@@ -1395,6 +1397,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
+          {/* 4b. Automation Center: Admin, Project Manager or Marketing Manager */}
+          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('automation')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'automation'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
+                }`}
+              title="Marketing, Email, Lead & SEO Automation Hub"
+            >
+              <Zap className="w-4 h-4" />
+              <span>Automation</span>
+            </button>
+          )}
+
           {/* 5. Reviews: Admin or Review Manager */}
           {hasRole('review_manager') && (
             <button
@@ -1663,6 +1681,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             deleteAdCampaign={deleteAdCampaign}
             toggleAdCampaignStatus={toggleAdCampaignStatus}
             canManage={hasRole('marketing_manager')}
+          />
+        )}
+
+        {activeTab === 'automation' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
+          <AutomationHubModule
+            inquiries={inquiries}
+            adCampaigns={marketingSettings?.adCampaigns || []}
           />
         )}
 

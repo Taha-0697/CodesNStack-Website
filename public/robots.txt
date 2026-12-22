@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /adminportal
+Disallow: /api/
+
+Sitemap: https://codesnstack.com/sitemap.xml
