@@ -528,31 +528,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const deleteReview = async (id: string) => {
-    const user = getActiveSessionUser();
-    const existing = reviews.find(r => r.id === id);
-
-    // Enforce author-only deletion check on state mutation layer
-    if (existing && user) {
-      const isOwner =
-        (existing.authorId && existing.authorId === user.id) ||
-        (existing.authorEmail && user.email && existing.authorEmail.toLowerCase() === user.email.toLowerCase()) ||
-        (!existing.authorId && !existing.authorEmail && existing.authorName && user.name && existing.authorName.trim().toLowerCase() === user.name.trim().toLowerCase());
-      if (!isOwner) {
-        throw new Error('Unauthorized: Only the review author can delete this review.');
-      }
-    }
-
-    try {
-      const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        if (errJson.error?.includes('Unauthorized')) {
-          throw new Error(errJson.error);
-        }
-      }
-    } catch (err: any) {
-      if (err.message?.startsWith('Unauthorized:')) throw err;
-      console.warn('API review delete failed, removing from local state:', err);
+    const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.error || errJson.details || 'Failed to delete review from database.');
     }
 
     setReviews(prev => prev.filter(r => r.id !== id));

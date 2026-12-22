@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
   Building,
@@ -9,8 +9,15 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
-import { useData } from '../../context/DataContext';
 import { useLanguage } from '../../context/LanguageContext';
+import {
+  getCaseStudies,
+  getCaseStudyByIdOrSlug,
+  extractCaseStudyWebsiteUrl,
+  getDefaultTechStackForService,
+  B2B_SECTIONS_EVENT,
+  type CaseStudy,
+} from '../../services/b2bSectionsService';
 
 interface ProjectCaseStudyPageProps {
   projectId: string | null;
@@ -25,17 +32,23 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
   onOpenQuote,
   onNavigateToEstimator,
 }) => {
-  const { projects } = useData();
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [caseStudiesVersion, setCaseStudiesVersion] = useState(0);
 
-  const project = useMemo(
-    () => projects.find((p) => p.id === projectId) || projects[0] || null,
-    [projects, projectId],
-  );
+  useEffect(() => {
+    const sync = () => setCaseStudiesVersion(v => v + 1);
+    window.addEventListener(B2B_SECTIONS_EVENT, sync);
+    return () => window.removeEventListener(B2B_SECTIONS_EVENT, sync);
+  }, []);
 
-  if (!project) {
+  const study: CaseStudy | null = useMemo(() => {
+    void caseStudiesVersion;
+    return getCaseStudyByIdOrSlug(projectId) || (!projectId ? getCaseStudies()[0] : null) || null;
+  }, [projectId, caseStudiesVersion]);
+
+  if (!study) {
     return (
       <div className="min-h-screen pt-32 pb-20 px-4 max-w-4xl mx-auto text-center">
         <p className="text-slate-600 dark:text-slate-400 mb-6">
@@ -43,7 +56,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
         </p>
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-500 transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-500 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{isAr ? 'العودة إلى المشاريع' : 'Back to Portfolio'}</span>
@@ -52,43 +65,24 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
     );
   }
 
-  const title =
-    typeof project.title === 'object'
-      ? isAr
-        ? project.title.ar || project.title.en
-        : project.title.en
-      : (project as any).titleEn || project.title || 'Project Case Study';
+  const title = study.title;
+  const categoryLabel = study.serviceField || study.categoryTag;
+  const clientName = study.client || 'Enterprise Partner';
+  const regionLabel = study.industry || 'Enterprise';
+  const shortDesc = study.summary;
+  const longDesc = study.solution || study.challenge || study.summary;
+  const outcomeHighlight = study.outcomeHighlight;
 
-  const shortDesc =
-    typeof project.shortDesc === 'object'
-      ? isAr
-        ? project.shortDesc.ar || project.shortDesc.en
-        : project.shortDesc.en
-      : project.shortDesc || '';
+  const gallery: string[] = study.imageUrl ? [study.imageUrl] : [];
+  const activeImage = gallery[activeImageIndex] || gallery[0] || study.imageUrl;
 
-  const longDesc =
-    typeof project.fullDesc === 'object'
-      ? isAr
-        ? project.fullDesc.ar || project.fullDesc.en
-        : project.fullDesc.en
-      : project.fullDesc || shortDesc;
+  const techTags: string[] =
+    Array.isArray(study.techStack) && study.techStack.length > 0
+      ? study.techStack
+      : getDefaultTechStackForService(study.serviceField);
 
-  const gallery =
-    Array.isArray(project.images) && project.images.length > 0
-      ? project.images
-      : project.image
-        ? [project.image]
-        : [];
-  const activeImage = gallery[activeImageIndex] || gallery[0] || project.image;
-
-  const techTags: string[] = Array.isArray(project.tags)
-    ? project.tags
-    : Array.isArray((project as any).techStack)
-      ? (project as any).techStack
-      : [];
-
-  const liveUrl =
-    project.websiteUrl || project.liveDemoUrl || (project as any).projectUrl;
+  const rawLiveUrl = extractCaseStudyWebsiteUrl(study);
+  const liveUrl = rawLiveUrl && /^https?:\/\//i.test(rawLiveUrl) ? rawLiveUrl : undefined;
 
   const paragraphs = String(longDesc || '')
     .split(/\n+/)
@@ -114,7 +108,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-sky-500/10 border border-indigo-200 dark:border-sky-500/20 text-indigo-700 dark:text-sky-300 text-xs font-bold uppercase tracking-wider mb-4">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{project.category || 'Enterprise'} Case Study</span>
+          <span>{categoryLabel} Case Study</span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-slate-900 dark:text-white tracking-tight mb-5">
@@ -125,19 +119,19 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
           <div className="flex items-center gap-2">
             <Building className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             <span className="font-semibold">
-              {project.client || (project as any).clientName}
+              {clientName}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Globe2 className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             <span className="font-semibold">
-              {project.country || (project as any).region}
+              {regionLabel}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             <span className="font-semibold">
-              {project.completionDate || '2026'}
+              2026
             </span>
           </div>
         </div>
@@ -206,6 +200,20 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
             <p key={idx}>{para}</p>
           ))}
         </div>
+
+        {outcomeHighlight && (
+          <div className="mt-6 p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                {isAr ? 'النتيجة التشغيلية المقاسة' : 'Verified Operational Impact'}
+              </div>
+              <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+                {outcomeHighlight}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Deployed Tech Stack */}
@@ -239,7 +247,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
             >
               <ExternalLink className="w-4 h-4" />
               <span>
-                {isAr ? 'زيارة موقع المشروع المباشر' : 'Visit Live Project Website'}
+                {isAr ? 'فتح الموقع' : 'Open Website'}
               </span>
             </a>
           )}

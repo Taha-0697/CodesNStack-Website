@@ -40,11 +40,20 @@ import {
   Camera,
   Loader2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Layers,
+  ChevronDown,
+  Check
 } from 'lucide-react';
-import { B2BSectionsAdminDrawer } from './B2BSectionsAdminDrawer';
-import { B2BConsoleCmsModule } from './B2BConsoleCmsModule';
+import { EnterpriseCmsModule } from './EnterpriseCmsModule';
+import { getCaseStudies, B2B_SECTIONS_EVENT } from '../../services/b2bSectionsService';
+import {
+  PROJECT_SERVICE_OPTIONS,
+  parseProjectServices,
+  serializeProjectServices
+} from '../../utils/projectServices';
 import { translateReviewText } from '../../services/translationService';
+import { uploadImageAsset, DEFAULT_REVIEW_AVATAR } from '../../utils/mediaHelpers';
 
 interface AdminPortalProps {
   onBackToWebsite: () => void;
@@ -147,8 +156,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<
-    'projects' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'b2b-cms'
+    'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'
   >('projects');
+  const [caseStudiesCount, setCaseStudiesCount] = useState<number>(() => getCaseStudies().length);
+
+  useEffect(() => {
+    const syncCount = () => setCaseStudiesCount(getCaseStudies().length);
+    syncCount();
+    window.addEventListener(B2B_SECTIONS_EVENT, syncCount);
+    return () => window.removeEventListener(B2B_SECTIONS_EVENT, syncCount);
+  }, []);
 
   // Modals State
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
@@ -157,22 +174,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [showAddCampaignModal, setShowAddCampaignModal] = useState(false);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
-  const [showB2BDrawer, setShowB2BDrawer] = useState(false);
+
 
   // New / Edit Project Form
   const [projectForm, setProjectForm] = useState({
     titleEn: '',
     titleAr: '',
     category: 'erp' as ServiceCategory,
-    customCategory: '', // Requirement 1: conditional custom category when "others" is selected
+    selectedServices: ['erp'] as string[],
+    customCategory: '', // conditional custom service when "others" is selected
     customTechStack: '', // Requirement 1: custom tech stack details
     websiteUrl: '', // Requirement 2: project website URL / live project link
     client: '',
     country: 'UAE / GCC',
     shortDescEn: '',
     shortDescAr: '',
-    fullDescEn: '',
-    fullDescAr: '',
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
     tags: '.NET Core Web API, Next.js, MSSQL, Redis, REST APIs',
     images: [] as string[],
@@ -190,6 +206,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   const [captureError, setCaptureError] = useState('');
   const [captureSuccess, setCaptureSuccess] = useState('');
   const [coverManuallyEdited, setCoverManuallyEdited] = useState(false);
+  const [isProjectServicesOpen, setIsProjectServicesOpen] = useState(false);
+  const projectServicesDropdownRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isProjectServicesOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (projectServicesDropdownRef.current && !projectServicesDropdownRef.current.contains(e.target as Node)) {
+        setIsProjectServicesOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isProjectServicesOpen]);
 
   // Review Form
   const [reviewForm, setReviewForm] = useState({
@@ -220,7 +249,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   const [isSavingReview, setIsSavingReview] = useState(false);
   const [reviewSubmitError, setReviewSubmitError] = useState('');
   const [togglingReview, setTogglingReview] = useState<{ id: string; type: 'visibility' | 'featured' } | null>(null);
+  const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null);
   const [reviewToast, setReviewToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [reviewAvatarError, setReviewAvatarError] = useState('');
+  const [isUploadingReviewAvatar, setIsUploadingReviewAvatar] = useState(false);
+  const [isDraggingReviewAvatar, setIsDraggingReviewAvatar] = useState(false);
+  const reviewAvatarInputRef = React.useRef<HTMLInputElement>(null);
   const [isSavingUser, setIsSavingUser] = useState(false);
   const [userSubmitError, setUserSubmitError] = useState('');
 
@@ -360,19 +394,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   };
 
   // Helper to verify if active tab is accessible
-  const isTabAuthorized = (tab: 'projects' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'b2b-cms'): boolean => {
+  const isTabAuthorized = (tab: 'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'): boolean => {
     if (!currentUser) return false;
     if (isSuperOrAdmin()) return true;
     switch (tab) {
       case 'projects':
         return hasRole('project_manager');
+      case 'casestudies':
+        return hasRole('project_manager') || hasRole('marketing_manager');
       case 'marketing':
         return hasRole('marketing_manager');
       case 'reviews':
         return hasRole('review_manager');
       case 'leads':
         return hasRole('project_manager') || hasRole('marketing_manager');
-      case 'b2b-cms':
+      case 'logo-marquee':
         return hasRole('project_manager') || hasRole('marketing_manager');
       case 'settings':
       case 'team':
@@ -383,7 +419,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   };
 
   // Get primary authorized tab for redirection
-  const getPrimaryAuthorizedTab = (roles: UserRole[] = []): 'projects' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'b2b-cms' => {
+  const getPrimaryAuthorizedTab = (roles: UserRole[] = []): 'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee' => {
     if (roles.includes('super_admin') || roles.includes('admin')) return 'projects';
     if (roles.includes('project_manager')) return 'projects';
     if (roles.includes('marketing_manager')) return 'marketing';
@@ -442,9 +478,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
           shortDescEn: prev.shortDescEn.trim()
             ? prev.shortDescEn
             : (data.shortDesc || data.description || prev.shortDescEn),
-          fullDescEn: prev.fullDescEn.trim()
-            ? prev.fullDescEn
-            : (data.caseStudy || prev.fullDescEn),
           tags: prev.tags.trim() ? prev.tags : (capturedTags || prev.tags),
         };
       });
@@ -472,21 +505,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   const handleStartEditProject = (proj: any) => {
     setCaptureError('');
     setCaptureSuccess('');
+    setIsProjectServicesOpen(false);
     setCoverManuallyEdited(Boolean(proj.imageUrl || proj.image));
+    const parsedServices = parseProjectServices(proj.category, proj.customCategory);
     setEditingProject(proj);
     setProjectForm({
       titleEn: proj.titleEn || proj.title?.en || '',
       titleAr: proj.titleAr || proj.title?.ar || '',
-      category: proj.category || 'erp',
-      customCategory: proj.customCategory || '',
+      category: (parsedServices.selectedIds[0] || 'erp') as ServiceCategory,
+      selectedServices: parsedServices.selectedIds,
+      customCategory: parsedServices.customOther || proj.customCategory || '',
       customTechStack: proj.customTechStack || '',
       websiteUrl: proj.websiteUrl || proj.liveDemoUrl || proj.projectUrl || '',
       client: proj.clientName || proj.client || '',
       country: proj.region || proj.country || 'UAE / GCC',
       shortDescEn: proj.shortDesc?.en || '',
       shortDescAr: proj.shortDesc?.ar || '',
-      fullDescEn: proj.fullDesc?.en || '',
-      fullDescAr: proj.fullDesc?.ar || '',
       image: proj.imageUrl || proj.image || '',
       tags: (proj.techStack || proj.tags || []).join(', '),
       images: Array.isArray(proj.images) ? proj.images : (proj.image ? [proj.image] : []),
@@ -531,12 +565,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       ? projectForm.images
       : [projectForm.image || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80'];
 
+    const serializedCategory = serializeProjectServices(
+      projectForm.selectedServices,
+      projectForm.customCategory
+    );
+    const hasOthers = projectForm.selectedServices.includes('others');
+    const hasProprietary = projectForm.selectedServices.includes('proprietary') || Boolean(projectForm.isProprietary);
+
     const projectPayload: any = {
       titleEn: projectForm.titleEn,
       titleAr: projectForm.titleAr || projectForm.titleEn,
-      category: projectForm.category,
-      customCategory: projectForm.category === 'others' ? (projectForm.customCategory.trim() || 'Custom Architecture') : undefined,
-      customTechStack: projectForm.category === 'others' ? projectForm.customTechStack.trim() : undefined,
+      category: serializedCategory,
+      customCategory: hasOthers ? (projectForm.customCategory.trim() || 'Custom Architecture') : undefined,
+      customTechStack: hasOthers ? projectForm.customTechStack.trim() : undefined,
       websiteUrl: normalizedWebsiteUrl || undefined,
       projectUrl: normalizedWebsiteUrl || undefined,
       liveDemoUrl: normalizedWebsiteUrl || undefined,
@@ -555,20 +596,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       country: projectForm.country || 'UAE / GCC',
       image: projectForm.image || effectiveImages[0],
       shortDesc: {
-        en: projectForm.shortDescEn || `${(projectForm.category === 'others' ? projectForm.customCategory || 'Custom' : projectForm.category).toUpperCase()} solution engineered for ${projectForm.client || 'Enterprise Partner'}.`,
-        ar: projectForm.shortDescAr || `منظومة ${(projectForm.category === 'others' ? projectForm.customCategory || 'مخصصة' : projectForm.category).toUpperCase()} تم تطويرها لـ ${projectForm.client || 'الشركاء'}.`
+        en: projectForm.shortDescEn || `${(hasOthers ? projectForm.customCategory || 'Custom' : serializedCategory).toUpperCase()} solution engineered for ${projectForm.client || 'Enterprise Partner'}.`,
+        ar: projectForm.shortDescAr || `منظومة ${(hasOthers ? projectForm.customCategory || 'مخصصة' : serializedCategory).toUpperCase()} تم تطويرها لـ ${projectForm.client || 'الشركاء'}.`
       },
       fullDesc: {
-        en: projectForm.fullDescEn || projectForm.shortDescEn || `Enterprise application engineered for ${projectForm.client || 'Enterprise Partner'}.`,
-        ar: projectForm.fullDescAr || projectForm.shortDescAr || `منظومة رقمية متكاملة تم تطويرها لصالح ${projectForm.client || 'الشركاء'}.`
+        en: projectForm.shortDescEn || `Enterprise application engineered for ${projectForm.client || 'Enterprise Partner'}.`,
+        ar: projectForm.shortDescAr || `منظومة رقمية متكاملة تم تطويرها لصالح ${projectForm.client || 'الشركاء'}.`
       },
       tags: tagsArray,
       // Requirement 4: Metric 1, Metric 2, and Metric 3 completely removed
       metrics: [],
       featured: projectForm.featured,
-      isProprietary: projectForm.category === 'proprietary' || Boolean(projectForm.isProprietary),
+      isProprietary: hasProprietary,
       demoBookingMetadata: {
-        enabled: projectForm.category === 'proprietary' || Boolean(projectForm.isProprietary),
+        enabled: hasProprietary,
         productName: projectForm.demoProductName || projectForm.titleEn,
         badgeText: projectForm.demoBadgeText || 'Instant Staging Access'
       },
@@ -682,11 +723,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
     }
   };
 
+  // Handle Review Client Avatar Upload (local file picker / drag-and-drop -> storage or Data URL)
+  const handleReviewAvatarFile = async (file: File | undefined) => {
+    if (!file) return;
+    setReviewAvatarError('');
+    setIsUploadingReviewAvatar(true);
+    try {
+      const uploadedUrl = await uploadImageAsset(file, 'review-avatars');
+      setReviewForm(prev => ({ ...prev, avatar: uploadedUrl }));
+    } catch (err: any) {
+      setReviewAvatarError(err?.message || 'Failed to process image file.');
+    } finally {
+      setIsUploadingReviewAvatar(false);
+      if (reviewAvatarInputRef.current) {
+        reviewAvatarInputRef.current.value = '';
+      }
+    }
+  };
+
   // Open Add Review Modal (reset form)
   const handleOpenAddReview = () => {
     setEditingReview(null);
     setReviewSubmitError('');
     setReviewTranslationNotice('');
+    setReviewAvatarError('');
     setReviewForm({
       authorName: currentUser?.name || '',
       authorRole: currentUser?.role || 'Verified Client',
@@ -694,7 +754,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       authorEmail: currentUser?.email || '',
       company: '',
       location: 'Dubai, UAE',
-      avatar: currentUser?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+      avatar: '',
       rating: 5,
       contentEn: '',
       contentAr: '',
@@ -718,6 +778,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
     setEditingReview(rev);
     setReviewSubmitError('');
     setReviewTranslationNotice('');
+    setReviewAvatarError('');
     setReviewForm({
       authorName: rev.authorName,
       authorRole: rev.authorRole,
@@ -725,7 +786,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       authorEmail: rev.authorEmail || currentUser?.email || '',
       company: rev.company,
       location: rev.location || 'Dubai, UAE',
-      avatar: rev.avatar,
+      avatar: rev.avatar || '',
       rating: rev.rating || 5,
       contentEn: typeof rev.content === 'object' ? rev.content.en : (rev.content as any),
       contentAr: typeof rev.content === 'object' ? rev.content.ar : (rev.content as any),
@@ -740,19 +801,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
     setShowAddReviewModal(true);
   };
 
-  // Delete Review Handler (Author-only access)
+  // Delete Review Handler
   const handleDeleteReview = async (rev: Review) => {
-    if (!canUserModifyReview(rev)) {
-      alert('Permission Denied: Only the review author can delete this review. Administrators cannot delete reviews submitted by others.');
+    if (!window.confirm('Are you sure you want to delete this review? This action cannot be undone.')) {
       return;
     }
-    if (!window.confirm(`Are you sure you want to delete your review as "${rev.authorName}"? This action cannot be undone.`)) {
-      return;
-    }
+    setDeletingReviewId(rev.id);
+    setReviewToast(null);
     try {
       await deleteReview(rev.id);
+      setReviewToast({
+        message: `Deleted review by "${rev.authorName}".`,
+        type: 'success',
+      });
+      setTimeout(() => setReviewToast(null), 3500);
     } catch (err: any) {
-      alert(err.message || 'Failed to delete review');
+      setReviewToast({
+        message: err?.message || 'Failed to delete review from database.',
+        type: 'error',
+      });
+    } finally {
+      setDeletingReviewId(null);
     }
   };
 
@@ -834,7 +903,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
           authorEmail: editingReview.authorEmail || currentUser?.email,
           company: reviewForm.company || 'Enterprise Partner',
           location: reviewForm.location || 'Dubai, UAE',
-          avatar: reviewForm.avatar,
+          avatar: reviewForm.avatar.trim() || DEFAULT_REVIEW_AVATAR,
           rating: Number(reviewForm.rating) || 5,
           content: {
             en: reviewForm.contentEn.replace(/Odoo 17/g, 'Odoo'),
@@ -858,7 +927,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
           authorEmail: currentUser?.email,
           company: reviewForm.company || 'Enterprise Partner',
           location: reviewForm.location || 'Dubai, UAE',
-          avatar: reviewForm.avatar,
+          avatar: reviewForm.avatar.trim() || DEFAULT_REVIEW_AVATAR,
           rating: Number(reviewForm.rating) || 5,
           content: {
             en: reviewForm.contentEn.replace(/Odoo 17/g, 'Odoo'),
@@ -1266,7 +1335,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
 
         {/* Navigation Tabs (Filtered strictly by User Role) */}
         <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-          {/* Projects: Admin or Project Manager */}
+          {/* 1. Projects: Admin or Project Manager */}
           {hasRole('project_manager') && (
             <button
               onClick={() => setActiveTab('projects')}
@@ -1280,7 +1349,39 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* Marketing & Ads: Admin or Marketing Manager */}
+          {/* 2. Case Studies: Admin, Project Manager or Marketing Manager */}
+          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('casestudies')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'casestudies'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
+                }`}
+              title="Manage Enterprise Case Studies"
+            >
+              <Layers className="w-4 h-4" />
+              <span>Case Studies ({caseStudiesCount})</span>
+            </button>
+          )}
+
+          {/* 3. Logo Marquee: Admin, Project Manager or Marketing Manager */}
+          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('logo-marquee')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'logo-marquee'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
+                }`}
+              title="Manage Client Logos & Marquee Playback Settings"
+            >
+              <Layout className="w-4 h-4" />
+              <span>Logo Marquee</span>
+            </button>
+          )}
+
+          {/* 4. Marketing & Ads: Admin or Marketing Manager */}
           {hasRole('marketing_manager') && (
             <button
               onClick={() => setActiveTab('marketing')}
@@ -1294,7 +1395,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* Reviews: Admin or Review Manager */}
+          {/* 5. Reviews: Admin or Review Manager */}
           {hasRole('review_manager') && (
             <button
               onClick={() => setActiveTab('reviews')}
@@ -1308,7 +1409,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* Leads: Admin, Project Manager or Marketing Manager */}
+          {/* 6. Inquiries & Leads: Admin, Project Manager or Marketing Manager */}
           {(hasRole('project_manager') || hasRole('marketing_manager')) && (
             <button
               onClick={() => setActiveTab('leads')}
@@ -1322,21 +1423,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* Settings: Super Admin / Admin Only */}
-          {isSuperOrAdmin() && (
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'settings'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-                }`}
-            >
-              <Sliders className="w-4 h-4" />
-              <span>System Settings</span>
-            </button>
-          )}
-
-          {/* Team Roles: Super Admin / Admin Only */}
+          {/* 7. Team & Roles: Super Admin / Admin Only */}
           {isSuperOrAdmin() && (
             <button
               onClick={() => setActiveTab('team')}
@@ -1350,19 +1437,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* B2B Console CMS Tab: Admin, Project Manager or Marketing Manager */}
-          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+          {/* 8. System Settings: Super Admin / Admin Only */}
+          {isSuperOrAdmin() && (
             <button
-              type="button"
-              onClick={() => setActiveTab('b2b-cms')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'b2b-cms'
+              onClick={() => setActiveTab('settings')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'settings'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                 }`}
-              title="Manage Marquee Logos and Enterprise Case Studies"
             >
-              <Layout className="w-4 h-4" />
-              <span>B2B Console CMS</span>
+              <Sliders className="w-4 h-4" />
+              <span>System Settings</span>
             </button>
           )}
         </div>
@@ -1388,6 +1473,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                     titleEn: '',
                     titleAr: '',
                     category: 'erp',
+                    selectedServices: ['erp'],
                     customCategory: '',
                     customTechStack: '',
                     websiteUrl: '',
@@ -1395,8 +1481,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                     country: 'UAE / GCC',
                     shortDescEn: '',
                     shortDescAr: '',
-                    fullDescEn: '',
-                    fullDescAr: '',
                     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
                     tags: '.NET Core Web API, Next.js, MSSQL, Redis, REST APIs',
                     images: [],
@@ -1407,6 +1491,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                     featured: true,
                     completionDate: '2026-06'
                   });
+                  setIsProjectServicesOpen(false);
                   setCaptureError('');
                   setCaptureSuccess('');
                   setCoverManuallyEdited(false);
@@ -1426,7 +1511,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                   <thead className="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 uppercase font-mono text-[10px] font-bold border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="px-6 py-4 whitespace-nowrap">Project</th>
-                      <th className="px-6 py-4 whitespace-nowrap">Category</th>
+                      <th className="px-6 py-4 whitespace-nowrap">Services</th>
                       <th className="px-6 py-4 whitespace-nowrap">Client / Region</th>
                       <th className="px-6 py-4 whitespace-nowrap">Images & Views</th>
                       <th className="px-6 py-4 text-right whitespace-nowrap">Actions</th>
@@ -1472,10 +1557,32 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                                 </div>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-sky-300 font-mono text-[10px] uppercase font-bold border border-slate-200 dark:border-slate-700 whitespace-nowrap inline-block">
-                                {proj.category === 'others' ? (proj.customCategory || 'OTHERS') : proj.category}
-                              </span>
+                            <td className="px-6 py-4">
+                              {(() => {
+                                const { displayLabels } = parseProjectServices(proj.category, proj.customCategory);
+                                const visibleBadges = displayLabels.slice(0, 3);
+                                const overflowCount = displayLabels.length - visibleBadges.length;
+                                return (
+                                  <div
+                                    className="flex flex-wrap items-center gap-1 max-w-[230px]"
+                                    title={displayLabels.join(', ')}
+                                  >
+                                    {visibleBadges.map((label, idx) => (
+                                      <span
+                                        key={idx}
+                                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-sky-300 font-mono text-[10px] uppercase font-bold border border-slate-200 dark:border-slate-700 whitespace-nowrap"
+                                      >
+                                        {label}
+                                      </span>
+                                    ))}
+                                    {overflowCount > 0 && (
+                                      <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-sky-300 font-mono text-[10px] font-bold border border-indigo-200 dark:border-indigo-500/30 whitespace-nowrap">
+                                        +{overflowCount}
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                               {(proj.websiteUrl || (proj as any).liveDemoUrl || (proj as any).projectUrl) && (
                                 <a
                                   href={proj.websiteUrl || (proj as any).liveDemoUrl || (proj as any).projectUrl}
@@ -1737,32 +1844,40 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                           )}
                           <span>{(rev as any).featured ? 'Spotlight' : 'Set Spotlight'}</span>
                         </button>
+
+                        {/* Delete Review Button */}
+                        <button
+                          type="button"
+                          disabled={deletingReviewId === rev.id}
+                          onClick={() => handleDeleteReview(rev)}
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-300/60 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-900/60"
+                          title="Delete this review"
+                        >
+                          {deletingReviewId === rev.id ? (
+                            <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3 h-3" />
+                          )}
+                          <span>Delete</span>
+                        </button>
+
                         <span className="text-slate-500 dark:text-slate-400 font-mono font-medium text-[10px]">{rev.date}</span>
                       </div>
 
-                      {/* Requirement 1: Restrict Edit & Delete to Review Author Only */}
+                      {/* Requirement 1: Restrict Edit to Review Author Only */}
                       <div className="flex items-center gap-2">
                         {isAuthor ? (
-                          <>
-                            <button
-                              onClick={() => handleOpenEditReview(rev)}
-                              className="text-indigo-600 dark:text-sky-400 hover:underline flex items-center gap-1 text-xs cursor-pointer font-semibold"
-                            >
-                              <Edit className="w-3 h-3" />
-                              <span>Edit</span>
-                            </button>
-                            <button
-                              onClick={() => handleDeleteReview(rev)}
-                              className="text-rose-500 hover:text-rose-600 flex items-center gap-1 text-xs cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Delete</span>
-                            </button>
-                          </>
+                          <button
+                            onClick={() => handleOpenEditReview(rev)}
+                            className="text-indigo-600 dark:text-sky-400 hover:underline flex items-center gap-1 text-xs cursor-pointer font-semibold"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
                         ) : (
                           <span
                             className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400 dark:text-slate-500 py-0.5 px-2 rounded-md bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 cursor-not-allowed"
-                            title="Only the review author can edit or delete this review. Command Center admins cannot edit other reviewers' submissions."
+                            title="Only the review author can edit this review. Command Center admins cannot edit other reviewers' submissions."
                           >
                             <Lock className="w-3 h-3 text-slate-400" />
                             <span>Author Locked</span>
@@ -1882,133 +1997,158 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             TAB 5: SYSTEM SETTINGS (Super Admin / Admin Only)
             ========================================== */}
         {activeTab === 'settings' && isSuperOrAdmin() && (
-          <div className="glass-panel p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-7 max-w-3xl bg-white dark:bg-slate-900 shadow-xs">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
-                Google Business Profile, Maps &amp; Reviews Mapping
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Map your Google Business Profile, Google Maps location, and Places API to sync live client reviews.
-              </p>
+          <div className="space-y-6 max-w-4xl">
+            {/* Section 1: Google Business Profile & Place Mapping */}
+            <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5 bg-white dark:bg-slate-900 shadow-xs">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400 mb-1">
+                    1. Business Identity &amp; Links
+                  </div>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Google Business Profile, Maps &amp; Reviews Mapping
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Map your Google Business Profile, Google Maps location, and Places API to sync live client reviews.
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+                  Live score: {googleSettings.overallRating}/5 ({googleSettings.totalReviewsCount})
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Google Business Place ID
+                    </label>
+                    <a
+                      href="https://developers.google.com/maps/documentation/places/web-service/place-id"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-indigo-600 dark:text-sky-400 hover:underline"
+                    >
+                      Find Place ID ↗
+                    </a>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. ChIJN1t_tDeuEmsRUsoyG83frY4"
+                    value={googleSettings.placeId}
+                    onChange={e => updateGoogleSettings({ placeId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Google Business Profile Name
+                  </label>
+                  <input
+                    type="text"
+                    value={googleSettings.businessName}
+                    onChange={e => updateGoogleSettings({ businessName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Google Maps Location URL
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://maps.google.com/?q=..."
+                    value={googleSettings.googleMapsUrl}
+                    onChange={e => updateGoogleSettings({ googleMapsUrl: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Google Business Profile &ldquo;Write a Review&rdquo; URL
+                    </label>
+                    {googleSettings.placeId && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateGoogleSettings({
+                            googleBusinessProfileUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(googleSettings.placeId.trim())}`,
+                          })
+                        }
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer"
+                      >
+                        Auto-Generate from Place ID
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="https://search.google.com/local/writereview?placeid=..."
+                    value={googleSettings.googleBusinessProfileUrl || ''}
+                    onChange={e => updateGoogleSettings({ googleBusinessProfileUrl: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Google Business Place ID
-                  </label>
-                  <a
-                    href="https://developers.google.com/maps/documentation/places/web-service/place-id"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-indigo-600 dark:text-sky-400 hover:underline"
-                  >
-                    Find Place ID ↗
-                  </a>
+            {/* Section 2: Maps Embed, Places API & Live Sync */}
+            <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5 bg-white dark:bg-slate-900 shadow-xs">
+              <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400 mb-1">
+                  2. Embeds, API &amp; Sync Actions
                 </div>
-                <input
-                  type="text"
-                  placeholder="e.g. ChIJN1t_tDeuEmsRUsoyG83frY4"
-                  value={googleSettings.placeId}
-                  onChange={e => updateGoogleSettings({ placeId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Map Display &amp; Live Reviews Synchronization
+                </h3>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Google Business Profile Name
-                </label>
-                <input
-                  type="text"
-                  value={googleSettings.businessName}
-                  onChange={e => updateGoogleSettings({ businessName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Google Maps Location URL
-                </label>
-                <input
-                  type="text"
-                  placeholder="https://maps.google.com/?q=..."
-                  value={googleSettings.googleMapsUrl}
-                  onChange={e => updateGoogleSettings({ googleMapsUrl: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Google Business Profile &ldquo;Write a Review&rdquo; URL
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Google Maps Embed URL <span className="font-normal text-slate-400">(optional, auto-generated if blank)</span>
                   </label>
-                  {googleSettings.placeId && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateGoogleSettings({
-                          googleBusinessProfileUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(googleSettings.placeId.trim())}`,
-                        })
-                      }
-                      className="text-[11px] font-semibold text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer"
-                    >
-                      Auto-Generate from Place ID
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  placeholder="https://search.google.com/local/writereview?placeid=..."
-                  value={googleSettings.googleBusinessProfileUrl || ''}
-                  onChange={e => updateGoogleSettings({ googleBusinessProfileUrl: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Google Maps Embed URL <span className="font-normal text-slate-400">(optional, auto-generated if blank)</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="https://www.google.com/maps/embed?pb=..."
-                  value={googleSettings.googleMapsEmbedUrl || ''}
-                  onChange={e => updateGoogleSettings({ googleMapsEmbedUrl: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                />
-                <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={Boolean(googleSettings.showMapEmbed)}
-                    onChange={e => updateGoogleSettings({ showMapEmbed: e.target.checked })}
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    type="text"
+                    placeholder="https://www.google.com/maps/embed?pb=..."
+                    value={googleSettings.googleMapsEmbedUrl || ''}
+                    onChange={e => updateGoogleSettings({ googleMapsEmbedUrl: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
                   />
-                  <span>Show embedded Google Map on Reviews section</span>
-                </label>
+                  <label className="mt-2.5 inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(googleSettings.showMapEmbed)}
+                      onChange={e => updateGoogleSettings({ showMapEmbed: e.target.checked })}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span>Show embedded Google Map on Reviews section</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Google Places API Key <span className="font-normal text-slate-400">(optional if GOOGLE_PLACES_API_KEY is set on Vercel)</span>
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="AIza..."
+                    value={googleSettings.googlePlacesApiKey || ''}
+                    onChange={e => updateGoogleSettings({ googlePlacesApiKey: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Google Places API Key <span className="font-normal text-slate-400">(optional if GOOGLE_PLACES_API_KEY is set on Vercel)</span>
-                </label>
-                <input
-                  type="password"
-                  placeholder="AIza..."
-                  value={googleSettings.googlePlacesApiKey || ''}
-                  onChange={e => updateGoogleSettings({ googlePlacesApiKey: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Live score: {googleSettings.overallRating}/5 ({googleSettings.totalReviewsCount} Google reviews)
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={async () => {
@@ -2054,13 +2194,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
               )}
             </div>
 
-            <div className="pt-6 border-t border-slate-200 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
-                Factory Reset
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                Restore all projects, reviews, settings, and campaigns back to original seed data state.
-              </p>
+            {/* Section 3: Factory Reset */}
+            <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">
+                  3. Danger Zone
+                </div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                  Factory Reset
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Restore all projects, reviews, settings, and campaigns back to original seed data state.
+                </p>
+              </div>
               <button
                 onClick={() => {
                   if (window.confirm('Reset all projects, reviews, and settings to factory default state?')) {
@@ -2068,7 +2214,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                     alert('Data restored to initial factory defaults.');
                   }
                 }}
-                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
               >
                 Reset to Factory Defaults
               </button>
@@ -2332,10 +2478,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
         )}
 
         {/* ==========================================
-            TAB 7: B2B CONSOLE CMS (Marquee & Case Studies)
+            TAB 2: CASE STUDIES (Single Source of Truth)
             ========================================== */}
-        {activeTab === 'b2b-cms' && isTabAuthorized('b2b-cms') && (
-          <B2BConsoleCmsModule />
+        {activeTab === 'casestudies' && isTabAuthorized('casestudies') && (
+          <EnterpriseCmsModule mode="casestudies" />
+        )}
+
+        {/* ==========================================
+            TAB 7: LOGO MARQUEE & PLAYBACK SETTINGS
+            ========================================== */}
+        {activeTab === 'logo-marquee' && isTabAuthorized('logo-marquee') && (
+          <EnterpriseCmsModule mode="marquee" />
         )}
 
         {/* ==========================================
@@ -2388,107 +2541,198 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
               {editingProject ? 'Edit Project Deliverable' : 'Add New Portfolio Project'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-              Update client case study, tech stack tags, and direct demo redirect link.
+              Configure project details, services, tech stack, and live website media.
             </p>
 
-            <form onSubmit={handleSaveProject} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Project Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. MedPulse Multi-Hospital Clinical ERP"
-                  value={projectForm.titleEn}
-                  onChange={e => setProjectForm({ ...projectForm, titleEn: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-
-              {/* Requirement 1: Category with "Others" + Client & Country */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
-                  <select
-                    value={projectForm.category}
-                    onChange={e => setProjectForm({ ...projectForm, category: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                  >
-                    <option value="erp">Custom ERP (.NET / MSSQL)</option>
-                    <option value="web">Web Portals & Apps</option>
-                    <option value="mobile">Mobile (iOS / Android / Flutter)</option>
-                    <option value="ai">AI Integrations & LLMs</option>
-                    <option value="cloud">Cloud & DevOps</option>
-                    <option value="proprietary">Proprietary Suite (SaaS & Packaged IP)</option>
-                    <option value="others">Others (Custom Category / Tech Stack)</option>
-                  </select>
+            <form onSubmit={handleSaveProject} className="space-y-5 text-xs">
+              {/* Section 1: Project & Client Details */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  1. Project &amp; Client Details
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Client Name</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Project Title *
+                  </label>
                   <input
                     type="text"
-                    placeholder="e.g. GulfLink Logistics"
-                    value={projectForm.client}
-                    onChange={e => setProjectForm({ ...projectForm, client: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    required
+                    placeholder="e.g. MedPulse Multi-Hospital Clinical ERP"
+                    value={projectForm.titleEn}
+                    onChange={e => setProjectForm({ ...projectForm, titleEn: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Country / Region</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Dubai, UAE"
-                    value={projectForm.country}
-                    onChange={e => setProjectForm({ ...projectForm, country: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              {/* Requirement 1: Conditional "Custom Category / Tech Stack" text input when "Others" is selected */}
-              {projectForm.category === 'others' && (
-                <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-sky-400" />
-                    <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
-                      Custom Category & Bespoke Tech Stack Details
-                    </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Client Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. GulfLink Logistics"
+                      value={projectForm.client}
+                      onChange={e => setProjectForm({ ...projectForm, client: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Custom Category Title / Tag *
-                      </label>
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Country / Region</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Dubai, UAE"
+                      value={projectForm.country}
+                      onChange={e => setProjectForm({ ...projectForm, country: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 2: Services & Tech Stack */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  2. Services &amp; Tech Stack
+                </div>
+
+                {/* Multi-Select Services Dropdown */}
+                <div ref={projectServicesDropdownRef} className="relative">
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Services *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsProjectServicesOpen(prev => !prev)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-2 cursor-pointer text-left"
+                  >
+                    <span className="truncate">
+                      {projectForm.selectedServices.length === 0
+                        ? 'Select one or more services…'
+                        : `${projectForm.selectedServices.length} service${projectForm.selectedServices.length === 1 ? '' : 's'} selected`}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isProjectServicesOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {projectForm.selectedServices.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {projectForm.selectedServices.map(svcId => {
+                        const opt = PROJECT_SERVICE_OPTIONS.find(o => o.id === svcId);
+                        const chipLabel =
+                          svcId === 'others'
+                            ? projectForm.customCategory.trim() || 'Others'
+                            : opt?.shortLabel || svcId.toUpperCase();
+                        return (
+                          <span
+                            key={svcId}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-semibold text-indigo-700 dark:text-sky-300"
+                          >
+                            <span>{chipLabel}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProjectForm(prev => {
+                                  const next = prev.selectedServices.filter(id => id !== svcId);
+                                  return {
+                                    ...prev,
+                                    selectedServices: next,
+                                    category: (next[0] || 'erp') as ServiceCategory,
+                                  };
+                                });
+                              }}
+                              className="hover:text-rose-500 cursor-pointer"
+                              title="Remove service"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {isProjectServicesOpen && (
+                    <div className="absolute z-30 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 space-y-0.5">
+                      {PROJECT_SERVICE_OPTIONS.map(option => {
+                        const checked = projectForm.selectedServices.includes(option.id);
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            onClick={() => {
+                              setProjectForm(prev => {
+                                const exists = prev.selectedServices.includes(option.id);
+                                const next = exists
+                                  ? prev.selectedServices.filter(id => id !== option.id)
+                                  : [...prev.selectedServices, option.id];
+                                return {
+                                  ...prev,
+                                  selectedServices: next,
+                                  category: (next[0] || 'erp') as ServiceCategory,
+                                };
+                              });
+                            }}
+                            className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                              checked
+                                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-sky-300 font-bold'
+                                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                            }`}
+                          >
+                            <span>{option.label}</span>
+                            <span
+                              className={`w-4 h-4 rounded flex items-center justify-center border ${
+                                checked
+                                  ? 'bg-indigo-600 border-indigo-600 text-white'
+                                  : 'border-slate-300 dark:border-slate-600'
+                              }`}
+                            >
+                              {checked && <Check className="w-3 h-3" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {projectForm.selectedServices.includes('others') && (
+                    <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <input
                         type="text"
-                        placeholder="e.g. Industrial IoT & SCADA Telemetry"
+                        placeholder="Custom Service Name (e.g. Industrial IoT & SCADA) *"
                         value={projectForm.customCategory}
                         onChange={e => setProjectForm({ ...projectForm, customCategory: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-slate-900 dark:text-white text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Custom Tech Stack Specifications (optional)
-                      </label>
                       <input
                         type="text"
-                        placeholder="e.g. Rust, WebSockets, Modbus, TimescaleDB"
+                        placeholder="Custom Tech Specs (optional, e.g. Rust, Modbus)"
                         value={projectForm.customTechStack}
                         onChange={e => setProjectForm({ ...projectForm, customTechStack: e.target.value })}
                         className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
                       />
                     </div>
-                  </div>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                    This custom category tag will be rendered on the public portfolio cards, filter tabs, and case study views.
-                  </p>
+                  )}
                 </div>
-              )}
 
-              {/* Requirement 2: Project Website URL (Live Project Link) */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Tech Stack Tags (Comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. .NET Core Web API, Next.js, MSSQL, Redis, REST APIs"
+                    value={projectForm.tags}
+                    onChange={e => setProjectForm({ ...projectForm, tags: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Section 3: Media & Live Links */}
+              <div className="space-y-3">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  3. Media &amp; Live Links
+                </div>
+
+                {/* Project Website URL (Live Project Link) */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-indigo-500" />
@@ -2736,10 +2980,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                     </div>
                   )}
                 </div>
+                </div>
               </div>
 
               {/* Proprietary Suite & Live Demo Booking Metadata */}
-              {(projectForm.category === 'proprietary' || projectForm.isProprietary) && (
+              {(projectForm.selectedServices.includes('proprietary') || projectForm.isProprietary) && (
                 <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold uppercase text-indigo-700 dark:text-sky-300 flex items-center gap-1.5">
@@ -2786,7 +3031,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                 </div>
               )}
 
-              <div>
+              {/* Section 4: Summary */}
+              <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  4. Summary
+                </div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Short Description <span className="text-xs font-normal text-slate-500">(Shown on Portfolio Card &amp; Quick Summary)</span>
                 </label>
@@ -2795,33 +3044,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                   placeholder="Brief 1-2 sentence executive summary..."
                   value={projectForm.shortDescEn}
                   onChange={e => setProjectForm({ ...projectForm, shortDescEn: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Case Study / Long Description <span className="text-xs font-normal text-slate-500">(Shown on Full Case Study Page)</span>
-                </label>
-                <textarea
-                  rows={5}
-                  placeholder="In-depth case study: business challenge, system architecture, engineering decisions, and measurable outcomes..."
-                  value={projectForm.fullDescEn}
-                  onChange={e => setProjectForm({ ...projectForm, fullDescEn: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Tech Stack Tags (Comma separated)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. .NET Core Web API, Next.js, MSSQL, Redis, REST APIs"
-                  value={projectForm.tags}
-                  onChange={e => setProjectForm({ ...projectForm, tags: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -3026,14 +3249,80 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Avatar / Photo URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://images.unsplash.com/photo-..."
-                    value={reviewForm.avatar}
-                    onChange={e => setReviewForm({ ...reviewForm, avatar: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-[11px] focus:border-indigo-500 focus:outline-none transition-colors"
-                  />
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Client Photo / Avatar
+                  </label>
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDraggingReviewAvatar(true);
+                    }}
+                    onDragLeave={() => setIsDraggingReviewAvatar(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDraggingReviewAvatar(false);
+                      const file = e.dataTransfer.files?.[0];
+                      handleReviewAvatarFile(file);
+                    }}
+                    className={`flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-xl border-2 border-dashed transition-colors ${
+                      isDraggingReviewAvatar
+                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40'
+                        : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60'
+                    }`}
+                  >
+                    <div className="relative shrink-0">
+                      <img
+                        src={reviewForm.avatar || DEFAULT_REVIEW_AVATAR}
+                        alt="Client avatar preview"
+                        className="w-14 h-14 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-sm"
+                        onError={(e) => {
+                          e.currentTarget.src = DEFAULT_REVIEW_AVATAR;
+                        }}
+                      />
+                      {isUploadingReviewAvatar && (
+                        <div className="absolute inset-0 rounded-full bg-slate-900/60 flex items-center justify-center">
+                          <Loader2 className="w-5 h-5 text-white animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 text-center sm:text-left space-y-1.5">
+                      <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                        {reviewForm.avatar
+                          ? 'Custom client photo selected'
+                          : 'Drag & drop a photo here, or browse (.jpg, .jpeg, .png, .webp • Max 2MB)'}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{reviewForm.avatar ? 'Change Photo' : 'Upload Photo'}</span>
+                          <input
+                            ref={reviewAvatarInputRef}
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            onChange={(e) => handleReviewAvatarFile(e.target.files?.[0])}
+                            className="hidden"
+                          />
+                        </label>
+                        {reviewForm.avatar && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReviewForm(prev => ({ ...prev, avatar: '' }));
+                              setReviewAvatarError('');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-[11px] font-semibold cursor-pointer transition-colors"
+                          >
+                            <X className="w-3 h-3" />
+                            <span>Remove Photo</span>
+                          </button>
+                        )}
+                      </div>
+                      {reviewAvatarError && (
+                        <p className="text-[11px] text-rose-500 font-medium">{reviewAvatarError}</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -3819,12 +4108,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
           </div>
         </div>
       )}
-
-      {/* B2B Sections CMS Admin Drawer */}
-      <B2BSectionsAdminDrawer
-        isOpen={showB2BDrawer}
-        onClose={() => setShowB2BDrawer(false)}
-      />
 
     </div>
   );

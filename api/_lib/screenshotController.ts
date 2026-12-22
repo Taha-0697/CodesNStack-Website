@@ -210,6 +210,23 @@ async function extractSiteMetadata(targetUrl: string): Promise<ExtractedSiteMeta
       }
     }
 
+    // Fallback to high-res apple-touch-icon or icon if no og:image/twitter:image was found
+    if (candidates.length === 0) {
+      const iconRegex = /<link\s+[^>]*?rel=["'](?:apple-touch-icon(?:-precomposed)?|icon)["'][^>]*?href=["']([^"']+)["'][^>]*>/gi;
+      const iconRegexRev = /<link\s+[^>]*?href=["']([^"']+)["'][^>]*?rel=["'](?:apple-touch-icon(?:-precomposed)?|icon)["'][^>]*>/gi;
+      for (const regex of [iconRegex, iconRegexRev]) {
+        let match: RegExpExecArray | null;
+        while ((match = regex.exec(html)) !== null) {
+          try {
+            const resolved = new URL(match[1].trim(), targetUrl).toString();
+            if (!candidates.includes(resolved)) candidates.push(resolved);
+          } catch {
+            // ignore malformed relative url
+          }
+        }
+      }
+    }
+
     const extractMeta = (names: string[]): string | undefined => {
       for (const name of names) {
         const r1 = new RegExp(`<meta\\s+[^>]*?(?:property|name)=["']${name}["'][^>]*?content=["']([^"']+)["'][^>]*>`, 'i');
