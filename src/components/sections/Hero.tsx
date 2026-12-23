@@ -27,7 +27,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
   };
 
   return (
-    <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-16 lg:pb-24 bg-slate-50 section-surface-1 transition-colors">
+    <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-8 lg:pb-24 bg-slate-50 section-surface-1 transition-colors">
       {/* Background Ambient Aura (Soft & Non-Straining) */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-sky-500/10 rounded-full blur-[130px] transition-colors" />

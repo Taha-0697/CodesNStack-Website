@@ -49,10 +49,18 @@ export default {
           lightBody: '#475569',
         },
         cyan: {
-          400: '#38bdf8', // Soft sky blue
-          500: '#0ea5e9',
-          accent: '#0284c7',
-        }
+          50: '#ecfdff',
+          100: '#cffafe',
+          200: '#a5f3fc',
+          300: '#67e8f9',
+          400: '#22d3ee',
+          500: '#0891b2',
+          600: '#06b6d4',
+          700: '#0891b0',
+          800: '#0ealiceblue',
+          900: '#0f172a',
+          950: '#082f49',
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

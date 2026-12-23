@@ -34,6 +34,7 @@ dist-ssr
 # Temporary / Cache
 .next
 .neon
+.claude
 
 # Playwright
 /test-results/

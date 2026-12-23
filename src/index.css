@@ -89,24 +89,27 @@ html.dark .glass-panel-hover:hover {
 
 /* High-Conversion Primary & Secondary Buttons */
 .btn-primary-cta {
-  background-color: #1D4ED8;
+  background: var(--accent-gradient);
   color: #FFFFFF;
   font-weight: 700;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px 0 rgba(29, 78, 216, 0.25);
+  box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.25);
 }
 .btn-primary-cta:hover {
-  background-color: #1E40AF;
-  box-shadow: 0 6px 20px 0 rgba(29, 78, 216, 0.35);
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  box-shadow: 0 6px 20px 0 rgba(79, 70, 229, 0.35);
   transform: translateY(-1px);
 }
+html .btn-primary-cta:hover {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
 html.dark .btn-primary-cta {
-  background-color: #2563EB;
-  box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.3);
+  background: var(--accent-gradient);
+  box-shadow: 0 4px 14px 0 rgba(6, 182, 212, 0.3);
 }
 html.dark .btn-primary-cta:hover {
-  background-color: #3B82F6;
-  box-shadow: 0 6px 22px 0 rgba(37, 99, 235, 0.45);
+  background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+  box-shadow: 0 6px 22px 0 rgba(6, 182, 212, 0.45);
   transform: translateY(-1px);
 }
 
@@ -134,25 +137,37 @@ html.dark .btn-secondary-outline:hover {
 
 /* Gentle, Elegant Text Gradients */
 .text-gradient-cyan {
-  background: linear-gradient(135deg, #1e293b 0%, #2563eb 50%, #0284c7 100%);
+  background: var(--accent-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html.dark .text-gradient-cyan {
-  background: linear-gradient(135deg, #f8fafc 0%, #818cf8 50%, #38bdf8 100%);
+  background: var(--accent-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.text-gradient-purple {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+.text-gradient-indigo {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-html.dark .text-gradient-purple {
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+html.dark .text-gradient-indigo {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-cyan-reverse {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.dark .text-gradient-cyan-reverse {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
