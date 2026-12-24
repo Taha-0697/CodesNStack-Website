@@ -18,7 +18,7 @@ INSTRUCTIONS:
 2. Tailor technical recommendations (custom code vs. WordPress/Shopify/Odoo, architecture, timeline, compliance like ZATCA/GDPR) to what the user actually asked.
 3. Respond in the same language as the user (English or Arabic).
 4. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm they are being routed to a human specialist (and mention WhatsApp +968 7419 8879 as an instant option).
-5. Keep replies focused (2-4 sentences or concise bullet points) and end with a helpful next step.`;
+5. Format responses cleanly with Markdown: put headings on their own line (e.g., **Next Steps:**), put each numbered/bulleted item on a new line, and add a blank line between paragraphs. Keep replies focused and end with a helpful next step.`;
 
 interface ChatMessage {
   id: string;

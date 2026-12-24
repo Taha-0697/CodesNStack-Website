@@ -34,6 +34,7 @@ import {
   type ChatSessionStatus,
   type LearnedQaEntry,
 } from '../../services/chatService';
+import { ChatMessageText } from '../chat/ChatMessageText';
 
 interface ChatDashboardModuleProps {
   agentName?: string;
@@ -617,7 +618,7 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                               : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      {msg.text}
+                      <ChatMessageText text={msg.text} />
                     </div>
                   </div>
                 ))}

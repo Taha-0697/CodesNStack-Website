@@ -23,6 +23,7 @@ import {
   type ChatSession,
 } from '../../services/chatService';
 import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
+import { ChatMessageText } from './ChatMessageText';
 
 const QUICK_PROMPTS_EN = [
   'Custom ERP & Apps',
@@ -293,7 +294,7 @@ export const ChatWidget: React.FC = () => {
                     key={msg.id}
                     className="text-[11px] text-center px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
                   >
-                    {msg.text}
+                    <ChatMessageText text={msg.text} />
                   </div>
                 );
               }
@@ -315,7 +316,7 @@ export const ChatWidget: React.FC = () => {
                           : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-sm'
                     }`}
                   >
-                    {msg.text}
+                    <ChatMessageText text={msg.text} />
                   </div>
                   {msg.sender === 'bot' && (
                     <div className="flex items-center gap-1.5 mt-1 px-1">
