@@ -1,0 +1,297 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  MessageSquare,
+  X,
+  Send,
+  Bot,
+  UserCheck,
+  PhoneCall,
+  Sparkles,
+} from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import {
+  askAiAgent,
+  buildWhatsAppUrl,
+  CHAT_UPDATED_EVENT,
+  getChatSessions,
+  getOrCreateVisitorSession,
+  requestHumanHandoff,
+  type ChatSession,
+} from '../../services/chatService';
+
+const QUICK_PROMPTS_EN = [
+  'Custom ERP & Apps',
+  'WordPress / Shopify / Odoo',
+  'Pricing & Timeline',
+  'Talk to Human Agent',
+];
+
+const QUICK_PROMPTS_AR = [
+  'أنظمة ERP والتطبيقات',
+  'WordPress / Shopify / Odoo',
+  'الأسعار والجدول الزمني',
+  'التحدث مع موظف بشري',
+];
+
+export const ChatWidget: React.FC = () => {
+  const { language } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [isThinking, setIsThinking] = useState(false);
+  const [session, setSession] = useState<ChatSession | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const current = getOrCreateVisitorSession(language);
+      const latest = getChatSessions().find((s) => s.id === current.id) || current;
+      setSession(latest);
+    };
+    sync();
+
+    window.addEventListener(CHAT_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(CHAT_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [language]);
+
+  useEffect(() => {
+    if (isOpen) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [isOpen, session?.messages.length]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
+  const handleSend = async (textToSend?: string) => {
+    const value = (textToSend ?? input).trim();
+    if (!value || isThinking) return;
+    if (!textToSend) setInput('');
+    const active = session || getOrCreateVisitorSession(language);
+    setIsThinking(true);
+    try {
+      const updated = await askAiAgent(active.id, value, language);
+      if (updated) setSession(updated);
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const handleRequestHuman = () => {
+    const active = session || getOrCreateVisitorSession(language);
+    const updated = requestHumanHandoff(active.id, language);
+    if (updated) setSession(updated);
+  };
+
+  const isHumanMode =
+    session?.status === 'human_requested' || session?.status === 'human_active';
+  const prompts = language === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
+  const sidePos = language === 'ar' ? 'left-4 sm:left-6' : 'right-4 sm:right-6';
+
+  return (
+    <div className={`fixed bottom-4 sm:bottom-6 ${sidePos} z-50 flex flex-col items-end gap-2.5`}>
+      {isOpen && session && (
+        <div
+          role="dialog"
+          aria-label={language === 'ar' ? 'محادثة CodesNStack' : 'CodesNStack Live Chat'}
+          className="w-[calc(100vw-2rem)] sm:w-[380px] max-h-[540px] flex flex-col rounded-2xl overflow-hidden surface-bento shadow-2xl border border-slate-200 dark:border-slate-700/80"
+        >
+          {/* Header */}
+          <div className="px-4 py-3 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                {isHumanMode ? <UserCheck className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold truncate">
+                  {isHumanMode
+                    ? language === 'ar'
+                      ? 'وكيل بشري — CodesNStack'
+                      : 'Human Agent Queue'
+                    : language === 'ar'
+                      ? 'مساعد CodesNStack الذكي'
+                      : 'CodesNStack AI Assistant'}
+                </div>
+                <div className="text-[10px] text-white/85 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                  <span>
+                    {session.status === 'human_active'
+                      ? language === 'ar'
+                        ? 'متصل بمختص بشري'
+                        : 'Connected to Human Specialist'
+                      : session.status === 'human_requested'
+                        ? language === 'ar'
+                          ? 'بانتظار رد الموظف البشري'
+                          : 'Waiting for Human Agent'
+                        : language === 'ar'
+                          ? 'رد فوري بالذكاء الاصطناعي'
+                          : 'Instant AI Answers'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Connect on WhatsApp"
+                title="Connect on WhatsApp"
+                className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-bold inline-flex items-center gap-1 transition-colors"
+              >
+                <PhoneCall className="w-3 h-3" />
+                <span>WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label={language === 'ar' ? 'إغلاق المحادثة' : 'Close chat'}
+                className="p-1 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-dark-950/90 min-h-[250px] max-h-[320px]">
+            {session.messages.map((msg) => {
+              if (msg.sender === 'system') {
+                return (
+                  <div
+                    key={msg.id}
+                    className="text-[11px] text-center px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                  >
+                    {msg.text}
+                  </div>
+                );
+              }
+              const isVisitor = msg.sender === 'visitor';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}
+                >
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
+                    {msg.senderName}
+                  </span>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                      isVisitor
+                        ? 'bg-indigo-600 text-white rounded-br-sm'
+                        : msg.sender === 'agent'
+                          ? 'bg-emerald-600 text-white rounded-bl-sm'
+                          : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-sm'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                </div>
+              );
+            })}
+            {isThinking && (
+              <div className="flex flex-col items-start">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
+                  CodesNStack AI
+                </span>
+                <div className="rounded-2xl px-3 py-2 text-xs bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 animate-pulse">
+                  {language === 'ar' ? 'جاري التفكير...' : 'Thinking...'}
+                </div>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          {/* Quick Prompts + Human Handoff Bar */}
+          <div className="px-3 py-2 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+            {prompts.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => handleSend(p)}
+                className="text-[10px] font-semibold px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              >
+                {p}
+              </button>
+            ))}
+            {!isHumanMode && (
+              <button
+                type="button"
+                onClick={handleRequestHuman}
+                className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <UserCheck className="w-3 h-3" />
+                <span>{language === 'ar' ? 'تحويل لموظف بشري' : 'Real Human Agent'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Input Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="p-2.5 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={
+                language === 'ar'
+                  ? 'اكتب استفسارك هنا...'
+                  : 'Ask AI or type "human agent"...'
+              }
+              aria-label={language === 'ar' ? 'رسالة الدردشة' : 'Chat message'}
+              className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
+            />
+            <button
+              type="submit"
+              aria-label={language === 'ar' ? 'إرسال' : 'Send message'}
+              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer shrink-0"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Floating Launcher Row: WhatsApp + Chat with Us */}
+      <div className="flex items-center gap-2">
+        <a
+          href={buildWhatsAppUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Connect on WhatsApp"
+          className="px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 inline-flex items-center gap-1.5 transition-transform hover:scale-105"
+        >
+          <PhoneCall className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">WhatsApp</span>
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          aria-label={language === 'ar' ? 'تحدث معنا' : 'Chat with Us'}
+          className="px-4 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/30 inline-flex items-center gap-2 transition-transform hover:scale-105 cursor-pointer"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <MessageSquare className="w-4 h-4" />
+          <span>{language === 'ar' ? 'تحدث معنا' : 'Chat with Us'}</span>
+        </button>
+      </div>
+    </div>
+  );
+};

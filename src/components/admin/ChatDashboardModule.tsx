@@ -1,0 +1,338 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Bot,
+  UserCheck,
+  MessageSquare,
+  Send,
+  PhoneCall,
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  buildWhatsAppUrl,
+  CHAT_UPDATED_EVENT,
+  getChatSessions,
+  sendHumanAgentReply,
+  updateChatSessionStatus,
+  type ChatSession,
+  type ChatSessionStatus,
+} from '../../services/chatService';
+
+interface ChatDashboardModuleProps {
+  agentName?: string;
+}
+
+const CANNED_REPLIES = [
+  'Hi! I am a CodesNStack senior architect. Could you share your target launch timeline?',
+  'We can deliver this using Custom Code or WordPress / Shopify / Odoo depending on your budget.',
+  'Let us hop on a quick WhatsApp call (+968 7419 8879) to finalize scope and pricing.',
+];
+
+export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
+  agentName = 'CodesNStack Human Agent',
+}) => {
+  const [sessions, setSessions] = useState<ChatSession[]>(() => getChatSessions());
+  const [filter, setFilter] = useState<'all' | ChatSessionStatus>('all');
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const all = getChatSessions();
+    return all[0]?.id || null;
+  });
+  const [replyText, setReplyText] = useState('');
+
+  const refresh = useCallback(() => {
+    const next = getChatSessions();
+    setSessions(next);
+    if (!selectedId && next[0]) setSelectedId(next[0].id);
+  }, [selectedId]);
+
+  useEffect(() => {
+    window.addEventListener(CHAT_UPDATED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(CHAT_UPDATED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [refresh]);
+
+  const stats = useMemo(() => {
+    const total = sessions.length;
+    const waitingHuman = sessions.filter((s) => s.status === 'human_requested').length;
+    const activeHuman = sessions.filter((s) => s.status === 'human_active').length;
+    const botHandled = sessions.filter((s) => s.status === 'bot_active').length;
+    return { total, waitingHuman, activeHuman, botHandled };
+  }, [sessions]);
+
+  const filteredSessions = useMemo(
+    () => (filter === 'all' ? sessions : sessions.filter((s) => s.status === filter)),
+    [sessions, filter]
+  );
+
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === selectedId) || filteredSessions[0] || null,
+    [sessions, selectedId, filteredSessions]
+  );
+
+  const handleSendReply = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeSession || !replyText.trim()) return;
+    sendHumanAgentReply(activeSession.id, replyText, agentName);
+    setReplyText('');
+    refresh();
+  };
+
+  const handleStatusChange = (status: ChatSessionStatus) => {
+    if (!activeSession) return;
+    updateChatSessionStatus(activeSession.id, status, agentName);
+    refresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-cyan-500" />
+            <span>Live Chat Console — AI Bots & Human Agents</span>
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+            Monitor AI bot conversations, take over escalated human-agent chats, or continue directly on WhatsApp (+968 7419 8879).
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={buildWhatsAppUrl('Hello! Reaching out from the CodesNStack Agent Chat Dashboard.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <PhoneCall className="w-3.5 h-3.5" />
+            <span>Open WhatsApp (+968 7419 8879)</span>
+          </a>
+          <button
+            type="button"
+            onClick={refresh}
+            className="btn-secondary-outline px-3 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Bento */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="surface-bento rounded-2xl p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Total Conversations</div>
+          <div className="text-2xl font-bold mt-1 admin-metric-value-blue">{stats.total}</div>
+        </div>
+        <div className="surface-bento rounded-2xl p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-amber-500" /> Waiting for Human
+          </div>
+          <div className="text-2xl font-bold mt-1 admin-metric-value-amber">{stats.waitingHuman}</div>
+        </div>
+        <div className="surface-bento rounded-2xl p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <UserCheck className="w-3.5 h-3.5 text-emerald-500" /> Active Human Chats
+          </div>
+          <div className="text-2xl font-bold mt-1 admin-metric-value-green">{stats.activeHuman}</div>
+        </div>
+        <div className="surface-bento rounded-2xl p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <Bot className="w-3.5 h-3.5 text-indigo-500" /> AI Bot Handled
+          </div>
+          <div className="text-2xl font-bold mt-1 admin-metric-value-blue">{stats.botHandled}</div>
+        </div>
+      </div>
+
+      {/* Two-Pane Chat Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left Queue */}
+        <div className="lg:col-span-4 surface-bento rounded-2xl overflow-hidden flex flex-col max-h-[540px]">
+          <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+            {(
+              [
+                ['all', 'All'],
+                ['human_requested', 'Human Queue'],
+                ['human_active', 'Active'],
+                ['bot_active', 'Bot'],
+                ['resolved', 'Resolved'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFilter(key)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  filter === key
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800/70">
+            {filteredSessions.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">No conversations in this queue.</div>
+            ) : (
+              filteredSessions.map((s) => {
+                const lastMsg = s.messages[s.messages.length - 1];
+                const isSelected = activeSession?.id === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSelectedId(s.id)}
+                    className={`w-full text-left p-3.5 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/40'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {s.visitorName}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                          s.status === 'human_requested'
+                            ? 'status-pill-paused'
+                            : s.status === 'human_active' || s.status === 'resolved'
+                              ? 'status-pill-active'
+                              : 'status-pill-ready'
+                        }`}
+                      >
+                        {s.status.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-1">
+                      {lastMsg?.text || 'No messages yet'}
+                    </p>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Thread */}
+        <div className="lg:col-span-8 surface-bento rounded-2xl overflow-hidden flex flex-col min-h-[460px] max-h-[540px]">
+          {activeSession ? (
+            <>
+              <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    {activeSession.visitorName}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {activeSession.visitorEmail || 'Anonymous Web Visitor'} •{' '}
+                    {activeSession.visitorRegion || 'Global'}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('human_active')}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Take Over (Human)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('bot_active')}
+                    className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>Return to AI Bot</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('resolved')}
+                    className="btn-secondary-outline px-2.5 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Resolve</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-dark-950/70">
+                {activeSession.messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      msg.sender === 'agent' || msg.sender === 'bot' ? 'items-end' : 'items-start'
+                    }`}
+                  >
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
+                      {msg.senderName}
+                    </span>
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
+                        msg.sender === 'agent'
+                          ? 'bg-emerald-600 text-white'
+                          : msg.sender === 'bot'
+                            ? 'bg-indigo-600 text-white'
+                            : msg.sender === 'system'
+                              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
+                              : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="px-3 pt-2 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+                {CANNED_REPLIES.map((snippet) => (
+                  <button
+                    key={snippet}
+                    type="button"
+                    onClick={() => setReplyText(snippet)}
+                    className="text-[10px] px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 truncate max-w-[260px] cursor-pointer"
+                  >
+                    {snippet}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleSendReply}
+                className="p-3 bg-white dark:bg-dark-900 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Reply as human agent..."
+                  aria-label="Human agent reply"
+                  className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send Reply</span>
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-xs text-slate-500">
+              Select a chat session to view or reply.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

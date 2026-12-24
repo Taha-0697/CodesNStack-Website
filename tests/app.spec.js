@@ -1,12 +1,36 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
 
-async function mockApiRoutes(page) {
+async function mockApiRoutes(page, { authenticated = false } = {}) {
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
   await page.route('**/_vercel/insights/**', (route) => route.abort());
   await page.route('**/api/**', async (route) => {
     const url = route.request().url();
+    if (url.includes('/api/chat')) {
+      const body = route.request().postDataJSON?.() || {};
+      const msg = String(body.message || '').toLowerCase();
+      if (msg.includes('human')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            handoffToHuman: true,
+            provider: 'handoff',
+            reply: 'Transferring you to a real human agent now.',
+          }),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          handoffToHuman: false,
+          provider: 'gemini',
+          reply: `AI Agent answer for: ${body.message}. We build Shopify, WordPress, and Odoo platforms tailored to your requirements.`,
+        }),
+      });
+    }
     if (url.includes('/api/health')) {
       return route.fulfill({
         status: 200,
@@ -18,7 +42,19 @@ async function mockApiRoutes(page) {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ authenticated: false }),
+        body: JSON.stringify(
+          authenticated
+            ? {
+                authenticated: true,
+                user: {
+                  id: 'u-admin-1',
+                  name: 'Taha Admin',
+                  email: 'admin@codesnstack.com',
+                  roles: ['super_admin', 'admin', 'project_manager', 'marketing_manager', 'review_manager'],
+                },
+              }
+            : { authenticated: false }
+        ),
       });
     }
     return route.fulfill({
@@ -29,12 +65,12 @@ async function mockApiRoutes(page) {
   });
 }
 
-test.describe('CodesNStack Website E2E', () => {
+test.describe('CodesNStack Full App E2E', () => {
   test.beforeEach(async ({ page }) => {
     await mockApiRoutes(page);
   });
 
-  test('loads homepage with CodesNStack branding and contact phone', async ({ page }) => {
+  test('loads homepage with global market copy, contact phone, and zero page errors', async ({ page }) => {
     const consoleErrors = [];
     page.on('pageerror', (err) => consoleErrors.push(err.message));
 
@@ -43,6 +79,7 @@ test.describe('CodesNStack Website E2E', () => {
     await expect(page).toHaveTitle(/CodesNStack/i);
     await expect(page.locator('#estimator')).toHaveCount(0);
     await expect(page.locator('#contact')).toBeVisible();
+    await expect(page.getByText(/USA, UK, Germany, UAE, Oman/i).first()).toBeVisible();
 
     const phoneLink = page.locator('a[href="tel:+96874198879"]');
     await expect(phoneLink).toBeVisible();
@@ -80,18 +117,87 @@ test.describe('CodesNStack Website E2E', () => {
       .toBe(!wasDark);
   });
 
-  test('renders lazy-loaded service and case studies routes', async ({ page }) => {
-    await page.goto('/services/custom-web-erp');
-    await expect(page.locator('main')).toBeVisible();
-    await expect(page.getByRole('heading').first()).toBeVisible();
+  test('renders all service and case studies routes cleanly', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    await page.goto('/case-studies');
-    await expect(page.locator('main')).toBeVisible();
-    await expect(page.getByRole('heading').first()).toBeVisible();
+    const routes = [
+      '/case-studies',
+      '/services/custom-web-erp',
+      '/services/odoo-enterprise',
+      '/services/custom-web-apps',
+      '/services/mobile-apps',
+      '/services/ai-integrations',
+      '/services/cloud-devops',
+      '/services/erp-modernization',
+    ];
+
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator('main')).toBeVisible();
+      await expect(page.getByRole('heading').first()).toBeVisible();
+    }
+
+    expect(pageErrors).toEqual([]);
   });
 
-  test('renders admin portal login view', async ({ page }) => {
+  test('Chat with Us widget answers via AI bot, links WhatsApp, and redirects to human agent', async ({ page }) => {
+    await page.goto('/');
+
+    // WhatsApp floating link is visible
+    const waLink = page.locator('a[href^="https://wa.me/96874198879"]').first();
+    await expect(waLink).toBeVisible();
+
+    // Open Chat with Us dialog
+    await page.getByRole('button', { name: /Chat with Us/i }).click();
+    const dialog = page.getByRole('dialog', { name: /CodesNStack Live Chat/i });
+    await expect(dialog).toBeVisible();
+
+    // Ask AI Bot a query
+    const input = dialog.getByRole('textbox', { name: /Chat message/i });
+    await input.fill('Do you build Shopify and WordPress websites?');
+    await dialog.getByRole('button', { name: /Send message/i }).click();
+
+    await expect(dialog.getByText(/AI Agent answer for: Do you build Shopify and WordPress websites\?/i)).toBeVisible();
+
+    // Request real human agent handoff
+    await input.fill('I want to speak with a real human agent');
+    await dialog.getByRole('button', { name: /Send message/i }).click();
+
+    await expect(dialog.getByText(/Transferring you to a real human agent/i)).toBeVisible();
+    await expect(dialog.getByText(/Waiting for Human Agent/i)).toBeVisible();
+  });
+
+  test('Admin Portal renders login and authenticated Live Chat & Automation dashboards', async ({ page }) => {
     await page.goto('/admin');
     await expect(page.locator('input[type="password"]').first()).toBeVisible();
+
+    // Authenticate into AdminPortal via mocked session
+    await mockApiRoutes(page, { authenticated: true });
+    await page.evaluate(() => {
+      sessionStorage.setItem(
+        'codesnstack_active_user',
+        JSON.stringify({
+          id: 'u-admin-1',
+          name: 'Taha Admin',
+          email: 'admin@codesnstack.com',
+          roles: ['super_admin', 'admin', 'project_manager', 'marketing_manager', 'review_manager'],
+        })
+      );
+    });
+    await page.reload();
+
+    // Open Live Chat tab and send a human agent reply
+    await page.getByRole('button', { name: /Live Chat/i }).click();
+    await expect(page.getByText(/Live Chat Console — AI Bots & Human Agents/i)).toBeVisible();
+
+    const replyInput = page.getByRole('textbox', { name: /Human agent reply/i });
+    await replyInput.fill('Hello Daniel, our senior ERP architect is joining now.');
+    await page.getByRole('button', { name: /Send Reply/i }).click();
+    await expect(page.getByText('Hello Daniel, our senior ERP architect is joining now.').last()).toBeVisible();
+
+    // Open Automation tab
+    await page.getByRole('button', { name: /Automation/i }).click();
+    await expect(page.getByText(/Automation Center — Marketing, Email, Leads & SEO/i)).toBeVisible();
   });
 });

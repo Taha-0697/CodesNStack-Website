@@ -28,6 +28,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 import { SHOW_COST_ESTIMATOR } from './config/features';
 import { applyRouteSeo } from './utils/seoManager';
+import { ChatWidget } from './components/chat/ChatWidget';
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -447,6 +448,8 @@ const MainApp: React.FC = () => {
               prefillScope={quotePrefill}
             />
           </ErrorBoundary>
+
+          <ChatWidget />
         </>
       )}
     </div>
