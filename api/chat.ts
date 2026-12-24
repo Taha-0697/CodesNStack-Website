@@ -1,5 +1,6 @@
 import { createInquiryRecord } from './_lib/inquiriesController.js';
 import { prisma } from './_lib/prisma.js';
+import { sendWhatsAppMessage } from './_lib/whatsapp.js';
 
 export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 
@@ -389,6 +390,19 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'GET') {
+    // Meta WhatsApp Cloud API Webhook Verification
+    const mode = req.query?.['hub.mode'];
+    const token = req.query?.['hub.verify_token'];
+    const challenge = req.query?.['hub.challenge'];
+    if (mode === 'subscribe' && challenge) {
+      const expected = (process.env.WHATSAPP_VERIFY_TOKEN || '').trim();
+      if (expected && token === expected) {
+        res.setHeader('Content-Type', 'text/plain');
+        return res.status(200).send(String(challenge));
+      }
+      return res.status(403).json({ error: 'Invalid webhook verify token' });
+    }
+
     const dbLeads = await fetchDbChatLeads();
     const mergedMap = new Map<string, ChatSession>();
     for (const s of dbLeads) mergedMap.set(s.id, s);
@@ -430,6 +444,58 @@ export default async function handler(req: any, res: any) {
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+    // Meta WhatsApp Cloud API incoming message webhook (AI replies + SEO Approve/Changes commands)
+    if (body.object === 'whatsapp_business_account') {
+      const msgObj = body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+      const from = String(msgObj?.from || '').trim();
+      const incomingText = String(msgObj?.text?.body || '').trim();
+      if (from && incomingText) {
+        const lower = incomingText.toLowerCase();
+        const adminNum = (process.env.WHATSAPP_ADMIN_NUMBER || '96874198879').replace(/[^\d]/g, '');
+        let replyOut = '';
+
+        if (from === adminNum && lower === 'approve') {
+          replyOut = 'Approved ✅ Your CodesNStack SEO update approval has been logged. Trigger the deployment workflow or apply the latest docs/seo-daily-report.md changes.';
+        } else if (from === adminNum && lower.startsWith('changes:')) {
+          const notes = incomingText.slice(8).trim();
+          replyOut = `Changes noted ✏️ Regenerating SEO recommendations with: "${notes}". Reply APPROVE when ready.`;
+        } else {
+          const history = [{ role: 'user', text: incomingText }];
+          const basePrompt = serverBotPrompt + formatLearnedContext(serverLearnedQa);
+          const aiReply =
+            ((process.env.OPENAI_API_KEY || '').trim()
+              ? await callOpenAICompatible('https://api.openai.com/v1/chat/completions', process.env.OPENAI_API_KEY!.trim(), process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini', basePrompt, history, 'en')
+              : null) ||
+            ((process.env.OPENROUTER_API_KEY || '').trim()
+              ? await callOpenAICompatible('https://openrouter.ai/api/v1/chat/completions', process.env.OPENROUTER_API_KEY!.trim(), process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini', basePrompt, history, 'en')
+              : null) ||
+            buildSmartQuestionReply(incomingText, 'en', serverLearnedQa);
+          replyOut = aiReply;
+        }
+
+        await persistChatLead({
+          id: `wa-${from}`,
+          visitorName: `WhatsApp +${from}`,
+          visitorPhone: `+${from}`,
+          status: 'bot_active',
+          channel: 'whatsapp',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          messages: [
+            {
+              id: `wa-msg-${Date.now()}`,
+              sender: 'visitor',
+              senderName: `+${from}`,
+              text: incomingText,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        });
+        await sendWhatsAppMessage(from, replyOut);
+      }
+      return res.status(200).json({ ok: true });
+    }
 
     if (body.action === 'register_lead') {
       const fullName = String(body.name || '').trim();

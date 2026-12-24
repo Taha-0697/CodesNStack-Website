@@ -45,11 +45,13 @@ import {
   ChevronDown,
   Check,
   Zap,
-  MessageSquare
+  MessageSquare,
+  Film
 } from 'lucide-react';
 import { EnterpriseCmsModule } from './EnterpriseCmsModule';
 import { AutomationHubModule } from './AutomationHubModule';
 import { ChatDashboardModule } from './ChatDashboardModule';
+import { StorySlidesManager } from './StorySlidesManager';
 import { getCaseStudies, B2B_SECTIONS_EVENT } from '../../services/b2bSectionsService';
 import {
   PROJECT_SERVICE_OPTIONS,
@@ -160,7 +162,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<
-    'projects' | 'casestudies' | 'marketing' | 'automation' | 'chat' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'
+    'projects' | 'casestudies' | 'marketing' | 'automation' | 'chat' | 'story-slides' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'
   >('projects');
   const [caseStudiesCount, setCaseStudiesCount] = useState<number>(() => getCaseStudies().length);
 
@@ -1431,6 +1433,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
+          {/* 4d. Hero Story Slides Manager: Admin, Project Manager or Marketing Manager */}
+          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('story-slides')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'story-slides'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white border border-slate-200 dark:border-slate-800'
+                }`}
+              title="Edit DB-driven Hero Explainer Reel Chapters"
+            >
+              <Film className="w-4 h-4" />
+              <span>Hero Reels</span>
+            </button>
+          )}
+
           {/* 5. Reviews: Admin or Review Manager */}
           {hasRole('review_manager') && (
             <button
@@ -1711,6 +1729,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
 
         {activeTab === 'chat' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
           <ChatDashboardModule agentName={currentUser?.name || 'CodesNStack Specialist'} />
+        )}
+
+        {activeTab === 'story-slides' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
+          <StorySlidesManager />
         )}
 
         {/* ==========================================

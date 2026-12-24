@@ -1,13 +1,13 @@
-name: Daily Automated SEO Audit & AI Optimization (24h)
+name: Automated SEO, AI Report & Playwright E2E (12h)
 
 on:
   schedule:
-    # Runs every 24 hours at 00:00 UTC
-    - cron: '0 0 * * *'
+    # Runs every 12 hours at 00:00 and 12:00 UTC
+    - cron: '0 */12 * * *'
   workflow_dispatch:
 
 jobs:
-  seo-audit:
+  seo-and-e2e:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,22 +17,38 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run technical SEO audit
         run: npm run seo:audit
 
-      - name: Generate daily AI SEO recommendations
+      - name: Generate AI SEO report & notify WhatsApp
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
         run: npm run seo:ai
 
-      - name: Upload daily AI SEO report artifact
+      - name: Upload AI SEO report artifact
         uses: actions/upload-artifact@v4
         with:
           name: seo-daily-report
           path: docs/seo-daily-report.md
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test tests/app.spec.js --project=chromium
 
       - name: Verify live sitemap & robots.txt
         run: |
