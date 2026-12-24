@@ -1,4 +1,4 @@
-const CODESNSTACK_SYSTEM_PROMPT = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
+export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 
 ABOUT CODESNSTACK:
 - Global Digital Engineering Partner serving the USA, UK, Germany, UAE, Oman, and Pakistan (Western, GCC, and South Asian markets).
@@ -12,6 +12,31 @@ INSTRUCTIONS:
 3. Respond in the same language as the user (English or Arabic).
 4. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm they are being routed to a human specialist (and mention WhatsApp +968 7419 8879 as an instant option).
 5. Keep replies focused (2-4 sentences or concise bullet points) and end with a helpful next step.`;
+
+interface ChatMessage {
+  id: string;
+  sender: 'visitor' | 'bot' | 'agent' | 'system';
+  senderName: string;
+  text: string;
+  timestamp: string;
+}
+
+interface ChatSession {
+  id: string;
+  visitorName: string;
+  visitorEmail?: string;
+  visitorRegion?: string;
+  status: 'bot_active' | 'human_requested' | 'human_active' | 'resolved';
+  assignedAgent?: string;
+  channel: 'web' | 'whatsapp';
+  createdAt: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
+// In-memory store per warm serverless instance (mirrored with client localStorage)
+let serverBotPrompt = DEFAULT_BOT_TRAINING_PROMPT;
+const serverSessions = new Map<string, ChatSession>();
 
 const HUMAN_INTENT_PATTERNS = [
   'human',
@@ -34,8 +59,16 @@ function wantsHumanAgent(text: string): boolean {
   return HUMAN_INTENT_PATTERNS.some((p) => lower.includes(p));
 }
 
+function getActiveLlmProvider(): 'gemini' | 'openai' | 'openrouter' | 'contextual-agent' {
+  if ((process.env.GEMINI_API_KEY || '').trim()) return 'gemini';
+  if ((process.env.OPENAI_API_KEY || '').trim()) return 'openai';
+  if ((process.env.OPENROUTER_API_KEY || '').trim()) return 'openrouter';
+  return 'contextual-agent';
+}
+
 async function callGemini(
   apiKey: string,
+  systemPrompt: string,
   history: Array<{ role: string; text: string }>,
   language: string
 ): Promise<string | null> {
@@ -52,7 +85,7 @@ async function callGemini(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: {
-        parts: [{ text: `${CODESNSTACK_SYSTEM_PROMPT}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.` }],
+        parts: [{ text: `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.` }],
       },
       contents,
       generationConfig: { temperature: 0.4, maxOutputTokens: 350 },
@@ -67,13 +100,14 @@ async function callOpenAICompatible(
   endpoint: string,
   apiKey: string,
   model: string,
+  systemPrompt: string,
   history: Array<{ role: string; text: string }>,
   language: string
 ): Promise<string | null> {
   const messages = [
     {
       role: 'system',
-      content: `${CODESNSTACK_SYSTEM_PROMPT}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.`,
+      content: `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.`,
     },
     ...history.map((m) => ({
       role: m.role === 'assistant' ? 'assistant' : 'user',
@@ -130,21 +164,60 @@ function buildContextualFallback(userText: string, language: string): string {
   return `Regarding ${topicSummary}: CodesNStack delivers tailored builds across the USA, UK, Germany, UAE, Oman, and Pakistan. Share your target timeline or integrations (APIs, payments, multi-branch) so I can scope the right architecture—or click "Real Human Agent" / WhatsApp (+968 7419 8879) to speak with a specialist.`;
 }
 
+function upsertServerSession(session: ChatSession): void {
+  if (!session?.id) return;
+  serverSessions.set(session.id, session);
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  if (req.method === 'GET') {
+    const sessions = Array.from(serverSessions.values()).sort(
+      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+    return res.status(200).json({
+      provider: getActiveLlmProvider(),
+      botTrainingPrompt: serverBotPrompt,
+      sessions,
+    });
+  }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+
+    if (req.method === 'PUT') {
+      if (typeof body.botTrainingPrompt === 'string' && body.botTrainingPrompt.trim()) {
+        serverBotPrompt = body.botTrainingPrompt.trim();
+        return res.status(200).json({
+          ok: true,
+          botTrainingPrompt: serverBotPrompt,
+          provider: getActiveLlmProvider(),
+        });
+      }
+      if (body.session && typeof body.session.id === 'string') {
+        upsertServerSession(body.session);
+        return res.status(200).json({ ok: true, session: body.session });
+      }
+      return res.status(400).json({ error: 'Invalid PUT payload' });
+    }
+
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
     const language = body.language === 'ar' ? 'ar' : 'en';
     const rawMessages: Array<{ sender?: string; role?: string; text?: string }> = Array.isArray(body.messages)
       ? body.messages
       : [];
+
+    const activePrompt =
+      typeof body.botTrainingPrompt === 'string' && body.botTrainingPrompt.trim()
+        ? body.botTrainingPrompt.trim()
+        : serverBotPrompt;
 
     const history = rawMessages
       .filter((m) => m && typeof m.text === 'string' && m.text.trim() && m.sender !== 'system')
@@ -161,6 +234,10 @@ export default async function handler(req: any, res: any) {
 
     if (!latestUserText) {
       return res.status(400).json({ error: 'Message is required' });
+    }
+
+    if (body.session && typeof body.session.id === 'string') {
+      upsertServerSession(body.session);
     }
 
     if (wantsHumanAgent(latestUserText)) {
@@ -182,7 +259,7 @@ export default async function handler(req: any, res: any) {
     let provider = 'contextual-agent';
 
     if (geminiKey) {
-      reply = await callGemini(geminiKey, history, language);
+      reply = await callGemini(geminiKey, activePrompt, history, language);
       if (reply) provider = 'gemini';
     }
     if (!reply && openaiKey) {
@@ -190,6 +267,7 @@ export default async function handler(req: any, res: any) {
         'https://api.openai.com/v1/chat/completions',
         openaiKey,
         process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+        activePrompt,
         history,
         language
       );
@@ -200,6 +278,7 @@ export default async function handler(req: any, res: any) {
         'https://openrouter.ai/api/v1/chat/completions',
         openrouterKey,
         process.env.OPENROUTER_CHAT_MODEL || 'google/gemini-2.5-flash',
+        activePrompt,
         history,
         language
       );

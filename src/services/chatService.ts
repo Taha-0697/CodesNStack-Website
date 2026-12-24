@@ -39,7 +39,91 @@ export function buildWhatsAppUrl(prefillText?: string): string {
 
 const STORAGE_KEY = 'codesnstack_chat_sessions_v1';
 const ACTIVE_SESSION_KEY = 'codesnstack_active_chat_id_v1';
+const BOT_TRAINING_KEY = 'codesnstack_bot_training_v1';
 export const CHAT_UPDATED_EVENT = 'codesnstack_chat_updated';
+
+export const DEFAULT_BOT_TRAINING = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
+Services: Custom ERPs, Websites, Web Apps, Android (Kotlin) & iOS (Swift/Flutter) Mobile Apps, plus WordPress, Shopify & Odoo platforms.
+Markets: USA, UK, Germany, UAE, Oman, Pakistan.
+WhatsApp / Phone: +968 7419 8879.
+Always answer the user's specific question directly and concisely. Route to a human agent whenever requested.`;
+
+export function getBotTrainingPrompt(): string {
+  try {
+    return localStorage.getItem(BOT_TRAINING_KEY) || DEFAULT_BOT_TRAINING;
+  } catch {
+    return DEFAULT_BOT_TRAINING;
+  }
+}
+
+export async function saveBotTrainingPrompt(prompt: string): Promise<void> {
+  const clean = prompt.trim() || DEFAULT_BOT_TRAINING;
+  try {
+    localStorage.setItem(BOT_TRAINING_KEY, clean);
+    window.dispatchEvent(new CustomEvent(CHAT_UPDATED_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    await fetch('/api/chat', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ botTrainingPrompt: clean }),
+    });
+  } catch {
+    // Offline fallback is already saved in localStorage
+  }
+}
+
+export async function syncChatStateFromServer(): Promise<{
+  provider: string;
+  sessions: ChatSession[];
+  botTrainingPrompt?: string;
+} | null> {
+  try {
+    const res = await fetch('/api/chat');
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return null;
+
+    if (typeof data.botTrainingPrompt === 'string' && data.botTrainingPrompt.trim()) {
+      localStorage.setItem(BOT_TRAINING_KEY, data.botTrainingPrompt);
+    }
+
+    const local = getChatSessions();
+    const remote: ChatSession[] = Array.isArray(data.sessions) ? data.sessions : [];
+    if (remote.length > 0) {
+      const mergedMap = new Map<string, ChatSession>();
+      for (const s of local) mergedMap.set(s.id, s);
+      for (const r of remote) {
+        const existing = mergedMap.get(r.id);
+        if (!existing || new Date(r.updatedAt).getTime() > new Date(existing.updatedAt).getTime()) {
+          mergedMap.set(r.id, r);
+        }
+      }
+      const merged = Array.from(mergedMap.values()).sort(
+        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      );
+      saveChatSessions(merged);
+      return { provider: data.provider || 'contextual-agent', sessions: merged, botTrainingPrompt: data.botTrainingPrompt };
+    }
+    return { provider: data.provider || 'contextual-agent', sessions: local, botTrainingPrompt: data.botTrainingPrompt };
+  } catch {
+    return null;
+  }
+}
+
+async function pushSessionToServer(session: ChatSession): Promise<void> {
+  try {
+    await fetch('/api/chat', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session }),
+    });
+  } catch {
+    // Ignore network errors in offline/mocked environments
+  }
+}
 
 const HUMAN_HANDOFF_KEYWORDS = [
   'human',
@@ -260,6 +344,8 @@ export async function askAiAgent(
           message: text,
           language,
           messages: afterVisitor.messages,
+          session: afterVisitor,
+          botTrainingPrompt: getBotTrainingPrompt(),
         }),
       });
       if (res.ok) {
@@ -311,6 +397,7 @@ export async function askAiAgent(
   const next = [...sessions];
   next[idx] = session;
   saveChatSessions(next);
+  void pushSessionToServer(session);
   return session;
 }
 
@@ -336,6 +423,7 @@ export function requestHumanHandoff(sessionId: string, language: 'en' | 'ar'): C
     const next = [...sessions];
     next[idx] = session;
     saveChatSessions(next);
+    void pushSessionToServer(session);
   }
   return session;
 }
@@ -367,6 +455,7 @@ export function sendHumanAgentReply(
   const next = [...sessions];
   next[idx] = session;
   saveChatSessions(next);
+  void pushSessionToServer(session);
   return session;
 }
 
@@ -385,5 +474,6 @@ export function updateChatSessionStatus(
   const next = [...sessions];
   next[idx] = session;
   saveChatSessions(next);
+  void pushSessionToServer(session);
   return session;
 }

@@ -8,12 +8,17 @@ import {
   CheckCircle2,
   Clock,
   RefreshCw,
+  Sparkles,
+  Save,
 } from 'lucide-react';
 import {
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
+  getBotTrainingPrompt,
   getChatSessions,
+  saveBotTrainingPrompt,
   sendHumanAgentReply,
+  syncChatStateFromServer,
   updateChatSessionStatus,
   type ChatSession,
   type ChatSessionStatus,
@@ -39,6 +44,10 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
     return all[0]?.id || null;
   });
   const [replyText, setReplyText] = useState('');
+  const [llmProvider, setLlmProvider] = useState<string>('contextual-agent');
+  const [showTraining, setShowTraining] = useState(false);
+  const [trainingPrompt, setTrainingPrompt] = useState<string>(() => getBotTrainingPrompt());
+  const [trainingSaved, setTrainingSaved] = useState(false);
 
   const refresh = useCallback(() => {
     const next = getChatSessions();
@@ -49,11 +58,27 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   useEffect(() => {
     window.addEventListener(CHAT_UPDATED_EVENT, refresh);
     window.addEventListener('storage', refresh);
+
+    const pollServer = async () => {
+      const synced = await syncChatStateFromServer();
+      if (synced?.provider) setLlmProvider(synced.provider);
+    };
+    void pollServer();
+    const timer = window.setInterval(pollServer, 3000);
+
     return () => {
       window.removeEventListener(CHAT_UPDATED_EVENT, refresh);
       window.removeEventListener('storage', refresh);
+      window.clearInterval(timer);
     };
   }, [refresh]);
+
+  const handleSaveTraining = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveBotTrainingPrompt(trainingPrompt);
+    setTrainingSaved(true);
+    setTimeout(() => setTrainingSaved(false), 2000);
+  };
 
   const stats = useMemo(() => {
     const total = sessions.length;
@@ -101,7 +126,23 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${
+              llmProvider === 'contextual-agent' ? 'status-pill-paused' : 'status-pill-active'
+            }`}
+            title="Active LLM provider from /api/chat"
+          >
+            LLM: {llmProvider}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowTraining((v) => !v)}
+            className="btn-secondary-outline px-3 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <span>Train AI Bot</span>
+          </button>
           <a
             href={buildWhatsAppUrl('Hello! Reaching out from the CodesNStack Agent Chat Dashboard.')}
             target="_blank"
@@ -121,6 +162,37 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Train AI Bot Panel */}
+      {showTraining && (
+        <form onSubmit={handleSaveTraining} className="surface-bento rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Bot className="w-4 h-4 text-indigo-500" />
+                <span>AI Agent Training & Knowledge Base</span>
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Customize the system instructions used by <code className="font-mono">/api/chat</code> when answering visitor questions.
+              </p>
+            </div>
+            <button
+              type="submit"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{trainingSaved ? 'Saved!' : 'Save Training'}</span>
+            </button>
+          </div>
+          <textarea
+            rows={5}
+            value={trainingPrompt}
+            onChange={(e) => setTrainingPrompt(e.target.value)}
+            aria-label="AI Bot Training Prompt"
+            className="w-full text-xs font-mono p-3 rounded-xl bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
+          />
+        </form>
+      )}
 
       {/* KPI Bento */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

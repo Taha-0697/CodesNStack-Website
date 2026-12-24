@@ -8,6 +8,24 @@ async function mockApiRoutes(page, { authenticated = false } = {}) {
   await page.route('**/api/**', async (route) => {
     const url = route.request().url();
     if (url.includes('/api/chat')) {
+      const method = route.request().method();
+      if (method === 'GET') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            provider: 'gemini',
+            sessions: [],
+          }),
+        });
+      }
+      if (method === 'PUT') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, provider: 'gemini' }),
+        });
+      }
       const body = route.request().postDataJSON?.() || {};
       const msg = String(body.message || '').toLowerCase();
       if (msg.includes('human')) {
@@ -187,9 +205,15 @@ test.describe('CodesNStack Full App E2E', () => {
     });
     await page.reload();
 
-    // Open Live Chat tab and send a human agent reply
+    // Open Live Chat tab, check Train AI Bot, and send a human agent reply
     await page.getByRole('button', { name: /Live Chat/i }).click();
     await expect(page.getByText(/Live Chat Console — AI Bots & Human Agents/i)).toBeVisible();
+    await expect(page.getByText(/LLM: gemini/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Train AI Bot/i }).click();
+    await expect(page.getByRole('textbox', { name: /AI Bot Training Prompt/i })).toBeVisible();
+    await page.getByRole('button', { name: /Save Training/i }).click();
+    await expect(page.getByRole('button', { name: /Saved!/i })).toBeVisible();
 
     const replyInput = page.getByRole('textbox', { name: /Human agent reply/i });
     await replyInput.fill('Hello Daniel, our senior ERP architect is joining now.');
