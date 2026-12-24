@@ -110,16 +110,52 @@ html.dark {
   border: 1px solid currentColor;
 }
 
+/* Subtle 3D Tilt & Floating Animations */
+.perspective-stage {
+  perspective: 1200px;
+}
+
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px) rotateX(2.5deg) rotateY(-2.5deg);
+  box-shadow: var(--shadow-bento-hover);
+  border-color: var(--surface-border-strong);
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
+  .card-3d,
+  .card-3d:hover,
+  .animate-float-slow,
   .surface-bento-hover,
   .glass-panel-hover,
   .animate-marquee-left,
   .animate-marquee-right {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    transform: none !important;
   }
 }

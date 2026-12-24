@@ -1,4 +1,5 @@
-import { createInquiry } from './_lib/inquiriesController.js';
+import { createInquiryRecord } from './_lib/inquiriesController.js';
+import { prisma } from './_lib/prisma.js';
 
 export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 
@@ -285,6 +286,70 @@ function buildSmartQuestionReply(
   return `Regarding "${q.slice(0, 80)}": CodesNStack can scope this across Custom Code (ERPs, Web Apps, Android & iOS) or Low-Code (WordPress, Shopify, Odoo). Share your key features or timeline so I can give a precise recommendation—or click "Real Human Agent" / WhatsApp (+968 7419 8879).`;
 }
 
+async function persistChatLead(session: ChatSession): Promise<void> {
+  if (!session?.id || !session?.visitorName) return;
+  const lastMsg = session.messages?.[session.messages.length - 1]?.text || null;
+  try {
+    await (prisma as any).chatLead.upsert({
+      where: { id: session.id },
+      update: {
+        visitorName: session.visitorName,
+        visitorPhone: session.visitorPhone || null,
+        visitorEmail: session.visitorEmail || null,
+        status: session.status || 'bot_active',
+        channel: session.channel || 'web',
+        assignedAgent: session.assignedAgent || null,
+        lastMessage: lastMsg ? String(lastMsg).slice(0, 500) : null,
+      },
+      create: {
+        id: session.id,
+        visitorName: session.visitorName,
+        visitorPhone: session.visitorPhone || null,
+        visitorEmail: session.visitorEmail || null,
+        status: session.status || 'bot_active',
+        channel: session.channel || 'web',
+        assignedAgent: session.assignedAgent || null,
+        lastMessage: lastMsg ? String(lastMsg).slice(0, 500) : null,
+      },
+    });
+  } catch (err) {
+    console.warn('[chat] ChatLead DB upsert skipped:', (err as any)?.message || err);
+  }
+}
+
+async function fetchDbChatLeads(): Promise<ChatSession[]> {
+  try {
+    const rows = await (prisma as any).chatLead.findMany({
+      orderBy: { updatedAt: 'desc' },
+      take: 50,
+    });
+    return rows.map((r: any) => ({
+      id: r.id,
+      visitorName: r.visitorName,
+      visitorPhone: r.visitorPhone || undefined,
+      visitorEmail: r.visitorEmail || undefined,
+      status: r.status || 'bot_active',
+      assignedAgent: r.assignedAgent || undefined,
+      channel: r.channel === 'whatsapp' ? 'whatsapp' : 'web',
+      createdAt: new Date(r.createdAt).toISOString(),
+      updatedAt: new Date(r.updatedAt).toISOString(),
+      messages: r.lastMessage
+        ? [
+            {
+              id: `db-last-${r.id}`,
+              sender: 'visitor',
+              senderName: r.visitorName,
+              text: r.lastMessage,
+              timestamp: new Date(r.updatedAt).toISOString(),
+            },
+          ]
+        : [],
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function upsertServerSession(session: ChatSession): void {
   if (!session?.id) return;
   serverSessions.set(session.id, session);
@@ -314,7 +379,11 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'GET') {
-    const sessions = Array.from(serverSessions.values()).sort(
+    const dbLeads = await fetchDbChatLeads();
+    const mergedMap = new Map<string, ChatSession>();
+    for (const s of dbLeads) mergedMap.set(s.id, s);
+    for (const s of serverSessions.values()) mergedMap.set(s.id, s);
+    const sessions = Array.from(mergedMap.values()).sort(
       (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
     return res.status(200).json({
@@ -344,6 +413,7 @@ export default async function handler(req: any, res: any) {
       }
       if (body.session && typeof body.session.id === 'string') {
         upsertServerSession(body.session);
+        await persistChatLead(body.session);
         return res.status(200).json({ ok: true, session: body.session });
       }
       return res.status(400).json({ error: 'Invalid PUT payload' });
@@ -358,7 +428,7 @@ export default async function handler(req: any, res: any) {
       if (!fullName || !email) {
         return res.status(400).json({ error: 'Name and email are required' });
       }
-      const saved = await createInquiry({
+      const saved = await createInquiryRecord({
         fullName,
         phone,
         email,
@@ -370,6 +440,7 @@ export default async function handler(req: any, res: any) {
       });
       if (body.session && typeof body.session.id === 'string') {
         upsertServerSession(body.session);
+        await persistChatLead(body.session);
       }
       return res.status(200).json({ ok: true, inquiryId: saved.id });
     }

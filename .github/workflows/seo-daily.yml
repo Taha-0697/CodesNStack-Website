@@ -1,0 +1,27 @@
+name: Daily Automated SEO Audit (24h)
+
+on:
+  schedule:
+    # Runs every 24 hours at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  seo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run technical SEO audit
+        run: npm run seo:audit
+
+      - name: Verify live sitemap & robots.txt
+        run: |
+          curl -sfI https://codesnstack.com/sitemap.xml | head -n 5
+          curl -sfI https://codesnstack.com/robots.txt | head -n 5

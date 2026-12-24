@@ -208,3 +208,16 @@ model MarketingBannerPixel {
   xPixel         String?
   updatedAt      DateTime @updatedAt
 }
+
+model ChatLead {
+  id            String   @id
+  visitorName   String
+  visitorPhone  String?
+  visitorEmail  String?
+  status        String   @default("bot_active")
+  channel       String   @default("web")
+  assignedAgent String?
+  lastMessage   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

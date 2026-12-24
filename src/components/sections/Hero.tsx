@@ -28,9 +28,23 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
 
   return (
     <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-8 lg:pb-24 bg-slate-50 section-surface-1 transition-colors">
-      {/* Background Ambient Aura (Soft & Non-Straining) */}
+      {/* Background Ambient Aura + Subtle Short Looping Tech Video */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-sky-500/10 rounded-full blur-[130px] transition-colors" />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-[0.06] dark:opacity-[0.14] mix-blend-luminosity"
+        >
+          <source
+            src="https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-42994-large.mp4"
+            type="video/mp4"
+          />
+        </video>
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-sky-500/10 rounded-full blur-[130px] animate-float-slow transition-colors" />
         <div className="absolute top-1/3 right-10 w-[420px] h-[420px] bg-blue-500/10 dark:bg-indigo-600/10 rounded-full blur-[110px] transition-colors" />
         <div className="absolute inset-0 opacity-[0.025] dark:opacity-[0.035] bg-grid-ambient" />
       </div>
@@ -116,7 +130,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
         </div>
 
         {/* 4 Core Engineering Metrics Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 max-w-6xl mx-auto">
+        <div className="perspective-stage grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 max-w-6xl mx-auto">
 
           {/* Metric 1: MVP Rollout */}
           <div className="glass-panel p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800/80 hover:border-indigo-400 dark:hover:border-sky-500/40 transition-all group bg-white dark:bg-slate-900/70 shadow-xs">
