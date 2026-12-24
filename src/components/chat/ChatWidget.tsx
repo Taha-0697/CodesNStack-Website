@@ -13,9 +13,11 @@ import {
   askAiAgent,
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
+  getActiveVisitorSession,
   getChatSessions,
   getOrCreateVisitorSession,
   requestHumanHandoff,
+  startLiveChatSession,
   type ChatSession,
 } from '../../services/chatService';
 import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
@@ -40,12 +42,21 @@ export const ChatWidget: React.FC = () => {
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [session, setSession] = useState<ChatSession | null>(null);
+  const [leadName, setLeadName] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadError, setLeadError] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sync = () => {
-      const current = getOrCreateVisitorSession(language);
-      const latest = getChatSessions().find((s) => s.id === current.id) || current;
+      const active = getActiveVisitorSession();
+      if (!active) {
+        setSession(null);
+        return;
+      }
+      const latest = getChatSessions().find((s) => s.id === active.id) || active;
       setSession(latest);
     };
     sync();
@@ -97,6 +108,32 @@ export const ChatWidget: React.FC = () => {
     if (updated) setSession(updated);
   };
 
+  const handleStartLiveChat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLeadError(null);
+    if (!leadName.trim() || !leadPhone.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail.trim())) {
+      setLeadError(
+        language === 'ar'
+          ? 'يرجى إدخال الاسم ورقم الهاتف والبريد الإلكتروني بشكل صحيح.'
+          : 'Please enter your name, phone/WhatsApp number, and a valid email.'
+      );
+      return;
+    }
+    setIsStarting(true);
+    try {
+      const created = await startLiveChatSession({
+        name: leadName,
+        phone: leadPhone,
+        email: leadEmail,
+        language,
+      });
+      setSession(created);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
+  const needsRegistration = !session || (!session.visitorEmail && !session.visitorPhone);
   const isHumanMode =
     session?.status === 'human_requested' || session?.status === 'human_active';
   const prompts = language === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
@@ -104,7 +141,7 @@ export const ChatWidget: React.FC = () => {
 
   return (
     <div className={`fixed bottom-4 sm:bottom-6 ${sidePos} z-50 flex flex-col items-end gap-2.5`}>
-      {isOpen && session && (
+      {isOpen && (
         <div
           role="dialog"
           aria-label={language === 'ar' ? 'محادثة CodesNStack' : 'CodesNStack Live Chat'}
@@ -129,17 +166,17 @@ export const ChatWidget: React.FC = () => {
                 <div className="text-[10px] text-white/85 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
                   <span>
-                    {session.status === 'human_active'
+                    {session?.status === 'human_active'
                       ? language === 'ar'
                         ? 'متصل بمختص بشري'
                         : 'Connected to Human Specialist'
-                      : session.status === 'human_requested'
+                      : session?.status === 'human_requested'
                         ? language === 'ar'
                           ? 'بانتظار رد الموظف البشري'
                           : 'Waiting for Human Agent'
                         : language === 'ar'
-                          ? 'رد فوري بالذكاء الاصطناعي'
-                          : 'Instant AI Answers'}
+                          ? 'محادثة مباشرة بالذكاء الاصطناعي'
+                          : 'Live AI & Human Support'}
                   </span>
                 </div>
               </div>
@@ -168,8 +205,86 @@ export const ChatWidget: React.FC = () => {
             </div>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-dark-950/90 min-h-[250px] max-h-[320px]">
+          {needsRegistration ? (
+            <form
+              onSubmit={handleStartLiveChat}
+              className="p-4 space-y-3 bg-slate-50 dark:bg-dark-950/90"
+            >
+              <div className="text-xs font-bold text-slate-900 dark:text-white">
+                {language === 'ar'
+                  ? 'ابدأ محادثة مباشرة مع فريقنا'
+                  : 'Start a Live Chat with CodesNStack'}
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                {language === 'ar'
+                  ? 'أدخل بياناتك الأساسية لكي يتمكن فريقنا من الرد عليك هنا أو عبر واتساب والبريد الإلكتروني.'
+                  : 'Enter your basic details so our AI & human specialists can assist and follow up via WhatsApp or email.'}
+              </p>
+              {leadError && (
+                <div className="text-[11px] text-red-600 dark:text-red-400 font-semibold">
+                  {leadError}
+                </div>
+              )}
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {language === 'ar' ? 'الاسم الكامل' : 'Full Name'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={leadName}
+                  onChange={(e) => setLeadName(e.target.value)}
+                  placeholder={language === 'ar' ? 'أدخل اسمك' : 'Your name'}
+                  aria-label="Chat Visitor Name"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {language === 'ar' ? 'رقم الهاتف / واتساب' : 'Phone / WhatsApp Number'}
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={leadPhone}
+                  onChange={(e) => setLeadPhone(e.target.value)}
+                  placeholder="+968 7419 8879"
+                  aria-label="Chat Visitor Phone"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {language === 'ar' ? 'البريد الإلكتروني' : 'Email Address'}
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={leadEmail}
+                  onChange={(e) => setLeadEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  aria-label="Chat Visitor Email"
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isStarting}
+                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                {isStarting
+                  ? language === 'ar'
+                    ? 'جاري البدء...'
+                    : 'Starting Live Chat...'
+                  : language === 'ar'
+                    ? 'بدء المحادثة المباشرة'
+                    : 'Start Live Chat'}
+              </button>
+            </form>
+          ) : (
+            <>
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-dark-950/90 min-h-[250px] max-h-[320px]">
             {session.messages.map((msg) => {
               if (msg.sender === 'system') {
                 return (
@@ -269,6 +384,8 @@ export const ChatWidget: React.FC = () => {
               <Send className="w-4 h-4" />
             </button>
           </form>
+            </>
+          )}
         </div>
       )}
 

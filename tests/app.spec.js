@@ -27,6 +27,13 @@ async function mockApiRoutes(page, { authenticated = false } = {}) {
         });
       }
       const body = route.request().postDataJSON?.() || {};
+      if (body.action === 'register_lead') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, inquiryId: 'inq-live-1' }),
+        });
+      }
       const msg = String(body.message || '').toLowerCase();
       if (msg.includes('human')) {
         return route.fulfill({
@@ -166,10 +173,15 @@ test.describe('CodesNStack Full App E2E', () => {
     const waLink = page.locator('a[href^="https://wa.me/96874198879"]').first();
     await expect(waLink).toBeVisible();
 
-    // Open Chat with Us dialog
+    // Open Chat with Us dialog and submit basic lead info (Name, Phone, Email)
     await page.getByRole('button', { name: /Chat with Us/i }).click();
     const dialog = page.getByRole('dialog', { name: /CodesNStack Live Chat/i });
     await expect(dialog).toBeVisible();
+
+    await dialog.getByRole('textbox', { name: /Chat Visitor Name/i }).fill('Zaid Al-Lawati');
+    await dialog.getByRole('textbox', { name: /Chat Visitor Phone/i }).fill('+96891234567');
+    await dialog.getByRole('textbox', { name: /Chat Visitor Email/i }).fill('zaid@omanenterprise.om');
+    await dialog.getByRole('button', { name: /Start Live Chat/i }).click();
 
     // Ask AI Bot a query
     const input = dialog.getByRole('textbox', { name: /Chat message/i });
@@ -205,10 +217,41 @@ test.describe('CodesNStack Full App E2E', () => {
     });
     await page.reload();
 
-    // Open Live Chat tab, check Train AI Bot, and send a human agent reply
+    // Create a live visitor session in localStorage so Live Chat shows a real session (no seeded dummy chats)
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'codesnstack_chat_sessions_v1',
+        JSON.stringify([
+          {
+            id: 'chat-live-test',
+            visitorName: 'Zaid Al-Lawati',
+            visitorPhone: '+96891234567',
+            visitorEmail: 'zaid@omanenterprise.om',
+            status: 'human_requested',
+            channel: 'web',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            messages: [
+              {
+                id: 'm1',
+                sender: 'visitor',
+                senderName: 'Zaid Al-Lawati',
+                text: 'Need Custom ERP pricing',
+                timestamp: new Date().toISOString(),
+              },
+            ],
+          },
+        ])
+      );
+      window.dispatchEvent(new CustomEvent('codesnstack_chat_updated'));
+    });
+
+    // Open Live Chat tab, check Train AI Bot, Chatwoot, WhatsApp/Email Lead buttons, and send a human agent reply
     await page.getByRole('button', { name: /Live Chat/i }).click();
     await expect(page.getByText(/Live Chat Console — AI Bots & Human Agents/i)).toBeVisible();
     await expect(page.getByText(/LLM: gemini/i)).toBeVisible();
+    await expect(page.getByRole('link', { name: /WhatsApp Lead/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Email Lead/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Train AI Bot/i }).click();
     await expect(page.getByRole('textbox', { name: /AI Bot Training Prompt/i })).toBeVisible();

@@ -11,6 +11,7 @@ import {
   Sparkles,
   Save,
   ExternalLink,
+  Mail,
 } from 'lucide-react';
 import {
   getChatwootConfig,
@@ -18,6 +19,7 @@ import {
   saveChatwootConfig,
 } from '../../utils/chatwoot';
 import {
+  buildVisitorWhatsAppUrl,
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
   getBotTrainingPrompt,
@@ -397,13 +399,34 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                   <div className="text-sm font-bold text-slate-900 dark:text-white">
                     {activeSession.visitorName}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {activeSession.visitorEmail || 'Anonymous Web Visitor'} •{' '}
-                    {activeSession.visitorRegion || 'Global'}
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+                    <span>{activeSession.visitorPhone || 'No phone'}</span>
+                    <span>•</span>
+                    <span>{activeSession.visitorEmail || 'No email'}</span>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {activeSession.visitorPhone && (
+                    <a
+                      href={buildVisitorWhatsAppUrl(activeSession.visitorPhone, activeSession.visitorName)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                    >
+                      <PhoneCall className="w-3.5 h-3.5" />
+                      <span>WhatsApp Lead</span>
+                    </a>
+                  )}
+                  {activeSession.visitorEmail && (
+                    <a
+                      href={`mailto:${activeSession.visitorEmail}?subject=${encodeURIComponent('CodesNStack — Following up on your Live Chat')}`}
+                      className="btn-secondary-outline px-2.5 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-indigo-500" />
+                      <span>Email Lead</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => handleStatusChange('human_active')}

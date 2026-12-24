@@ -17,6 +17,7 @@ export interface ChatMessage {
 export interface ChatSession {
   id: string;
   visitorName: string;
+  visitorPhone?: string;
   visitorEmail?: string;
   visitorRegion?: string;
   status: ChatSessionStatus;
@@ -35,6 +36,15 @@ export function buildWhatsAppUrl(prefillText?: string): string {
     prefillText ||
     'Hello CodesNStack! I would like to discuss a project (ERP / Web / Mobile / WordPress / Shopify / Odoo).';
   return `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildVisitorWhatsAppUrl(phone?: string, visitorName?: string): string {
+  const digits = String(phone || '').replace(/[^\d]/g, '');
+  const target = digits.length >= 7 ? digits : WHATSAPP_NUMBER;
+  const text = visitorName
+    ? `Hello ${visitorName}, this is CodesNStack following up on your live chat inquiry.`
+    : 'Hello, this is CodesNStack following up on your live chat inquiry.';
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }
 
 const STORAGE_KEY = 'codesnstack_chat_sessions_v1';
@@ -157,87 +167,10 @@ function uid(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function seedInitialSessions(): ChatSession[] {
-  const t1 = new Date(Date.now() - 45 * 60_000).toISOString();
-  const t2 = new Date(Date.now() - 12 * 60_000).toISOString();
-  return [
-    {
-      id: 'chat-demo-1',
-      visitorName: 'Daniel Weber (Berlin)',
-      visitorEmail: 'd.weber@nordictrade.de',
-      visitorRegion: 'Germany',
-      status: 'human_requested',
-      channel: 'web',
-      createdAt: t1,
-      updatedAt: t2,
-      messages: [
-        {
-          id: 'm-1',
-          sender: 'bot',
-          senderName: 'CodesNStack AI',
-          text: 'Welcome to CodesNStack! Ask me about Custom ERPs, Web & Mobile Apps (Android/iOS), or WordPress, Shopify & Odoo solutions.',
-          timestamp: t1,
-        },
-        {
-          id: 'm-2',
-          sender: 'visitor',
-          senderName: 'Daniel Weber',
-          text: 'We need a multi-warehouse Custom ERP integrated with Shopify. Can I speak with a real human agent for architecture & pricing?',
-          timestamp: t2,
-        },
-        {
-          id: 'm-3',
-          sender: 'system',
-          senderName: 'System',
-          text: 'Visitor requested a human agent. Conversation routed to the live agent queue.',
-          timestamp: t2,
-        },
-      ],
-    },
-    {
-      id: 'chat-demo-2',
-      visitorName: 'Aisha Al-Rashid (Dubai)',
-      visitorEmail: 'aisha@gulfventures.ae',
-      visitorRegion: 'UAE',
-      status: 'bot_active',
-      channel: 'web',
-      createdAt: t1,
-      updatedAt: t1,
-      messages: [
-        {
-          id: 'm-4',
-          sender: 'bot',
-          senderName: 'CodesNStack AI',
-          text: 'Welcome to CodesNStack! How can I help you today?',
-          timestamp: t1,
-        },
-        {
-          id: 'm-5',
-          sender: 'visitor',
-          senderName: 'Aisha Al-Rashid',
-          text: 'Do you build native iOS and Android apps?',
-          timestamp: t1,
-        },
-        {
-          id: 'm-6',
-          sender: 'bot',
-          senderName: 'CodesNStack AI',
-          text: 'Yes! We build native iOS (Swift), native Android (Kotlin), and cross-platform Flutter apps connected to scalable APIs. Would you like a human architect or a WhatsApp consultation?',
-          timestamp: t1,
-        },
-      ],
-    },
-  ];
-}
-
 export function getChatSessions(): ChatSession[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const seeded = seedInitialSessions();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -254,17 +187,81 @@ export function saveChatSessions(sessions: ChatSession[]): void {
   }
 }
 
-export function getOrCreateVisitorSession(language: 'en' | 'ar'): ChatSession {
+export function getActiveVisitorSession(): ChatSession | null {
   const sessions = getChatSessions();
   const activeId = localStorage.getItem(ACTIVE_SESSION_KEY);
-  const existing = sessions.find((s) => s.id === activeId && s.status !== 'resolved');
+  return sessions.find((s) => s.id === activeId && s.status !== 'resolved') || null;
+}
+
+export async function startLiveChatSession(params: {
+  name: string;
+  phone: string;
+  email: string;
+  language: 'en' | 'ar';
+}): Promise<ChatSession> {
+  const cleanName = params.name.trim();
+  const cleanPhone = params.phone.trim();
+  const cleanEmail = params.email.trim();
+  const createdAt = nowIso();
+
+  const welcomeText =
+    params.language === 'ar'
+      ? `مرحباً ${cleanName}! أنا مساعد CodesNStack الذكي. اسألني عن أنظمة ERP، المواقع، تطبيقات الجوال (Android و iOS)، أو WordPress و Shopify و Odoo — أو اطلب التحدث مع موظف بشري في أي وقت.`
+      : `Welcome ${cleanName}! I am your CodesNStack AI Assistant. Ask me about Custom ERPs, Websites, Web & Mobile Apps (Android/iOS), or WordPress, Shopify & Odoo—or request a real human agent anytime.`;
+
+  const newSession: ChatSession = {
+    id: uid('chat'),
+    visitorName: cleanName,
+    visitorPhone: cleanPhone,
+    visitorEmail: cleanEmail,
+    status: 'bot_active',
+    channel: 'web',
+    createdAt,
+    updatedAt: createdAt,
+    messages: [
+      {
+        id: uid('msg'),
+        sender: 'bot',
+        senderName: 'CodesNStack AI',
+        text: welcomeText,
+        timestamp: createdAt,
+      },
+    ],
+  };
+
+  const sessions = getChatSessions();
+  saveChatSessions([newSession, ...sessions]);
+  localStorage.setItem(ACTIVE_SESSION_KEY, newSession.id);
+
+  // Persist visitor basic info (Name, Phone, Email) to Neon DB Inquiry table
+  try {
+    await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'register_lead',
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        session: newSession,
+      }),
+    });
+  } catch {
+    // Keep live session active even if network call fails
+  }
+
+  return newSession;
+}
+
+export function getOrCreateVisitorSession(language: 'en' | 'ar'): ChatSession {
+  const existing = getActiveVisitorSession();
   if (existing) return existing;
 
   const createdAt = nowIso();
   const welcomeText =
     language === 'ar'
-      ? 'مرحباً بك في CodesNStack! أنا المساعد الذكي. اسألني عن أنظمة ERP المخصصة، تطبيقات الويب والجوال (Android و iOS)، أو منصات WordPress و Shopify و Odoo — أو اطلب التحدث مع موظف بشري في أي وقت.'
-      : 'Welcome to CodesNStack! I am your AI Assistant. Ask me about Custom ERPs, Web & Mobile Apps (Android/iOS), or WordPress, Shopify & Odoo—or ask for a real human agent anytime.';
+      ? 'مرحباً بك في CodesNStack! أنا المساعد الذكي.'
+      : 'Welcome to CodesNStack! I am your AI Assistant.';
 
   const newSession: ChatSession = {
     id: uid('chat'),
@@ -284,7 +281,7 @@ export function getOrCreateVisitorSession(language: 'en' | 'ar'): ChatSession {
     ],
   };
 
-  saveChatSessions([newSession, ...sessions]);
+  saveChatSessions([newSession, ...getChatSessions()]);
   localStorage.setItem(ACTIVE_SESSION_KEY, newSession.id);
   return newSession;
 }

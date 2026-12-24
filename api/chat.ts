@@ -1,3 +1,5 @@
+import { createInquiry } from './_lib/inquiriesController.js';
+
 export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 
 ABOUT CODESNSTACK:
@@ -208,6 +210,29 @@ export default async function handler(req: any, res: any) {
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+    if (body.action === 'register_lead') {
+      const fullName = String(body.name || '').trim();
+      const phone = String(body.phone || '').trim();
+      const email = String(body.email || '').trim();
+      if (!fullName || !email) {
+        return res.status(400).json({ error: 'Name and email are required' });
+      }
+      const saved = await createInquiry({
+        fullName,
+        phone,
+        email,
+        company: 'Live Chat Visitor',
+        serviceInterest: 'Live Chat Inquiry',
+        message: 'Visitor started a live chat session on CodesNStack.',
+        source: 'live_chat',
+        status: 'new',
+      });
+      if (body.session && typeof body.session.id === 'string') {
+        upsertServerSession(body.session);
+      }
+      return res.status(200).json({ ok: true, inquiryId: saved.id });
+    }
 
     const language = body.language === 'ar' ? 'ar' : 'en';
     const rawMessages: Array<{ sender?: string; role?: string; text?: string }> = Array.isArray(body.messages)
