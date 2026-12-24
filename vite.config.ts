@@ -1,3 +1,4 @@
+import "dotenv/config";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -47,6 +48,8 @@ function devApiPlugin(): Plugin {
 
         if (root === "health" && rest.length === 0) {
           handlerFile = "/api/health.ts";
+        } else if (root === "chat") {
+          handlerFile = "/api/chat.ts";
         } else if (root === "auth") {
           handlerFile = "/api/auth.ts";
         } else if (root === "projects") {
