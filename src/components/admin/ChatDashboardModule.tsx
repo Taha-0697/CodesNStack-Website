@@ -10,7 +10,13 @@ import {
   RefreshCw,
   Sparkles,
   Save,
+  ExternalLink,
 } from 'lucide-react';
+import {
+  getChatwootConfig,
+  initChatwoot,
+  saveChatwootConfig,
+} from '../../utils/chatwoot';
 import {
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
@@ -48,6 +54,10 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   const [showTraining, setShowTraining] = useState(false);
   const [trainingPrompt, setTrainingPrompt] = useState<string>(() => getBotTrainingPrompt());
   const [trainingSaved, setTrainingSaved] = useState(false);
+  const [showChatwoot, setShowChatwoot] = useState(false);
+  const [chatwootUrl, setChatwootUrl] = useState<string>(() => getChatwootConfig().baseUrl);
+  const [chatwootToken, setChatwootToken] = useState<string>(() => getChatwootConfig().websiteToken);
+  const [chatwootSaved, setChatwootSaved] = useState(false);
 
   const refresh = useCallback(() => {
     const next = getChatSessions();
@@ -78,6 +88,18 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
     await saveBotTrainingPrompt(trainingPrompt);
     setTrainingSaved(true);
     setTimeout(() => setTrainingSaved(false), 2000);
+  };
+
+  const handleSaveChatwoot = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveChatwootConfig({
+      baseUrl: chatwootUrl,
+      websiteToken: chatwootToken,
+      enabled: Boolean(chatwootToken.trim()),
+    });
+    initChatwoot('en');
+    setChatwootSaved(true);
+    setTimeout(() => setChatwootSaved(false), 2000);
   };
 
   const stats = useMemo(() => {
@@ -143,6 +165,14 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
             <span>Train AI Bot</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setShowChatwoot((v) => !v)}
+            className="btn-secondary-outline px-3 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-sky-500" />
+            <span>Chatwoot (Free)</span>
+          </button>
           <a
             href={buildWhatsAppUrl('Hello! Reaching out from the CodesNStack Agent Chat Dashboard.')}
             target="_blank"
@@ -191,6 +221,71 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
             aria-label="AI Bot Training Prompt"
             className="w-full text-xs font-mono p-3 rounded-xl bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
           />
+        </form>
+      )}
+
+      {/* Chatwoot Free Integration Panel */}
+      {showChatwoot && (
+        <form onSubmit={handleSaveChatwoot} className="surface-bento rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>Chatwoot Free Live Inbox Integration</span>
+                <span className={chatwootToken.trim() ? 'status-pill-active px-2 py-0.5 rounded-full text-[10px]' : 'status-pill-paused px-2 py-0.5 rounded-full text-[10px]'}>
+                  {chatwootToken.trim() ? 'Token Configured' : 'Setup Needed'}
+                </span>
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Connect your free Chatwoot cloud or self-hosted inbox. When configured, &quot;Real Human Agent&quot; hands off directly to Chatwoot.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://app.chatwoot.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary-outline px-3 py-1.5 rounded-xl text-xs inline-flex items-center gap-1"
+              >
+                <span>Open Chatwoot</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <button
+                type="submit"
+                className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{chatwootSaved ? 'Chatwoot Saved!' : 'Save Chatwoot'}</span>
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Chatwoot Base URL
+              </label>
+              <input
+                type="url"
+                value={chatwootUrl}
+                onChange={(e) => setChatwootUrl(e.target.value)}
+                placeholder="https://app.chatwoot.com"
+                aria-label="Chatwoot Base URL"
+                className="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Website Inbox Token
+              </label>
+              <input
+                type="text"
+                value={chatwootToken}
+                onChange={(e) => setChatwootToken(e.target.value)}
+                placeholder="Paste free Chatwoot website_token"
+                aria-label="Chatwoot Website Token"
+                className="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+              />
+            </div>
+          </div>
         </form>
       )}
 

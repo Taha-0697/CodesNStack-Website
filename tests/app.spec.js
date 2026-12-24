@@ -215,6 +215,9 @@ test.describe('CodesNStack Full App E2E', () => {
     await page.getByRole('button', { name: /Save Training/i }).click();
     await expect(page.getByRole('button', { name: /Saved!/i })).toBeVisible();
 
+    await page.getByRole('button', { name: /Chatwoot \(Free\)/i }).click();
+    await expect(page.getByRole('textbox', { name: /Chatwoot Website Token/i })).toBeVisible();
+
     const replyInput = page.getByRole('textbox', { name: /Human agent reply/i });
     await replyInput.fill('Hello Daniel, our senior ERP architect is joining now.');
     await page.getByRole('button', { name: /Send Reply/i }).click();

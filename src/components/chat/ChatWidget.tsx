@@ -18,6 +18,7 @@ import {
   requestHumanHandoff,
   type ChatSession,
 } from '../../services/chatService';
+import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
 
 const QUICK_PROMPTS_EN = [
   'Custom ERP & Apps',
@@ -87,6 +88,10 @@ export const ChatWidget: React.FC = () => {
   };
 
   const handleRequestHuman = () => {
+    if (isChatwootConfigured() && openChatwoot()) {
+      setIsOpen(false);
+      return;
+    }
     const active = session || getOrCreateVisitorSession(language);
     const updated = requestHumanHandoff(active.id, language);
     if (updated) setSession(updated);

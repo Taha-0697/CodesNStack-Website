@@ -28,6 +28,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 import { SHOW_COST_ESTIMATOR } from './config/features';
 import { applyRouteSeo } from './utils/seoManager';
+import { initChatwoot } from './utils/chatwoot';
 import { ChatWidget } from './components/chat/ChatWidget';
 
 const PageLoader = () => (
@@ -43,6 +44,7 @@ const MainApp: React.FC = () => {
 
   useEffect(() => {
     applyRouteSeo(currentView, language);
+    initChatwoot(language);
   }, [currentView, language]);
 
   // Modal State
