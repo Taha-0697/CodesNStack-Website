@@ -263,8 +263,8 @@ const servicesOptions = [
       ar: 'هندسة السيرفرات السحابية وإدارة DevOps المتقدمة 24/7'
     },
     subtitle: {
-      en: '99.99% SLA uptime, automated CI/CD pipelines & container orchestration',
-      ar: 'استقرار تشغيلي 99.99%، خطوط نشر مؤتمتة وإدارة حاويات سحابية'
+      en: 'Managed CI/CD pipelines, automated backups & container orchestration',
+      ar: 'خطوط نشر مؤتمتة ونسخ احتياطي آلي وإدارة حاويات سحابية'
     },
     baseHours: 80,
     baseWeeks: 3,
@@ -631,7 +631,7 @@ const EstimatorComponent: React.FC<EstimatorProps> = ({ onRequestProposalWithSco
                   {
                     id: 'enterprise',
                     title: { en: 'Enterprise Grade', ar: 'مؤسسات كبرى ودولية' },
-                    desc: { en: 'Multi-region, strict RBAC, 99.99% SLA', ar: 'تعدد الفروع والمناطق وامتثال أمني' }
+                    desc: { en: 'Multi-region, strict RBAC & automated backups', ar: 'تعدد الفروع والمناطق وامتثال أمني' }
                   },
                 ].map((scale) => (
                   <div

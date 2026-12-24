@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { CodesNStackLogo } from '../common/CodesNStackLogo';
+import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon } from '../common/SocialIcons';
 import { SHOW_COST_ESTIMATOR } from '../../config/features';
 import { ShieldCheck } from 'lucide-react';
 import type { AppView } from './Navbar';
@@ -47,36 +48,40 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on Facebook"
-                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
-                Facebook
+                <FacebookIcon className="w-3.5 h-3.5" />
+                <span>Facebook</span>
               </a>
               <a
                 href="https://www.instagram.com/codesnstack.ai/?utm_source=ig_web_button_share_sheet"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on Instagram"
-                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500 text-slate-700 dark:text-slate-300 hover:text-pink-600 dark:hover:text-pink-400 text-[11px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500 text-slate-700 dark:text-slate-300 hover:text-pink-600 dark:hover:text-pink-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
-                Instagram
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram</span>
               </a>
               <a
                 href="https://www.linkedin.com/company/codesnstack"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on LinkedIn"
-                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
-                LinkedIn
+                <LinkedInIcon className="w-3.5 h-3.5" />
+                <span>LinkedIn</span>
               </a>
               <a
                 href="https://wa.me/96874198879"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on WhatsApp"
-                className="px-2.5 py-1 rounded-lg bg-emerald-600/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white text-[11px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
-                WhatsApp
+                <WhatsAppIcon className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
               </a>
             </div>
           </div>
@@ -224,9 +229,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             © {new Date().getFullYear()} CodesNStack. {language === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
           </div>
           <div className="flex items-center gap-6">
-            <span>Oman • UAE • USA • Pakistan • Malaysia</span>
+            <span>USA • UK • Germany • UAE • Oman • Pakistan</span>
             <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-            <span className="font-mono text-emerald-600 dark:text-emerald-400">99.99% SLA Guaranteed</span>
+            <span className="font-mono text-emerald-600 dark:text-emerald-400">End-to-End Delivery • Dedicated Support</span>
           </div>
         </div>
 

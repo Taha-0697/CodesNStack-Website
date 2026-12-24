@@ -255,8 +255,8 @@ export const initialServices: ServiceItem[] = [
       ar: 'إدارة السيرفرات والبنى السحابية 24/7 (DevOps)'
     },
     tagline: {
-      en: 'Bare-metal, AWS, Azure, Docker, Kubernetes & 99.99% SLA',
-      ar: 'بنية تحتية سحابية ومادية مع ضمان استمرارية 99.99%'
+      en: 'AWS, Azure, Docker, Kubernetes, CI/CD & Automated Backups',
+      ar: 'بنية تحتية سحابية مع CI/CD ونسخ احتياطي آلي ومراقبة مستمرة'
     },
     description: {
       en: 'End-to-end server architecture, Linux/Windows administration, Kubernetes cluster orchestration, zero-downtime CI/CD deployment pipelines, DDoS mitigation, and 24/7 telemetry monitoring.',
@@ -287,8 +287,8 @@ export const initialServices: ServiceItem[] = [
       'Linux Admin'
     ],
     badge: {
-      en: '99.99% SLA',
-      ar: 'ضمان 99.99%'
+      en: 'Managed Cloud',
+      ar: 'سحابة مُدارة'
     }
   },
   {
@@ -505,7 +505,7 @@ export const initialProjects: Project[] = [
     categories: ['cloud'],
     shortDesc: {
       en: 'Multi-region hybrid cloud deployment with automated Istio mesh traffic failover, Terraform infrastructure-as-code, and round-the-clock incident response.',
-      ar: 'إدارة سحابية متقدمة تضمن استقرار السيرفرات بنسبة 99.999% مع مراقبة أمنية وهندسية متواصلة 24/7.'
+      ar: 'إدارة سحابية متقدمة مع توزيع جغرافي للخوادم و Terraform كشفرة برمجية ومراقبة أمنية وهندسية متواصلة.'
     },
     fullDesc: {
       en: 'Round-the-clock SRE operations and zero-downtime infrastructure architecture sustaining multi-region cloud resilience under peak transactional workloads.',

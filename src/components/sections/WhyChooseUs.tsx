@@ -161,8 +161,8 @@ export const WhyChooseUs: React.FC = () => {
         ar: 'الأمان والاستقرار'
       },
       question: {
-        en: 'How do you guarantee 99.99% SLA uptime and protect confidential enterprise data?',
-        ar: 'كيف تضمنون تشغيلاً بنسبة 99.99% وحماية البيانات المؤسسية الحساسة؟'
+        en: 'How do you ensure high reliability and protect confidential enterprise data?',
+        ar: 'كيف تضمنون موثوقية التشغيل وحماية البيانات المؤسسية الحساسة؟'
       },
       answer: {
         en: 'We engineer enterprise platforms with zero-trust security principles from day one: role-based access control (RBAC), multi-factor biometric authentication, field-level database encryption, and comprehensive immutable audit logging. For cloud reliability, we implement multi-region failover, Redis distributed caching, connection pooling, and automated real-time SRE monitoring.',
@@ -321,8 +321,8 @@ export const WhyChooseUs: React.FC = () => {
               icon: <Cpu className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             },
             {
-              title: { en: '99.99% SLA Uptime', ar: 'استقرار 99.99%' },
-              subtitle: { en: 'Zero-trust RBAC security', ar: 'حماية أمنية مشددة' },
+              title: { en: 'Managed Cloud & DevOps', ar: 'إدارة السحابة والـ DevOps' },
+              subtitle: { en: 'CI/CD, backups & RBAC security', ar: 'نسخ احتياطي وحماية RBAC' },
               icon: <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             },
             {

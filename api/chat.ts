@@ -139,6 +139,16 @@ function formatLearnedContext(entries: LearnedQaEntry[]): string {
   );
 }
 
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = 8000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function callGemini(
   apiKey: string,
   systemPrompt: string,
@@ -153,7 +163,7 @@ async function callGemini(
     parts: [{ text: m.text }],
   }));
 
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -188,7 +198,7 @@ async function callOpenAICompatible(
     })),
   ];
 
-  const res = await fetch(endpoint, {
+  const res = await fetchWithTimeout(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -467,10 +477,11 @@ export default async function handler(req: any, res: any) {
         text: String(m.text).trim(),
       }));
 
-    const latestUserText =
+    const latestUserText = (
       String(body.message || '').trim() ||
       [...history].reverse().find((m) => m.role === 'user')?.text ||
-      '';
+      ''
+    ).slice(0, 1200);
 
     if (!latestUserText) {
       return res.status(400).json({ error: 'Message is required' });

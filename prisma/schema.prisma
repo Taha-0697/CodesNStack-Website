@@ -221,3 +221,22 @@ model ChatLead {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+model StorySlide {
+  id           String   @id
+  iconKey      String   @default("globe")
+  accent       String
+  badgeEn      String
+  badgeAr      String
+  titleEn      String
+  titleAr      String
+  summaryEn    String
+  summaryAr    String
+  stepsJson    String
+  impactEn     String
+  impactAr     String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

@@ -56,6 +56,34 @@ async function mockApiRoutes(page, { authenticated = false } = {}) {
         }),
       });
     }
+    if (url.includes('/api/b2b/story-slides')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'website',
+            iconKey: 'globe',
+            accent: 'from-cyan-500/25 via-blue-500/15 to-indigo-500/25 border-cyan-400/35',
+            badge: { en: '01 • Website Journey', ar: '٠١ • رحلة بناء الموقع' },
+            title: { en: 'How Your Website Is Created & Why It Grows Sales', ar: 'كيف يُبنى موقعك الإلكتروني' },
+            summary: { en: 'Custom Code, WordPress, Shopify & Odoo.', ar: 'برمجة مخصصة ومنصات Low-Code.' },
+            steps: [{ step: '1', label: { en: 'Strategy', ar: 'التخطيط' }, detail: { en: 'Goals & UX', ar: 'الأهداف' } }],
+            impact: { en: 'Turns visitors into leads.', ar: 'يحوّل الزوار إلى عملاء.' },
+          },
+          {
+            id: 'app',
+            iconKey: 'smartphone',
+            accent: 'from-emerald-500/25 via-teal-500/15 to-cyan-500/25 border-emerald-400/35',
+            badge: { en: '02 • Mobile App Journey', ar: '٠٢ • رحلة تطبيق الجوال' },
+            title: { en: 'How Your Android & iOS App Is Built for Users', ar: 'كيف يُصمّم تطبيق Android و iOS' },
+            summary: { en: 'Native Kotlin, Swift & Flutter apps.', ar: 'تطبيقات أصيلة ومتعددة المنصات.' },
+            steps: [{ step: '1', label: { en: 'Wireframe', ar: 'النماذج' }, detail: { en: 'User flows', ar: 'المسارات' } }],
+            impact: { en: 'Boosts repeat bookings.', ar: 'يرفع ولاء العملاء.' },
+          },
+        ]),
+      });
+    }
     if (url.includes('/api/health')) {
       return route.fulfill({
         status: 200,
@@ -105,6 +133,9 @@ test.describe('CodesNStack Full App E2E', () => {
     await expect(page.locator('#estimator')).toHaveCount(0);
     await expect(page.locator('#contact')).toBeVisible();
     await expect(page.getByText(/USA, UK, Germany, UAE, Oman/i).first()).toBeVisible();
+    await expect(page.getByText(/How Your Website Is Created/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Mobile App Journey', exact: true }).click();
+    await expect(page.getByText(/How Your Android & iOS App Is Built/i)).toBeVisible();
 
     const phoneLink = page.locator('a[href="tel:+96874198879"]');
     await expect(phoneLink).toBeVisible();

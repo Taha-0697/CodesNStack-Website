@@ -11,6 +11,7 @@ import {
   Rocket,
   Shield
 } from 'lucide-react';
+import { AnimatedExplainerReel } from './AnimatedExplainerReel';
 
 interface HeroProps {
   onOpenQuote: () => void;
@@ -28,25 +29,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
 
   return (
     <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-8 lg:pb-24 bg-slate-50 section-surface-1 transition-colors">
-      {/* Background Ambient Aura + Subtle Short Looping Tech Video */}
+      {/* Background Ambient Aura (Always-Visible GPU 3D/Aurora Field) */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="none"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-[0.06] dark:opacity-[0.14] mix-blend-luminosity"
-        >
-          <source
-            src="https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-42994-large.mp4"
-            type="video/mp4"
-          />
-        </video>
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 dark:bg-sky-500/10 rounded-full blur-[130px] animate-float-slow transition-colors" />
-        <div className="absolute top-1/3 right-10 w-[420px] h-[420px] bg-blue-500/10 dark:bg-indigo-600/10 rounded-full blur-[110px] transition-colors" />
-        <div className="absolute inset-0 opacity-[0.025] dark:opacity-[0.035] bg-grid-ambient" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[640px] bg-indigo-500/15 dark:bg-sky-500/20 rounded-full blur-[130px] animate-aurora transition-colors" />
+        <div className="absolute top-1/3 right-10 w-[440px] h-[440px] bg-cyan-500/10 dark:bg-indigo-600/20 rounded-full blur-[110px] animate-float-slow transition-colors" />
+        <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] bg-grid-ambient" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -184,7 +171,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
           </div>
 
           {/* Metric 4: Code & IP Ownership */}
-          <div className="glass-panel p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800/80 hover:border-indigo-400 dark:hover:border-sky-500/40 transition-all group bg-white dark:bg-slate-900/70 shadow-xs">
+          <div className="card-3d glass-panel p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800/80 hover:border-indigo-400 dark:hover:border-sky-500/40 transition-all group bg-white dark:bg-slate-900/70 shadow-xs">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <span className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold truncate">
                 {language === 'ar' ? 'ملكية الكود' : 'Code & IP Rights'}
@@ -200,6 +187,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
           </div>
 
         </div>
+
+        {/* Animated Explainer Video Reel: Website, App, Social Media & Tech Trends */}
+        <AnimatedExplainerReel />
 
       </div>
     </section>

@@ -36,11 +36,11 @@ export const CloudDevOpsPage: React.FC<CloudDevOpsPageProps> = ({
           <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight max-w-4xl mb-6 font-heading">
             {language === 'ar' ? (
               <>
-                إدارة السيرفرات السحابية <span className="text-gradient-cyan">بجاهزية 99.99%</span> وهندسة DevOps متقدمة
+                إدارة السيرفرات السحابية <span className="text-gradient-cyan">وهندسة DevOps</span> بمراقبة استباقية متواصلة
               </>
             ) : (
               <>
-                24/7 Server Management & <span className="text-gradient-cyan">Cloud DevOps</span>. 99.99% SLA Uptime.
+                Managed Server Operations &amp; <span className="text-gradient-cyan">Cloud DevOps</span>. Built for Reliability.
               </>
             )}
           </h1>

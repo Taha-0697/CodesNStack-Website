@@ -39,11 +39,11 @@ export const AiAndCloudPage: React.FC<AiAndCloudPageProps> = ({
           <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight max-w-4xl mb-6 font-heading">
             {language === 'ar' ? (
               <>
-                دمج <span className="text-gradient-cyan">الذكاء الاصطناعي وبنية سحابية</span> بنسبة جاهزية 99.99% على AWS و Azure
+                دمج <span className="text-gradient-cyan">الذكاء الاصطناعي وبنية سحابية</span> مرنة على AWS و Azure
               </>
             ) : (
               <>
-                Production AI Agents & <span className="text-gradient-cyan">24/7 Cloud DevOps</span>. 99.99% SLA Uptime.
+                Production AI Agents &amp; <span className="text-gradient-cyan">Managed Cloud DevOps</span>. Built to Scale.
               </>
             )}
           </h1>
@@ -160,7 +160,7 @@ export const AiAndCloudPage: React.FC<AiAndCloudPageProps> = ({
         <div className="mt-16 glass-panel p-8 sm:p-12 rounded-3xl border border-cyan-200 dark:border-cyan-500/40 bg-gradient-to-r from-cyan-950/40 via-slate-900 to-indigo-950/40 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 text-xs font-mono font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>99.99% SLA Available</span>
+            <span>Managed Cloud &amp; Support</span>
           </div>
 
           <h3 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-heading">

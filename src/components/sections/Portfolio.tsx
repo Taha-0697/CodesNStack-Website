@@ -670,7 +670,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
               {/* In-video HUD Overlay */}
               <div className="absolute top-3 left-3 pointer-events-none flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-700 text-[10px] font-mono text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>ERP SYSTEM ACTIVE • 99.99% SLA</span>
+                <span>ERP SYSTEM ACTIVE • MONITORED</span>
               </div>
             </div>
 

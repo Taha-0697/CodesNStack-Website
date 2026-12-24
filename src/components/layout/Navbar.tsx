@@ -301,7 +301,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                               </div>
                               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                                {language === 'ar' ? 'جاهزية 99.99%، Kubernetes، Terraform' : 'Kubernetes, Terraform IaC & Prometheus 99.99% SLA.'}
+                                {language === 'ar' ? 'Kubernetes و Terraform والمراقبة الآلية المستمرة' : 'Kubernetes, Terraform IaC & Automated Monitoring.'}
                               </p>
                             </div>
                           </div>

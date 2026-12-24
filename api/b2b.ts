@@ -15,6 +15,7 @@ import {
   parseCookies,
   verifySessionToken,
 } from "./_lib/authUtils.js";
+import { prisma } from "./_lib/prisma.js";
 import { getPathSegments, parseBody, sendJson, setCorsHeaders } from "./_lib/http.js";
 
 function requireAuth(req: any, res: any, allowedRoles?: string[]) {
@@ -51,6 +52,83 @@ export default async function handler(req: any, res: any) {
   const segments = getPathSegments(req, "/api/b2b");
   const resource = segments[0] || "";
   const resourceId = segments[1] || "";
+
+  // --- STORY SLIDES (DB-driven explainer reel) ---
+  if (resource === "story-slides") {
+    if (req.method === "GET") {
+      try {
+        const rows = await (prisma as any).storySlide.findMany({
+          where: { isActive: true },
+          orderBy: { displayOrder: "asc" },
+        });
+        const formatted = rows.map((r: any) => {
+          let steps = [];
+          try {
+            steps = JSON.parse(r.stepsJson || "[]");
+          } catch {
+            steps = [];
+          }
+          return {
+            id: r.id,
+            iconKey: r.iconKey || "globe",
+            accent: r.accent,
+            badge: { en: r.badgeEn, ar: r.badgeAr },
+            title: { en: r.titleEn, ar: r.titleAr },
+            summary: { en: r.summaryEn, ar: r.summaryAr },
+            steps: Array.isArray(steps) ? steps : [],
+            impact: { en: r.impactEn, ar: r.impactAr },
+            displayOrder: r.displayOrder,
+          };
+        });
+        return sendJson(res, 200, formatted);
+      } catch (err: any) {
+        return sendJson(res, 500, {
+          error: "Failed to fetch story slides",
+          details: err?.message || String(err),
+        });
+      }
+    }
+    if (req.method === "POST" || req.method === "PUT") {
+      if (!requireAuth(req, res, WRITE_ROLES)) return;
+      try {
+        const body = parseBody(req);
+        const id = String(resourceId || body.id || "").trim();
+        if (!id) return sendJson(res, 400, { error: "Slide id is required" });
+        const data = {
+          iconKey: String(body.iconKey || "globe"),
+          accent: String(body.accent || "from-cyan-500/25 via-blue-500/15 to-indigo-500/25 border-cyan-400/35"),
+          badgeEn: String(body.badge?.en ?? body.badgeEn ?? ""),
+          badgeAr: String(body.badge?.ar ?? body.badgeAr ?? ""),
+          titleEn: String(body.title?.en ?? body.titleEn ?? ""),
+          titleAr: String(body.title?.ar ?? body.titleAr ?? ""),
+          summaryEn: String(body.summary?.en ?? body.summaryEn ?? ""),
+          summaryAr: String(body.summary?.ar ?? body.summaryAr ?? ""),
+          stepsJson: typeof body.stepsJson === "string" ? body.stepsJson : JSON.stringify(body.steps || []),
+          impactEn: String(body.impact?.en ?? body.impactEn ?? ""),
+          impactAr: String(body.impact?.ar ?? body.impactAr ?? ""),
+          displayOrder: Number(body.displayOrder) || 0,
+          isActive: body.isActive !== false,
+        };
+        const saved = await (prisma as any).storySlide.upsert({
+          where: { id },
+          update: data,
+          create: { id, ...data },
+        });
+        return sendJson(res, 200, saved);
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message || "Failed to save story slide" });
+      }
+    }
+    if (resourceId && req.method === "DELETE") {
+      if (!requireAuth(req, res, WRITE_ROLES)) return;
+      try {
+        await (prisma as any).storySlide.delete({ where: { id: resourceId } });
+        return sendJson(res, 200, { ok: true });
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message || "Failed to delete story slide" });
+      }
+    }
+  }
 
   // --- LOGOS ---
   if (resource === "logos") {

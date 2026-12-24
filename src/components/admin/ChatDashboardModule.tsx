@@ -35,6 +35,7 @@ import {
   type LearnedQaEntry,
 } from '../../services/chatService';
 import { ChatMessageText } from '../chat/ChatMessageText';
+import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon } from '../common/SocialIcons';
 
 interface ChatDashboardModuleProps {
   agentName?: string;
@@ -401,33 +402,37 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
               href="https://www.facebook.com/CodesNStack"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-semibold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-semibold"
             >
-              Facebook /CodesNStack
+              <FacebookIcon className="w-3.5 h-3.5" />
+              <span>Facebook /CodesNStack</span>
             </a>
             <a
               href="https://www.instagram.com/codesnstack.ai/?utm_source=ig_web_button_share_sheet"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-700 dark:text-pink-300 border border-pink-500/30 font-semibold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-700 dark:text-pink-300 border border-pink-500/30 font-semibold"
             >
-              Instagram @codesnstack.ai
+              <InstagramIcon className="w-3.5 h-3.5" />
+              <span>Instagram @codesnstack.ai</span>
             </a>
             <a
               href="https://www.linkedin.com/company/codesnstack"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-semibold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-semibold"
             >
-              LinkedIn /company/codesnstack
+              <LinkedInIcon className="w-3.5 h-3.5" />
+              <span>LinkedIn /company/codesnstack</span>
             </a>
             <a
               href={buildWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold"
             >
-              WhatsApp +968 7419 8879
+              <WhatsAppIcon className="w-3.5 h-3.5" />
+              <span>WhatsApp +968 7419 8879</span>
             </a>
           </div>
         </form>

@@ -5,7 +5,6 @@ import {
   Send,
   Bot,
   UserCheck,
-  PhoneCall,
   Sparkles,
   ThumbsUp,
   ThumbsDown,
@@ -24,6 +23,7 @@ import {
 } from '../../services/chatService';
 import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
 import { ChatMessageText } from './ChatMessageText';
+import { WhatsAppIcon } from '../common/SocialIcons';
 
 const QUICK_PROMPTS_EN = [
   'Custom ERP & Apps',
@@ -193,7 +193,7 @@ export const ChatWidget: React.FC = () => {
                 title="Connect on WhatsApp"
                 className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-bold inline-flex items-center gap-1 transition-colors"
               >
-                <PhoneCall className="w-3 h-3" />
+                <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
               </a>
               <button
@@ -436,7 +436,7 @@ export const ChatWidget: React.FC = () => {
           aria-label="Connect on WhatsApp"
           className="px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 inline-flex items-center gap-1.5 transition-transform hover:scale-105"
         >
-          <PhoneCall className="w-3.5 h-3.5" />
+          <WhatsAppIcon className="w-4 h-4" />
           <span className="hidden sm:inline">WhatsApp</span>
         </a>
 
