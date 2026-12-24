@@ -12,6 +12,17 @@ export interface ChatMessage {
   senderName: string;
   text: string;
   timestamp: string;
+  feedback?: 'up' | 'down';
+}
+
+export interface LearnedQaEntry {
+  id: string;
+  question: string;
+  answer: string;
+  source: 'agent' | 'feedback' | 'manual';
+  score: number;
+  hits: number;
+  createdAt: string;
 }
 
 export interface ChatSession {
@@ -50,7 +61,82 @@ export function buildVisitorWhatsAppUrl(phone?: string, visitorName?: string): s
 const STORAGE_KEY = 'codesnstack_chat_sessions_v1';
 const ACTIVE_SESSION_KEY = 'codesnstack_active_chat_id_v1';
 const BOT_TRAINING_KEY = 'codesnstack_bot_training_v1';
+const LEARNED_QA_KEY = 'codesnstack_learned_qa_v1';
 export const CHAT_UPDATED_EVENT = 'codesnstack_chat_updated';
+
+export function getLearnedQa(): LearnedQaEntry[] {
+  try {
+    const raw = localStorage.getItem(LEARNED_QA_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLearnedQaEntry(entry: Omit<LearnedQaEntry, 'id' | 'hits' | 'createdAt'>): LearnedQaEntry[] {
+  const current = getLearnedQa();
+  const cleanQ = entry.question.trim();
+  const cleanA = entry.answer.trim();
+  if (!cleanQ || !cleanA) return current;
+
+  const idx = current.findIndex((e) => e.question.toLowerCase() === cleanQ.toLowerCase());
+  const nextEntry: LearnedQaEntry =
+    idx >= 0
+      ? { ...current[idx], answer: cleanA, score: Math.max(current[idx].score, entry.score), source: entry.source }
+      : {
+          id: uid('qa'),
+          question: cleanQ,
+          answer: cleanA,
+          source: entry.source,
+          score: entry.score,
+          hits: 0,
+          createdAt: nowIso(),
+        };
+
+  const next = idx >= 0 ? current.map((e, i) => (i === idx ? nextEntry : e)) : [nextEntry, ...current].slice(0, 100);
+  try {
+    localStorage.setItem(LEARNED_QA_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(CHAT_UPDATED_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+  void fetch('/api/chat', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ learnedEntry: nextEntry }),
+  }).catch(() => {});
+  return next;
+}
+
+export function recordBotFeedback(sessionId: string, messageId: string, rating: 'up' | 'down'): ChatSession | null {
+  const sessions = getChatSessions();
+  const sIdx = sessions.findIndex((s) => s.id === sessionId);
+  if (sIdx === -1) return null;
+
+  const session = { ...sessions[sIdx], messages: [...sessions[sIdx].messages] };
+  const mIdx = session.messages.findIndex((m) => m.id === messageId);
+  if (mIdx === -1) return null;
+
+  const botMsg = session.messages[mIdx];
+  session.messages[mIdx] = { ...botMsg, feedback: rating };
+
+  const prevVisitor = [...session.messages.slice(0, mIdx)].reverse().find((m) => m.sender === 'visitor');
+  if (prevVisitor) {
+    saveLearnedQaEntry({
+      question: prevVisitor.text,
+      answer: botMsg.text,
+      source: 'feedback',
+      score: rating === 'up' ? 2 : -1,
+    });
+  }
+
+  const next = [...sessions];
+  next[sIdx] = session;
+  saveChatSessions(next);
+  return session;
+}
 
 export const DEFAULT_BOT_TRAINING = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 Services: Custom ERPs, Websites, Web Apps, Android (Kotlin) & iOS (Swift/Flutter) Mobile Apps, plus WordPress, Shopify & Odoo platforms.
@@ -98,6 +184,19 @@ export async function syncChatStateFromServer(): Promise<{
 
     if (typeof data.botTrainingPrompt === 'string' && data.botTrainingPrompt.trim()) {
       localStorage.setItem(BOT_TRAINING_KEY, data.botTrainingPrompt);
+    }
+
+    if (Array.isArray(data.learnedQa) && data.learnedQa.length > 0) {
+      const localQa = getLearnedQa();
+      const qaMap = new Map<string, LearnedQaEntry>();
+      for (const q of localQa) qaMap.set(q.question.toLowerCase(), q);
+      for (const rq of data.learnedQa as LearnedQaEntry[]) {
+        if (!rq?.question || !rq?.answer) continue;
+        const key = rq.question.toLowerCase();
+        const ex = qaMap.get(key);
+        if (!ex || rq.score >= ex.score) qaMap.set(key, rq);
+      }
+      localStorage.setItem(LEARNED_QA_KEY, JSON.stringify(Array.from(qaMap.values()).slice(0, 100)));
     }
 
     const local = getChatSessions();
@@ -343,6 +442,7 @@ export async function askAiAgent(
           messages: afterVisitor.messages,
           session: afterVisitor,
           botTrainingPrompt: getBotTrainingPrompt(),
+          learnedQa: getLearnedQa(),
         }),
       });
       if (res.ok) {
@@ -438,6 +538,16 @@ export function sendHumanAgentReply(
   if (idx === -1) return null;
 
   const session = { ...sessions[idx], messages: [...sessions[idx].messages] };
+  const lastVisitorQuestion = [...session.messages].reverse().find((m) => m.sender === 'visitor');
+  if (lastVisitorQuestion) {
+    saveLearnedQaEntry({
+      question: lastVisitorQuestion.text,
+      answer: clean,
+      source: 'agent',
+      score: 3,
+    });
+  }
+
   session.status = 'human_active';
   session.assignedAgent = agentName;
   session.messages.push({

@@ -41,6 +41,44 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed max-w-sm">
               {t('footer.tagline')}
             </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="https://www.facebook.com/CodesNStack"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CodesNStack on Facebook"
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold transition-colors"
+              >
+                Facebook
+              </a>
+              <a
+                href="https://www.instagram.com/codesnstack.ai/?utm_source=ig_web_button_share_sheet"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CodesNStack on Instagram"
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500 text-slate-700 dark:text-slate-300 hover:text-pink-600 dark:hover:text-pink-400 text-[11px] font-semibold transition-colors"
+              >
+                Instagram
+              </a>
+              <a
+                href="https://www.linkedin.com/company/codesnstack"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CodesNStack on LinkedIn"
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold transition-colors"
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://wa.me/96874198879"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="CodesNStack on WhatsApp"
+                className="px-2.5 py-1 rounded-lg bg-emerald-600/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white text-[11px] font-semibold transition-colors"
+              >
+                WhatsApp
+              </a>
+            </div>
           </div>
 
           {/* Quick Links */}

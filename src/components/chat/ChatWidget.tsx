@@ -7,6 +7,8 @@ import {
   UserCheck,
   PhoneCall,
   Sparkles,
+  ThumbsUp,
+  ThumbsDown,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -15,7 +17,7 @@ import {
   CHAT_UPDATED_EVENT,
   getActiveVisitorSession,
   getChatSessions,
-  getOrCreateVisitorSession,
+  recordBotFeedback,
   requestHumanHandoff,
   startLiveChatSession,
   type ChatSession,
@@ -86,12 +88,11 @@ export const ChatWidget: React.FC = () => {
 
   const handleSend = async (textToSend?: string) => {
     const value = (textToSend ?? input).trim();
-    if (!value || isThinking) return;
+    if (!value || isThinking || !session) return;
     if (!textToSend) setInput('');
-    const active = session || getOrCreateVisitorSession(language);
     setIsThinking(true);
     try {
-      const updated = await askAiAgent(active.id, value, language);
+      const updated = await askAiAgent(session.id, value, language);
       if (updated) setSession(updated);
     } finally {
       setIsThinking(false);
@@ -103,8 +104,8 @@ export const ChatWidget: React.FC = () => {
       setIsOpen(false);
       return;
     }
-    const active = session || getOrCreateVisitorSession(language);
-    const updated = requestHumanHandoff(active.id, language);
+    if (!session) return;
+    const updated = requestHumanHandoff(session.id, language);
     if (updated) setSession(updated);
   };
 
@@ -316,6 +317,42 @@ export const ChatWidget: React.FC = () => {
                   >
                     {msg.text}
                   </div>
+                  {msg.sender === 'bot' && (
+                    <div className="flex items-center gap-1.5 mt-1 px-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = recordBotFeedback(session.id, msg.id, 'up');
+                          if (updated) setSession(updated);
+                        }}
+                        aria-label="Helpful answer"
+                        title={language === 'ar' ? 'إجابة مفيدة' : 'Helpful answer'}
+                        className={`p-1 rounded transition-colors cursor-pointer ${
+                          msg.feedback === 'up'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-400 hover:text-emerald-500'
+                        }`}
+                      >
+                        <ThumbsUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = recordBotFeedback(session.id, msg.id, 'down');
+                          if (updated) setSession(updated);
+                        }}
+                        aria-label="Improve answer"
+                        title={language === 'ar' ? 'تحسين الإجابة' : 'Improve answer'}
+                        className={`p-1 rounded transition-colors cursor-pointer ${
+                          msg.feedback === 'down'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-slate-400 hover:text-amber-500'
+                        }`}
+                      >
+                        <ThumbsDown className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}

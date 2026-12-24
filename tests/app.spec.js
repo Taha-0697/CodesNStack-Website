@@ -255,11 +255,15 @@ test.describe('CodesNStack Full App E2E', () => {
 
     await page.getByRole('button', { name: /Train AI Bot/i }).click();
     await expect(page.getByRole('textbox', { name: /AI Bot Training Prompt/i })).toBeVisible();
+    await expect(page.getByText(/Self-Learned Q&A Memory/i)).toBeVisible();
     await page.getByRole('button', { name: /Save Training/i }).click();
     await expect(page.getByRole('button', { name: /Saved!/i })).toBeVisible();
 
-    await page.getByRole('button', { name: /Chatwoot \(Free\)/i }).click();
+    await page.getByRole('button', { name: /Chatwoot Dashboard/i }).click();
     await expect(page.getByRole('textbox', { name: /Chatwoot Website Token/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Facebook \/CodesNStack/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Instagram @codesnstack\.ai/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /LinkedIn \/company\/codesnstack/i })).toBeVisible();
 
     const replyInput = page.getByRole('textbox', { name: /Human agent reply/i });
     await replyInput.fill('Hello Daniel, our senior ERP architect is joining now.');

@@ -6,7 +6,11 @@ ABOUT CODESNSTACK:
 - Global Digital Engineering Partner serving the USA, UK, Germany, UAE, Oman, and Pakistan (Western, GCC, and South Asian markets).
 - Core Custom-Code Services: Custom ERPs (.NET Core, Node.js, Python, React, Next.js, PostgreSQL, MSSQL), Custom Websites & Web Apps, Native Android (Kotlin) & iOS (Swift) and Flutter Mobile Apps, Cloud/DevOps (AWS, Azure, Docker, Kubernetes), and AI / n8n Automation.
 - Core Low-Code / Platform Services: WordPress, Shopify, and Odoo ERP implementations, customizations, migrations, and API integrations.
-- Direct Contact & WhatsApp: +968 7419 8879 (https://wa.me/96874198879).
+- Official Channels:
+  - WhatsApp / Phone: +968 7419 8879 (https://wa.me/96874198879)
+  - Facebook: https://www.facebook.com/CodesNStack
+  - Instagram: https://www.instagram.com/codesnstack.ai/
+  - LinkedIn: https://www.linkedin.com/company/codesnstack
 
 INSTRUCTIONS:
 1. Answer the user's SPECIFIC question directly, concisely, and accurately—never give generic boilerplate.
@@ -26,6 +30,7 @@ interface ChatMessage {
 interface ChatSession {
   id: string;
   visitorName: string;
+  visitorPhone?: string;
   visitorEmail?: string;
   visitorRegion?: string;
   status: 'bot_active' | 'human_requested' | 'human_active' | 'resolved';
@@ -36,9 +41,20 @@ interface ChatSession {
   messages: ChatMessage[];
 }
 
+export interface LearnedQaEntry {
+  id: string;
+  question: string;
+  answer: string;
+  source: 'agent' | 'feedback' | 'manual';
+  score: number;
+  hits: number;
+  createdAt: string;
+}
+
 // In-memory store per warm serverless instance (mirrored with client localStorage)
 let serverBotPrompt = DEFAULT_BOT_TRAINING_PROMPT;
 const serverSessions = new Map<string, ChatSession>();
+const serverLearnedQa: LearnedQaEntry[] = [];
 
 const HUMAN_INTENT_PATTERNS = [
   'human',
@@ -61,11 +77,65 @@ function wantsHumanAgent(text: string): boolean {
   return HUMAN_INTENT_PATTERNS.some((p) => lower.includes(p));
 }
 
-function getActiveLlmProvider(): 'gemini' | 'openai' | 'openrouter' | 'contextual-agent' {
-  if ((process.env.GEMINI_API_KEY || '').trim()) return 'gemini';
+function getConfiguredProviders(): string[] {
+  const list: string[] = [];
+  if ((process.env.OPENAI_API_KEY || '').trim()) list.push('openai');
+  if ((process.env.OPENROUTER_API_KEY || '').trim()) list.push('openrouter');
+  if ((process.env.GEMINI_API_KEY || '').trim()) list.push('gemini');
+  return list;
+}
+
+function getActiveLlmProvider(): 'gemini' | 'openai' | 'openrouter' | 'self-learning-agent' {
   if ((process.env.OPENAI_API_KEY || '').trim()) return 'openai';
   if ((process.env.OPENROUTER_API_KEY || '').trim()) return 'openrouter';
-  return 'contextual-agent';
+  if ((process.env.GEMINI_API_KEY || '').trim()) return 'gemini';
+  return 'self-learning-agent';
+}
+
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+}
+
+function findBestLearnedQa(query: string, entries: LearnedQaEntry[]): LearnedQaEntry | null {
+  if (entries.length === 0) return null;
+  const qTokens = new Set(tokenize(query));
+  if (qTokens.size === 0) return null;
+
+  let best: LearnedQaEntry | null = null;
+  let bestScore = 0;
+
+  for (const entry of entries) {
+    if (entry.score < 0) continue;
+    const eTokens = tokenize(entry.question);
+    if (eTokens.length === 0) continue;
+    let overlap = 0;
+    for (const t of eTokens) {
+      if (qTokens.has(t)) overlap++;
+    }
+    const similarity = overlap / Math.max(qTokens.size, eTokens.length);
+    const weighted = similarity + Math.min(entry.score * 0.05, 0.25);
+    if (similarity >= 0.35 && weighted > bestScore) {
+      bestScore = weighted;
+      best = entry;
+    }
+  }
+  return best;
+}
+
+function formatLearnedContext(entries: LearnedQaEntry[]): string {
+  const top = [...entries]
+    .filter((e) => e.score >= 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6);
+  if (top.length === 0) return '';
+  return (
+    '\n\nLEARNED Q&A FROM PREVIOUS QUERIES & HUMAN AGENTS:\n' +
+    top.map((e, i) => `${i + 1}. Q: ${e.question}\n   A: ${e.answer}`).join('\n')
+  );
 }
 
 async function callGemini(
@@ -90,7 +160,7 @@ async function callGemini(
         parts: [{ text: `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.` }],
       },
       contents,
-      generationConfig: { temperature: 0.4, maxOutputTokens: 350 },
+      generationConfig: { temperature: 0.4, maxOutputTokens: 380 },
     }),
   });
   if (!res.ok) return null;
@@ -127,7 +197,7 @@ async function callOpenAICompatible(
       model,
       messages,
       temperature: 0.4,
-      max_tokens: 350,
+      max_tokens: 380,
     }),
   });
   if (!res.ok) return null;
@@ -135,40 +205,104 @@ async function callOpenAICompatible(
   return json?.choices?.[0]?.message?.content?.trim() || null;
 }
 
-function buildContextualFallback(userText: string, language: string): string {
+function buildSmartQuestionReply(
+  userText: string,
+  language: string,
+  learnedEntries: LearnedQaEntry[]
+): string {
+  const matched = findBestLearnedQa(userText, learnedEntries);
+  if (matched) {
+    matched.hits += 1;
+    return matched.answer;
+  }
+
   const q = userText.trim();
   const lower = q.toLowerCase();
-  const detectedTopics: string[] = [];
+  const parts: string[] = [];
 
-  if (lower.includes('shopify')) detectedTopics.push('Shopify store architecture & custom apps');
-  if (lower.includes('wordpress') || lower.includes('woo')) detectedTopics.push('WordPress / WooCommerce engineering');
-  if (lower.includes('odoo')) detectedTopics.push('Odoo ERP modules & integrations');
-  if (lower.includes('erp') && !lower.includes('odoo')) detectedTopics.push('Custom ERP (.NET Core / React / PostgreSQL)');
+  if (lower.includes('shopify')) {
+    parts.push(
+      language === 'ar'
+        ? 'نطوّر متاجر Shopify مخصصة مع تكامل بوابات الدفع والشحن وتطبيقات Shopify الخاصة.'
+        : 'We build high-converting Shopify storefronts, custom Shopify apps, and ERP/inventory syncs.'
+    );
+  }
+  if (lower.includes('wordpress') || lower.includes('woo')) {
+    parts.push(
+      language === 'ar'
+        ? 'نقدّم مواقع WordPress و WooCommerce سريعة وآمنة ومحسّنة لمحركات البحث SEO.'
+        : 'We engineer custom WordPress & WooCommerce sites optimized for Core Web Vitals, security, and SEO.'
+    );
+  }
+  if (lower.includes('odoo')) {
+    parts.push(
+      language === 'ar'
+        ? 'ننفذ ونخصص أنظمة Odoo ERP (المحاسبة، المخزون، المبيعات، ZATCA) مع ربط APIs خارجية.'
+        : 'We implement and customize Odoo ERP modules (Accounting, Inventory, Sales, ZATCA/VAT) and REST API bridges.'
+    );
+  }
+  if (lower.includes('erp') && !lower.includes('odoo')) {
+    parts.push(
+      language === 'ar'
+        ? 'نبني أنظمة ERP مخصصة بالكامل بـ .NET Core / Node.js و React / Next.js و PostgreSQL أو MSSQL.'
+        : 'We architect bespoke Custom ERPs (.NET Core / Node.js, React / Next.js, PostgreSQL / MSSQL) with full IP ownership.'
+    );
+  }
   if (lower.includes('android') || lower.includes('ios') || lower.includes('mobile') || lower.includes('flutter')) {
-    detectedTopics.push('Android (Kotlin), iOS (Swift) & Flutter mobile apps');
+    parts.push(
+      language === 'ar'
+        ? 'نطوّر تطبيقات جوال أصيلة لـ Android (Kotlin) و iOS (Swift) وكذلك Flutter متعددة المنصات.'
+        : 'We ship native Android (Kotlin), native iOS (Swift), and cross-platform Flutter apps synced with cloud APIs.'
+    );
   }
-  if (lower.includes('web') || lower.includes('portal') || lower.includes('react') || lower.includes('next')) {
-    detectedTopics.push('Custom Web Apps & Portals');
+  if (lower.includes('price') || lower.includes('cost') || lower.includes('budget') || lower.includes('سعر') || lower.includes('تكلفة')) {
+    parts.push(
+      language === 'ar'
+        ? 'تبدأ مشاريع WordPress/Shopify من باقات سريعة الإطلاق، بينما تُسعّر أنظمة ERP والتطبيقات حسب النطاق والوحدات المطلوبة.'
+        : 'WordPress/Shopify builds follow fast-launch fixed tiers, while Custom ERPs and mobile apps are scoped by modules, integrations, and SLA.'
+    );
   }
-  if (lower.includes('ai') || lower.includes('bot') || lower.includes('automation') || lower.includes('n8n')) {
-    detectedTopics.push('AI Agents & n8n Workflow Automation');
+  if (lower.includes('usa') || lower.includes('uk') || lower.includes('germany') || lower.includes('uae') || lower.includes('oman') || lower.includes('pakistan')) {
+    parts.push(
+      language === 'ar'
+        ? 'نخدم العملاء مباشرة في أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان مع التزام كامل بالمعايير المحلية.'
+        : 'We actively deliver across the USA, UK, Germany, UAE, Oman, and Pakistan with regional tax, compliance, and timezone alignment.'
+    );
   }
 
-  const topicSummary =
-    detectedTopics.length > 0
-      ? detectedTopics.join(', ')
-      : `your request ("${q.slice(0, 70)}${q.length > 70 ? '...' : ''}")`;
+  if (parts.length > 0) {
+    const tail =
+      language === 'ar'
+        ? ' هل ترغب في عرض نطاق تفصيلي أو التحدث مع مختص بشري أو عبر واتساب (+968 7419 8879)؟'
+        : ' Would you like a tailored scope estimate, or should I connect you with a human architect or WhatsApp (+968 7419 8879)?';
+    return parts.join(' ') + tail;
+  }
 
   if (language === 'ar') {
-    return `بخصوص استفسارك حول ${topicSummary}: فريق CodesNStack ينفذ هذه الحلول لعملائنا في أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان. شاركنا المتطلبات الأساسية أو الميزانية لنقترح البنية الأنسب، أو اطلب التحدث مع موظف بشري أو راسلنا عبر واتساب (+968 7419 8879).`;
+    return `بخصوص سؤالك "${q.slice(0, 80)}": فريق CodesNStack جاهز لمساعدتك في الحلول المخصصة (ERP، ويب، Android/iOS) ومنصات WordPress و Shopify و Odoo. أخبرنا بمزيد من التفاصيل عن متطلباتك أو اطلب التحدث مع موظف بشري أو عبر واتساب (+968 7419 8879).`;
   }
 
-  return `Regarding ${topicSummary}: CodesNStack delivers tailored builds across the USA, UK, Germany, UAE, Oman, and Pakistan. Share your target timeline or integrations (APIs, payments, multi-branch) so I can scope the right architecture—or click "Real Human Agent" / WhatsApp (+968 7419 8879) to speak with a specialist.`;
+  return `Regarding "${q.slice(0, 80)}": CodesNStack can scope this across Custom Code (ERPs, Web Apps, Android & iOS) or Low-Code (WordPress, Shopify, Odoo). Share your key features or timeline so I can give a precise recommendation—or click "Real Human Agent" / WhatsApp (+968 7419 8879).`;
 }
 
 function upsertServerSession(session: ChatSession): void {
   if (!session?.id) return;
   serverSessions.set(session.id, session);
+}
+
+function upsertLearnedQa(entry: LearnedQaEntry): void {
+  if (!entry?.question?.trim() || !entry?.answer?.trim()) return;
+  const existing = serverLearnedQa.find(
+    (e) => e.question.toLowerCase() === entry.question.toLowerCase()
+  );
+  if (existing) {
+    existing.answer = entry.answer;
+    existing.score = Math.max(existing.score, entry.score);
+    existing.source = entry.source;
+    return;
+  }
+  serverLearnedQa.unshift(entry);
+  if (serverLearnedQa.length > 100) serverLearnedQa.pop();
 }
 
 export default async function handler(req: any, res: any) {
@@ -185,7 +319,9 @@ export default async function handler(req: any, res: any) {
     );
     return res.status(200).json({
       provider: getActiveLlmProvider(),
+      configuredProviders: getConfiguredProviders(),
       botTrainingPrompt: serverBotPrompt,
+      learnedQa: serverLearnedQa,
       sessions,
     });
   }
@@ -201,6 +337,10 @@ export default async function handler(req: any, res: any) {
           botTrainingPrompt: serverBotPrompt,
           provider: getActiveLlmProvider(),
         });
+      }
+      if (body.learnedEntry) {
+        upsertLearnedQa(body.learnedEntry);
+        return res.status(200).json({ ok: true, learnedQa: serverLearnedQa });
       }
       if (body.session && typeof body.session.id === 'string') {
         upsertServerSession(body.session);
@@ -239,10 +379,14 @@ export default async function handler(req: any, res: any) {
       ? body.messages
       : [];
 
-    const activePrompt =
+    const clientLearned: LearnedQaEntry[] = Array.isArray(body.learnedQa) ? body.learnedQa : [];
+    for (const item of clientLearned) upsertLearnedQa(item);
+
+    const basePrompt =
       typeof body.botTrainingPrompt === 'string' && body.botTrainingPrompt.trim()
         ? body.botTrainingPrompt.trim()
         : serverBotPrompt;
+    const activePrompt = basePrompt + formatLearnedContext(serverLearnedQa);
 
     const history = rawMessages
       .filter((m) => m && typeof m.text === 'string' && m.text.trim() && m.sender !== 'system')
@@ -281,13 +425,9 @@ export default async function handler(req: any, res: any) {
     const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
 
     let reply: string | null = null;
-    let provider = 'contextual-agent';
+    let provider = 'self-learning-agent';
 
-    if (geminiKey) {
-      reply = await callGemini(geminiKey, activePrompt, history, language);
-      if (reply) provider = 'gemini';
-    }
-    if (!reply && openaiKey) {
+    if (openaiKey) {
       reply = await callOpenAICompatible(
         'https://api.openai.com/v1/chat/completions',
         openaiKey,
@@ -302,16 +442,20 @@ export default async function handler(req: any, res: any) {
       reply = await callOpenAICompatible(
         'https://openrouter.ai/api/v1/chat/completions',
         openrouterKey,
-        process.env.OPENROUTER_CHAT_MODEL || 'google/gemini-2.5-flash',
+        process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
         activePrompt,
         history,
         language
       );
       if (reply) provider = 'openrouter';
     }
+    if (!reply && geminiKey) {
+      reply = await callGemini(geminiKey, activePrompt, history, language);
+      if (reply) provider = 'gemini';
+    }
 
     if (!reply) {
-      reply = buildContextualFallback(latestUserText, language);
+      reply = buildSmartQuestionReply(latestUserText, language, serverLearnedQa);
     }
 
     return res.status(200).json({
