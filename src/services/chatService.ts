@@ -175,6 +175,7 @@ export async function syncChatStateFromServer(): Promise<{
   provider: string;
   sessions: ChatSession[];
   botTrainingPrompt?: string;
+  typingMap?: Record<string, { who: 'visitor' | 'agent'; name: string }>;
 } | null> {
   try {
     const res = await fetch('/api/chat');
@@ -214,12 +215,36 @@ export async function syncChatStateFromServer(): Promise<{
         (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
       );
       saveChatSessions(merged);
-      return { provider: data.provider || 'contextual-agent', sessions: merged, botTrainingPrompt: data.botTrainingPrompt };
+      return {
+        provider: data.provider || 'contextual-agent',
+        sessions: merged,
+        botTrainingPrompt: data.botTrainingPrompt,
+        typingMap: data.typingMap || {},
+      };
     }
-    return { provider: data.provider || 'contextual-agent', sessions: local, botTrainingPrompt: data.botTrainingPrompt };
+    return {
+      provider: data.provider || 'contextual-agent',
+      sessions: local,
+      botTrainingPrompt: data.botTrainingPrompt,
+      typingMap: data.typingMap || {},
+    };
   } catch {
     return null;
   }
+}
+
+export function reportTypingStatus(
+  sessionId: string,
+  who: 'visitor' | 'agent',
+  name: string,
+  isTyping = true
+): void {
+  if (!sessionId) return;
+  void fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'typing', sessionId, who, name, isTyping }),
+  }).catch(() => {});
 }
 
 async function pushSessionToServer(session: ChatSession): Promise<void> {

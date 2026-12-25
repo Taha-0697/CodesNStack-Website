@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
   UserCheck,
@@ -12,6 +12,7 @@ import {
   Save,
   ExternalLink,
   Mail,
+  Loader2,
 } from 'lucide-react';
 import {
   getChatwootConfig,
@@ -26,6 +27,7 @@ import {
   getBotTrainingPrompt,
   getChatSessions,
   getLearnedQa,
+  reportTypingStatus,
   saveBotTrainingPrompt,
   saveLearnedQaEntry,
   sendHumanAgentReply,
@@ -99,6 +101,9 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<string[]>(DEFAULT_ESTIMATED_REPLIES);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [typingMap, setTypingMap] = useState<Record<string, { who: 'visitor' | 'agent'; name: string }>>({});
+  const [sendingReply, setSendingReply] = useState(false);
+  const lastAgentTypingRef = useRef<number>(0);
 
   const handleSendHostingerEmail = async (session: ChatSession) => {
     if (!session.visitorEmail) return;
@@ -145,6 +150,7 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
     const pollServer = async () => {
       const synced = await syncChatStateFromServer();
       if (synced?.provider) setLlmProvider(synced.provider);
+      if (synced?.typingMap) setTypingMap(synced.typingMap);
     };
     void pollServer();
     const timer = window.setInterval(pollServer, 3000);
@@ -232,10 +238,13 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
 
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSession || activeSession.status === 'resolved' || !replyText.trim()) return;
+    if (!activeSession || activeSession.status === 'resolved' || !replyText.trim() || sendingReply) return;
+    setSendingReply(true);
+    reportTypingStatus(activeSession.id, 'agent', agentName, false);
     sendHumanAgentReply(activeSession.id, replyText, agentName);
     setReplyText('');
     refresh();
+    window.setTimeout(() => setSendingReply(false), 300);
   };
 
   const handleStatusChange = (status: ChatSessionStatus) => {
@@ -728,6 +737,18 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                     </div>
                   </div>
                 ))}
+                {typingMap[activeSession.id]?.who === 'visitor' && (
+                  <div className="flex flex-col items-start">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
+                      {typingMap[activeSession.id].name} is typing
+                    </span>
+                    <div className="inline-flex items-center gap-1 rounded-2xl px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {activeSession.status === 'resolved' ? (
@@ -776,17 +797,24 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                     <input
                       type="text"
                       value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
+                      onChange={(e) => {
+                        setReplyText(e.target.value);
+                        if (activeSession && e.target.value.trim() && Date.now() - lastAgentTypingRef.current > 2500) {
+                          lastAgentTypingRef.current = Date.now();
+                          reportTypingStatus(activeSession.id, 'agent', agentName, true);
+                        }
+                      }}
                       placeholder={`Reply as ${agentName}...`}
                       aria-label="Human agent reply"
                       className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      disabled={sendingReply}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Send Reply</span>
+                      {sendingReply ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                      <span>{sendingReply ? 'Sending...' : 'Send Reply'}</span>
                     </button>
                   </form>
                 </>

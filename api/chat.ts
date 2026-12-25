@@ -58,6 +58,7 @@ export interface LearnedQaEntry {
 let serverBotPrompt = DEFAULT_BOT_TRAINING_PROMPT;
 const serverSessions = new Map<string, ChatSession>();
 const serverLearnedQa: LearnedQaEntry[] = [];
+const serverTyping = new Map<string, { who: 'visitor' | 'agent'; name: string; until: number }>();
 
 const HUMAN_INTENT_PATTERNS = [
   'human',
@@ -516,11 +517,22 @@ export default async function handler(req: any, res: any) {
     const sessions = Array.from(mergedMap.values()).sort(
       (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
+    const now = Date.now();
+    const typingMap: Record<string, { who: 'visitor' | 'agent'; name: string }> = {};
+    for (const [sid, info] of serverTyping.entries()) {
+      if (info.until > now) {
+        typingMap[sid] = { who: info.who, name: info.name };
+      } else {
+        serverTyping.delete(sid);
+      }
+    }
+
     return res.status(200).json({
       provider: getActiveLlmProvider(),
       configuredProviders: getConfiguredProviders(),
       botTrainingPrompt: serverBotPrompt,
       learnedQa: serverLearnedQa,
+      typingMap,
       sessions,
     });
   }
@@ -599,6 +611,20 @@ export default async function handler(req: any, res: any) {
           ],
         });
         await sendWhatsAppMessage(from, replyOut);
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    if (body.action === 'typing') {
+      const sessionId = String(body.sessionId || '').trim();
+      const who = body.who === 'agent' ? 'agent' : 'visitor';
+      const name = String(body.name || (who === 'agent' ? 'Agent' : 'Visitor')).trim();
+      if (sessionId) {
+        if (body.isTyping === false) {
+          serverTyping.delete(sessionId);
+        } else {
+          serverTyping.set(sessionId, { who, name, until: Date.now() + 5000 });
+        }
       }
       return res.status(200).json({ ok: true });
     }

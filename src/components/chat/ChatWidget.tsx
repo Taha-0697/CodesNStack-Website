@@ -8,6 +8,7 @@ import {
   Sparkles,
   ThumbsUp,
   ThumbsDown,
+  Loader2,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -17,6 +18,7 @@ import {
   getActiveVisitorSession,
   getChatSessions,
   recordBotFeedback,
+  reportTypingStatus,
   requestHumanHandoff,
   sendResolveBeacon,
   startLiveChatSession,
@@ -49,10 +51,26 @@ const QUICK_PROMPTS_AR = [
 
 export const ChatWidget: React.FC = () => {
   const { language } = useLanguage();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('codesnstack_chat_open') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('codesnstack_chat_open', isOpen ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isOpen]);
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [agentTypingName, setAgentTypingName] = useState<string | null>(null);
   const [session, setSession] = useState<ChatSession | null>(null);
+  const lastTypingSentRef = useRef<number>(0);
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
   const [leadEmail, setLeadEmail] = useState('');
@@ -82,14 +100,26 @@ export const ChatWidget: React.FC = () => {
     };
 
     // If the user simply refreshed (sessionStorage survived), restore the pre-reload active status
+    // both locally and on the server so the chat stays active seamlessly.
     const savedReloadStatus = sessionStorage.getItem('codesnstack_last_reload_status');
     const activeAfterLoad = getActiveVisitorSession();
-    if (savedReloadStatus && activeAfterLoad && activeAfterLoad.status !== 'resolved') {
+    if (savedReloadStatus && activeAfterLoad) {
       sessionStorage.removeItem('codesnstack_last_reload_status');
+      const restoredSession = {
+        ...activeAfterLoad,
+        status: savedReloadStatus as ChatSession['status'],
+      };
+      setSession(restoredSession);
+      const all = getChatSessions().map((s) => (s.id === restoredSession.id ? restoredSession : s));
+      try {
+        localStorage.setItem('codesnstack_chat_sessions_v1', JSON.stringify(all));
+      } catch {
+        // Ignore storage errors
+      }
       void fetch('/api/chat', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session: { ...activeAfterLoad, status: savedReloadStatus } }),
+        body: JSON.stringify({ session: restoredSession }),
       }).catch(() => {});
     }
 
@@ -97,9 +127,15 @@ export const ChatWidget: React.FC = () => {
     window.addEventListener(CHAT_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
 
-    // Poll server so messages sent by human agents appear live in the customer's chatbox
+    // Poll server so messages sent by human agents & typing status appear live in the customer's chatbox
     const poll = async () => {
-      await syncChatStateFromServer();
+      const synced = await syncChatStateFromServer();
+      const active = getActiveVisitorSession();
+      if (active && synced?.typingMap?.[active.id]?.who === 'agent') {
+        setAgentTypingName(synced.typingMap[active.id].name || 'Specialist');
+      } else {
+        setAgentTypingName(null);
+      }
       sync();
     };
     void poll();
@@ -402,13 +438,15 @@ export const ChatWidget: React.FC = () => {
                 </div>
               );
             })}
-            {isThinking && (
+            {(isThinking || agentTypingName) && (
               <div className="flex flex-col items-start">
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
-                  CodesNStack AI
+                  {agentTypingName ? `${agentTypingName} is typing` : 'CodesNStack AI'}
                 </span>
-                <div className="rounded-2xl px-3 py-2 text-xs bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 animate-pulse">
-                  {language === 'ar' ? 'جاري التفكير...' : 'Thinking...'}
+                <div className="inline-flex items-center gap-1 rounded-2xl px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             )}
@@ -450,7 +488,13 @@ export const ChatWidget: React.FC = () => {
             <input
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                setInput(e.target.value);
+                if (session && e.target.value.trim() && Date.now() - lastTypingSentRef.current > 2500) {
+                  lastTypingSentRef.current = Date.now();
+                  reportTypingStatus(session.id, 'visitor', session.visitorName || 'Visitor', true);
+                }
+              }}
               placeholder={
                 language === 'ar'
                   ? 'اكتب استفسارك هنا...'
@@ -461,10 +505,11 @@ export const ChatWidget: React.FC = () => {
             />
             <button
               type="submit"
+              disabled={isThinking}
               aria-label={language === 'ar' ? 'إرسال' : 'Send message'}
-              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer shrink-0 disabled:opacity-60"
             >
-              <Send className="w-4 h-4" />
+              {isThinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>
           </form>
             </>
