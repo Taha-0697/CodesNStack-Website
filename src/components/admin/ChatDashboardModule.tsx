@@ -47,6 +47,30 @@ const CANNED_REPLIES = [
   'Let us hop on a quick WhatsApp call (+968 7419 8879) to finalize scope and pricing.',
 ];
 
+function buildChatTranscriptBody(session: ChatSession): string {
+  const header = [
+    `Hello ${session.visitorName || 'there'},`,
+    '',
+    'Thank you for chatting with CodesNStack. Below is a copy of our conversation for your reference:',
+    '',
+    '--- Chat History ---',
+  ];
+  const lines = session.messages.map((m) => {
+    const time = m.timestamp ? new Date(m.timestamp).toLocaleString() : '';
+    return `[${m.senderName}${time ? ` - ${time}` : ''}]: ${m.text}`;
+  });
+  const footer = [
+    '--- End of Chat History ---',
+    '',
+    'Best regards,',
+    'CodesNStack Team',
+    'Email: contact@codesnstack.com',
+    'WhatsApp: +968 7419 8879',
+    'https://codesnstack.com',
+  ];
+  return [...header, ...lines, ...footer].join('\n');
+}
+
 export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   agentName = 'CodesNStack Human Agent',
 }) => {
@@ -69,6 +93,37 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   const [chatwootUrl, setChatwootUrl] = useState<string>(() => getChatwootConfig().baseUrl);
   const [chatwootToken, setChatwootToken] = useState<string>(() => getChatwootConfig().websiteToken);
   const [chatwootSaved, setChatwootSaved] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<string | null>(null);
+
+  const handleSendHostingerEmail = async (session: ChatSession) => {
+    if (!session.visitorEmail) return;
+    setSendingEmail(true);
+    setEmailStatus(null);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_email',
+          to: session.visitorEmail,
+          subject: 'CodesNStack — Following up on your Live Chat',
+          text: buildChatTranscriptBody(session),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setEmailStatus(`Sent from contact@codesnstack.com to ${session.visitorEmail}`);
+      } else {
+        setEmailStatus(data.error || 'Failed to send email via Hostinger SMTP.');
+      }
+    } catch {
+      setEmailStatus('Network error while sending email.');
+    } finally {
+      setSendingEmail(false);
+      setTimeout(() => setEmailStatus(null), 5000);
+    }
+  };
 
   const refresh = useCallback(() => {
     const next = getChatSessions();
@@ -566,13 +621,30 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                     </a>
                   )}
                   {activeSession.visitorEmail && (
-                    <a
-                      href={`mailto:${activeSession.visitorEmail}?subject=${encodeURIComponent('CodesNStack — Following up on your Live Chat')}`}
-                      className="btn-secondary-outline px-2.5 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>Email Lead</span>
-                    </a>
+                    <>
+                      <button
+                        type="button"
+                        disabled={sendingEmail}
+                        onClick={() => void handleSendHostingerEmail(activeSession)}
+                        className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                        title="Send full chat history directly from contact@codesnstack.com (Hostinger SMTP)"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{sendingEmail ? 'Sending...' : 'Send via Hostinger'}</span>
+                      </button>
+                      <a
+                        href={`mailto:${activeSession.visitorEmail}?subject=${encodeURIComponent(
+                          'CodesNStack — Following up on your Live Chat'
+                        )}&body=${encodeURIComponent(
+                          buildChatTranscriptBody(activeSession).slice(0, 1800)
+                        )}`}
+                        className="btn-secondary-outline px-2.5 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1"
+                        title="Open email draft with full chat history"
+                      >
+                        <ExternalLink className="w-3 h-3 text-indigo-500" />
+                        <span>Mail App</span>
+                      </a>
+                    </>
                   )}
                   <button
                     type="button"
@@ -600,6 +672,12 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                   </button>
                 </div>
               </div>
+
+              {emailStatus && (
+                <div className="px-4 py-2 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border-b border-indigo-200 dark:border-indigo-800">
+                  {emailStatus}
+                </div>
+              )}
 
               <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-dark-950/70">
                 {activeSession.messages.map((msg) => (

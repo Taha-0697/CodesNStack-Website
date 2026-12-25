@@ -282,7 +282,8 @@ test.describe('CodesNStack Full App E2E', () => {
     await expect(page.getByText(/Live Chat Console — AI Bots & Human Agents/i)).toBeVisible();
     await expect(page.getByText(/LLM: gemini/i)).toBeVisible();
     await expect(page.getByRole('link', { name: /WhatsApp Lead/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Email Lead/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Send via Hostinger/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Mail App/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Train AI Bot/i }).click();
     await expect(page.getByRole('textbox', { name: /AI Bot Training Prompt/i })).toBeVisible();

@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer';
 import { createInquiryRecord } from './_lib/inquiriesController.js';
 import { prisma } from './_lib/prisma.js';
 import { sendWhatsAppMessage } from './_lib/whatsapp.js';
@@ -495,6 +496,47 @@ export default async function handler(req: any, res: any) {
         await sendWhatsAppMessage(from, replyOut);
       }
       return res.status(200).json({ ok: true });
+    }
+
+    if (body.action === 'send_email') {
+      const to = String(body.to || '').trim();
+      const subject = String(body.subject || 'CodesNStack — Following up on your Live Chat').trim();
+      const text = String(body.text || '').trim();
+      if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+        return res.status(400).json({ error: 'Valid recipient email is required' });
+      }
+      if (!text) {
+        return res.status(400).json({ error: 'Email body is required' });
+      }
+
+      const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
+      const port = Number(process.env.SMTP_PORT || 465);
+      const user = (process.env.SMTP_USER || 'contact@codesnstack.com').trim();
+      const pass = (process.env.SMTP_PASS || '').trim();
+      const from = (process.env.SMTP_FROM || `CodesNStack <${user}>`).trim();
+
+      if (!pass) {
+        return res.status(503).json({
+          error: 'SMTP_PASS is not configured. Add your Hostinger mailbox password to Vercel / .env.',
+        });
+      }
+
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        auth: { user, pass },
+      });
+
+      const info = await transporter.sendMail({
+        from,
+        to,
+        replyTo: user,
+        subject,
+        text,
+      });
+
+      return res.status(200).json({ ok: true, messageId: info.messageId });
     }
 
     if (body.action === 'register_lead') {
