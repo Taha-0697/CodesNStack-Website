@@ -195,22 +195,31 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
     setTimeout(() => setChatwootSaved(false), 2000);
   };
 
+  // Hide welcome-only sessions (no visitor message yet) from the Admin Live Chat panel
+  const visibleSessions = useMemo(
+    () =>
+      sessions.filter((s) =>
+        s.messages.some((m) => m.sender === 'visitor' || m.sender === 'agent')
+      ),
+    [sessions]
+  );
+
   const stats = useMemo(() => {
-    const total = sessions.length;
-    const waitingHuman = sessions.filter((s) => s.status === 'human_requested').length;
-    const activeHuman = sessions.filter((s) => s.status === 'human_active').length;
-    const botHandled = sessions.filter((s) => s.status === 'bot_active').length;
+    const total = visibleSessions.length;
+    const waitingHuman = visibleSessions.filter((s) => s.status === 'human_requested').length;
+    const activeHuman = visibleSessions.filter((s) => s.status === 'human_active').length;
+    const botHandled = visibleSessions.filter((s) => s.status === 'bot_active').length;
     return { total, waitingHuman, activeHuman, botHandled };
-  }, [sessions]);
+  }, [visibleSessions]);
 
   const filteredSessions = useMemo(
-    () => (filter === 'all' ? sessions : sessions.filter((s) => s.status === filter)),
-    [sessions, filter]
+    () => (filter === 'all' ? visibleSessions : visibleSessions.filter((s) => s.status === filter)),
+    [visibleSessions, filter]
   );
 
   const activeSession = useMemo(
-    () => sessions.find((s) => s.id === selectedId) || filteredSessions[0] || null,
-    [sessions, selectedId, filteredSessions]
+    () => visibleSessions.find((s) => s.id === selectedId) || filteredSessions[0] || null,
+    [visibleSessions, selectedId, filteredSessions]
   );
 
   const loadAiSuggestions = useCallback(async () => {
