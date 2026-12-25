@@ -7,13 +7,13 @@ import {
   getCachedArabicTranslation,
   hasArabicCharacters
 } from '../../services/translationService';
-import { 
-  Star, 
-  ExternalLink, 
-  MessageSquareQuote, 
-  CheckCircle2, 
-  Play, 
-  Video, 
+import {
+  Star,
+  ExternalLink,
+  MessageSquareQuote,
+  CheckCircle2,
+  Play,
+  Video,
   X,
   ChevronLeft,
   ChevronRight,
@@ -21,13 +21,14 @@ import {
   Layers,
   Terminal
 } from 'lucide-react';
+import { FacebookIcon, InstagramIcon, LinkedInIcon } from '../common/SocialIcons';
 
 export const GoogleReviewsSection: React.FC = () => {
   const { language, t } = useLanguage();
   const { reviews, googleSettings } = useData();
 
   // Filter Bar State
-  const [filterType, setFilterType] = useState<'all' | 'video' | 'google' | 'dotnet' | 'odoo'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'video' | 'google' | 'facebook' | 'instagram' | 'linkedin' | 'dotnet' | 'odoo'>('all');
   const [activeVideoReview, setActiveVideoReview] = useState<Review | null>(null);
 
   // Pagination State (Step by 2 reviews at a time)
@@ -122,11 +123,19 @@ export const GoogleReviewsSection: React.FC = () => {
     return r.authorRole;
   };
 
+  const matchesPlatform = (r: Review, platform: 'facebook' | 'instagram' | 'linkedin'): boolean => {
+    const haystack = `${r.location || ''} ${r.company || ''} ${r.googleReviewUrl || ''}`.toLowerCase();
+    return haystack.includes(platform);
+  };
+
   const videoReviewsCount = publicReviews.filter(r => r.hasVideo).length;
+  const facebookReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'facebook')).length;
+  const instagramReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'instagram')).length;
+  const linkedinReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'linkedin')).length;
   const dotnetReviewsCount = publicReviews.filter(r => (r as any).techCategory === 'dotnet' || (r.content && typeof r.content === 'object' && r.content.en && r.content.en.toLowerCase().includes('.net'))).length;
   const odooReviewsCount = publicReviews.filter(r => (r as any).techCategory === 'odoo' || (r.content && typeof r.content === 'object' && r.content.en && r.content.en.toLowerCase().includes('odoo'))).length;
 
-  const handleFilterChange = (type: 'all' | 'video' | 'google' | 'dotnet' | 'odoo') => {
+  const handleFilterChange = (type: 'all' | 'video' | 'google' | 'facebook' | 'instagram' | 'linkedin' | 'dotnet' | 'odoo') => {
     setFilterType(type);
     setCurrentPage(0);
   };
@@ -137,6 +146,9 @@ export const GoogleReviewsSection: React.FC = () => {
 
     if (filterType === 'video') return Boolean(r.hasVideo);
     if (filterType === 'google') return Boolean(r.isGoogleReview);
+    if (filterType === 'facebook') return matchesPlatform(r, 'facebook');
+    if (filterType === 'instagram') return matchesPlatform(r, 'instagram');
+    if (filterType === 'linkedin') return matchesPlatform(r, 'linkedin');
     if (filterType === 'dotnet') return isDotnet;
     if (filterType === 'odoo') return isOdoo;
     return true;
@@ -264,6 +276,44 @@ export const GoogleReviewsSection: React.FC = () => {
 
           </div>
 
+          {/* Connected Social Review Pages */}
+          <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              {language === 'ar'
+                ? 'شاهد وشارك تقييماتك عبر صفحاتنا الرسمية:'
+                : 'View & share reviews across our official pages:'}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="https://www.facebook.com/CodesNStack/reviews"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/25 text-[11px] font-semibold transition-colors"
+              >
+                <FacebookIcon className="w-3.5 h-3.5" />
+                <span>Facebook Reviews</span>
+              </a>
+              <a
+                href="https://www.instagram.com/codesnstack.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-500/10 hover:bg-pink-500/20 text-pink-700 dark:text-pink-300 border border-pink-500/25 text-[11px] font-semibold transition-colors"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/company/codesnstack"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/25 text-[11px] font-semibold transition-colors"
+              >
+                <LinkedInIcon className="w-3.5 h-3.5" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+
           {googleSettings.showMapEmbed && (googleSettings.googleMapsEmbedUrl || googleSettings.businessName) && (
             <div className="mt-6 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
               <iframe
@@ -318,6 +368,45 @@ export const GoogleReviewsSection: React.FC = () => {
           >
             <span>⭐</span>
             <span>{language === 'ar' ? `موثق من جوجل (${googleSettings.totalReviewsCount})` : `Google Verified (${googleSettings.totalReviewsCount})`}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleFilterChange('facebook')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              filterType === 'facebook'
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25 ring-1 ring-blue-500'
+                : 'bg-slate-100 dark:bg-dark-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-dark-800 border border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <FacebookIcon className="w-3.5 h-3.5 text-blue-500" />
+            <span>{`Facebook (${facebookReviewsCount})`}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleFilterChange('instagram')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              filterType === 'instagram'
+                ? 'bg-pink-600 text-white shadow-md shadow-pink-600/25 ring-1 ring-pink-500'
+                : 'bg-slate-100 dark:bg-dark-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-dark-800 border border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <InstagramIcon className="w-3.5 h-3.5 text-pink-500" />
+            <span>{`Instagram (${instagramReviewsCount})`}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleFilterChange('linkedin')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              filterType === 'linkedin'
+                ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25 ring-1 ring-sky-500'
+                : 'bg-slate-100 dark:bg-dark-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-dark-800 border border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <LinkedInIcon className="w-3.5 h-3.5 text-sky-500" />
+            <span>{`LinkedIn (${linkedinReviewsCount})`}</span>
           </button>
 
           {/* Distinct .NET Filter Tab */}

@@ -340,3 +340,237 @@ export async function syncGooglePlaceReviews(params: {
     },
   };
 }
+
+/**
+ * Sync reviews/recommendations from Google Business Profile & Facebook Page (Graph API).
+ * Note: Instagram and LinkedIn do not offer free public star-review APIs, so their
+ * status is returned transparently for manual curation in Admin -> Reviews.
+ */
+export async function syncAllSocialReviews(params: {
+  placeId?: string;
+  googleApiKey?: string;
+  facebookPageId?: string;
+  facebookToken?: string;
+  instagramAccountId?: string;
+  instagramToken?: string;
+}) {
+  const results: Record<string, { synced: boolean; importedCount: number; message: string }> = {};
+
+  // 1. Google Business Profile
+  const placeId = String(params.placeId || process.env.GOOGLE_PLACE_ID || '').trim();
+  const googleKey = String(params.googleApiKey || process.env.GOOGLE_PLACES_API_KEY || '').trim();
+  if (placeId && googleKey) {
+    try {
+      const g = await syncGooglePlaceReviews({ placeId, apiKey: googleKey });
+      results.google = {
+        synced: true,
+        importedCount: g.importedCount,
+        message: `Imported ${g.importedCount} new Google review(s), skipped ${g.skippedCount}.`,
+      };
+    } catch (err: any) {
+      results.google = {
+        synced: false,
+        importedCount: 0,
+        message: err?.message || 'Google sync failed.',
+      };
+    }
+  } else {
+    results.google = {
+      synced: false,
+      importedCount: 0,
+      message: 'Configure GOOGLE_PLACE_ID & GOOGLE_PLACES_API_KEY to enable live Google sync.',
+    };
+  }
+
+  // Shared Meta App credentials (one System User token works for Facebook, Instagram & WhatsApp)
+  const graphVersion = String(process.env.META_GRAPH_VERSION || 'v20.0').trim();
+  const metaToken = String(process.env.META_SYSTEM_USER_TOKEN || '').trim();
+  const fbPageId = String(params.facebookPageId || process.env.FACEBOOK_PAGE_ID || '').trim();
+  const fbToken = String(
+    params.facebookToken || process.env.FACEBOOK_PAGE_ACCESS_TOKEN || metaToken
+  ).trim();
+
+  // 2. Facebook Page Ratings / Recommendations (Meta Graph API)
+  if (fbPageId && fbToken) {
+    try {
+      const url = `https://graph.facebook.com/${encodeURIComponent(graphVersion)}/${encodeURIComponent(
+        fbPageId
+      )}/ratings?fields=reviewer,rating,recommendation_type,review_text,created_time&access_token=${encodeURIComponent(fbToken)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Facebook Graph API HTTP ${res.status}`);
+      const json: any = await res.json();
+      const fbItems: any[] = Array.isArray(json?.data) ? json.data : [];
+
+      const existingReviews = await prisma.review.findMany({
+        select: { clientName: true, reviewText: true },
+      });
+
+      let importedCount = 0;
+      for (const item of fbItems) {
+        const clientName = String(item?.reviewer?.name || 'Facebook Reviewer').trim();
+        const reviewText = String(item?.review_text || '').trim();
+        if (!reviewText) continue;
+
+        const duplicate = existingReviews.some(
+          (ex) =>
+            ex.clientName.trim().toLowerCase() === clientName.toLowerCase() &&
+            ex.reviewText.trim().toLowerCase() === reviewText.toLowerCase()
+        );
+        if (duplicate) continue;
+
+        const rating =
+          typeof item.rating === 'number'
+            ? Math.min(5, Math.max(1, item.rating))
+            : item.recommendation_type === 'negative'
+              ? 2
+              : 5;
+
+        await prisma.review.create({
+          data: {
+            clientName,
+            role: 'Facebook Client',
+            company: 'Facebook Page Review',
+            location: 'Facebook',
+            rating,
+            reviewText,
+            reviewTextAr: reviewText,
+            hasVideo: false,
+            verified: true,
+            featured: rating >= 5,
+            isVisible: true,
+            isGoogleReview: false,
+            googleReviewUrl: 'https://www.facebook.com/CodesNStack/reviews',
+          },
+        });
+        importedCount++;
+      }
+
+      results.facebook = {
+        synced: true,
+        importedCount,
+        message: `Imported ${importedCount} new Facebook recommendation(s).`,
+      };
+    } catch (err: any) {
+      results.facebook = {
+        synced: false,
+        importedCount: 0,
+        message: err?.message || 'Facebook sync failed.',
+      };
+    }
+  } else {
+    results.facebook = {
+      synced: false,
+      importedCount: 0,
+      message: 'Configure FACEBOOK_PAGE_ID & META_SYSTEM_USER_TOKEN to enable live Facebook sync.',
+    };
+  }
+
+  // 3. Instagram Business Account Comments (auto-resolves IG ID from FACEBOOK_PAGE_ID if omitted)
+  let igAccountId = String(
+    params.instagramAccountId || process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || ''
+  ).trim();
+  const igToken = String(
+    params.instagramToken ||
+      process.env.INSTAGRAM_ACCESS_TOKEN ||
+      process.env.FACEBOOK_PAGE_ACCESS_TOKEN ||
+      metaToken
+  ).trim();
+
+  if (!igAccountId && fbPageId && igToken) {
+    try {
+      const lookupRes = await fetch(
+        `https://graph.facebook.com/${encodeURIComponent(graphVersion)}/${encodeURIComponent(
+          fbPageId
+        )}?fields=instagram_business_account&access_token=${encodeURIComponent(igToken)}`
+      );
+      if (lookupRes.ok) {
+        const lookupJson: any = await lookupRes.json();
+        igAccountId = String(lookupJson?.instagram_business_account?.id || '').trim();
+      }
+    } catch {
+      // Leave igAccountId empty if lookup fails
+    }
+  }
+
+  if (igAccountId && igToken) {
+    try {
+      const igUrl = `https://graph.facebook.com/${encodeURIComponent(graphVersion)}/${encodeURIComponent(
+        igAccountId
+      )}/media?fields=id,permalink,comments.limit(15){username,text,timestamp}&limit=10&access_token=${encodeURIComponent(igToken)}`;
+      const res = await fetch(igUrl);
+      if (!res.ok) throw new Error(`Instagram Graph API HTTP ${res.status}`);
+      const json: any = await res.json();
+      const mediaItems: any[] = Array.isArray(json?.data) ? json.data : [];
+
+      const existingReviews = await prisma.review.findMany({
+        select: { clientName: true, reviewText: true },
+      });
+
+      let importedCount = 0;
+      for (const media of mediaItems) {
+        const comments: any[] = Array.isArray(media?.comments?.data) ? media.comments.data : [];
+        for (const c of comments) {
+          const clientName = c?.username ? `@${String(c.username).trim()}` : 'Instagram User';
+          const reviewText = String(c?.text || '').trim();
+          // Skip short/emoji-only comments to avoid noise
+          if (reviewText.length < 25) continue;
+
+          const duplicate = existingReviews.some(
+            (ex) =>
+              ex.clientName.trim().toLowerCase() === clientName.toLowerCase() &&
+              ex.reviewText.trim().toLowerCase() === reviewText.toLowerCase()
+          );
+          if (duplicate) continue;
+
+          await prisma.review.create({
+            data: {
+              clientName,
+              role: 'Instagram Community',
+              company: 'Instagram (@codesnstack.ai)',
+              location: 'Instagram',
+              rating: 5,
+              reviewText,
+              reviewTextAr: reviewText,
+              hasVideo: false,
+              verified: false,
+              featured: false,
+              isVisible: false, // Pending admin review/approval in Admin -> Reviews
+              isGoogleReview: false,
+              googleReviewUrl: media?.permalink || 'https://www.instagram.com/codesnstack.ai/',
+            },
+          });
+          existingReviews.push({ clientName, reviewText });
+          importedCount++;
+        }
+      }
+
+      results.instagram = {
+        synced: true,
+        importedCount,
+        message: `Imported ${importedCount} Instagram comment(s) (hidden until approved in Admin -> Reviews).`,
+      };
+    } catch (err: any) {
+      results.instagram = {
+        synced: false,
+        importedCount: 0,
+        message: err?.message || 'Instagram sync failed.',
+      };
+    }
+  } else {
+    results.instagram = {
+      synced: false,
+      importedCount: 0,
+      message: 'Configure INSTAGRAM_BUSINESS_ACCOUNT_ID & INSTAGRAM_ACCESS_TOKEN (or FACEBOOK_PAGE_ACCESS_TOKEN) to import Instagram post comments.',
+    };
+  }
+
+  // 4. LinkedIn (no free public company-page review API)
+  results.linkedin = {
+    synced: false,
+    importedCount: 0,
+    message: 'LinkedIn does not provide a public company-page review API. Add verified recommendations via Admin -> Reviews with location "LinkedIn".',
+  };
+
+  const totalImported = Object.values(results).reduce((sum, r) => sum + r.importedCount, 0);
+  return { success: true, totalImported, results };
+}

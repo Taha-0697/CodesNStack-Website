@@ -580,7 +580,11 @@ export default async function handler(req: any, res: any) {
     const token = req.query?.['hub.verify_token'];
     const challenge = req.query?.['hub.challenge'];
     if (mode === 'subscribe' && challenge) {
-      const expected = (process.env.WHATSAPP_VERIFY_TOKEN || '').trim();
+      const expected = (
+        process.env.WHATSAPP_VERIFY_TOKEN ||
+        process.env.META_VERIFY_TOKEN ||
+        ''
+      ).trim();
       if (expected && token === expected) {
         res.setHeader('Content-Type', 'text/plain');
         return res.status(200).send(String(challenge));

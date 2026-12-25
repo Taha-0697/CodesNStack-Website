@@ -9,7 +9,8 @@ export async function sendWhatsAppMessage(
   to: string,
   text: string
 ): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
-  const token = (process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+  const token = (process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
+  const graphVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
   const phoneNumberId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
   const recipient = String(to || process.env.WHATSAPP_ADMIN_NUMBER || '').replace(/[^\d]/g, '');
 
@@ -22,7 +23,7 @@ export async function sendWhatsAppMessage(
 
   try {
     const res = await fetch(
-      `https://graph.facebook.com/v20.0/${encodeURIComponent(phoneNumberId)}/messages`,
+      `https://graph.facebook.com/${encodeURIComponent(graphVersion)}/${encodeURIComponent(phoneNumberId)}/messages`,
       {
         method: 'POST',
         headers: {
