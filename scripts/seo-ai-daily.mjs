@@ -6,7 +6,8 @@ const reportPath = path.join(root, 'docs', 'seo-daily-report.md');
 const today = new Date().toISOString().slice(0, 10);
 
 const SEO_PROMPT = `You are a senior technical SEO strategist for CodesNStack (https://codesnstack.com).
-Services: Custom ERPs, Websites, Web Apps, Android (Kotlin) & iOS (Swift/Flutter) Mobile Apps, plus WordPress, Shopify, and Odoo platforms.
+Brand: CodesNStack — Software Services (logo: https://codesnstack.com/logo.svg, theme: Obsidian Navy #060913, Indigo #4F46E5, Cyan #06B6D4).
+Services: SaaS-based solutions, Custom & Low-Code ERPs (including Odoo & customizations), Mobile Apps (Android Kotlin, iOS Swift, Flutter), Web Apps & Websites (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel), AI Chatbots & LLM Integrations, Server Management & Cloud, WordPress, and Shopify.
 Target Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
 
 Provide a concise daily SEO optimization plan for ${today} with:

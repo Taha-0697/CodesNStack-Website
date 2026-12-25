@@ -8,6 +8,7 @@ const jsonPath = path.join(docsDir, 'social-daily-posts.json');
 const today = new Date().toISOString().slice(0, 10);
 
 const SOCIAL_PROMPT = `You are the senior brand strategist for CodesNStack (https://codesnstack.com) — a top-tier full-service software house.
+Brand Identity: Logo https://codesnstack.com/logo.svg | Tagline: "SOFTWARE SERVICES" | Colors: Obsidian Navy #060913, Indigo #4F46E5, Cyan #06B6D4, Emerald #10B981.
 Services: SaaS-based solutions, Custom & Low-Code ERPs (including Odoo & customizations), Mobile Apps (Android Kotlin, iOS Swift, Flutter), Web Apps & Websites (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel), AI Chatbots & LLM Integrations, Server Management & Cloud, WordPress, and Shopify.
 Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
 
