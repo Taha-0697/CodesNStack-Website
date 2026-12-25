@@ -296,7 +296,7 @@ export function saveChatSessions(sessions: ChatSession[]): void {
 export function getActiveVisitorSession(): ChatSession | null {
   const sessions = getChatSessions();
   const activeId = localStorage.getItem(ACTIVE_SESSION_KEY);
-  return sessions.find((s) => s.id === activeId && s.status !== 'resolved') || null;
+  return sessions.find((s) => s.id === activeId) || null;
 }
 
 export async function startLiveChatSession(params: {
@@ -404,6 +404,17 @@ export function appendVisitorMessage(
   if (idx === -1) return null;
 
   const session = { ...sessions[idx], messages: [...sessions[idx].messages] };
+  if (session.status === 'resolved') {
+    session.status = 'bot_active';
+    session.assignedAgent = undefined;
+    session.messages.push({
+      id: uid('sys'),
+      sender: 'system',
+      senderName: 'System',
+      text: 'Previous query resolved • New query started',
+      timestamp: nowIso(),
+    });
+  }
   session.messages.push({
     id: uid('msg'),
     sender: 'visitor',
@@ -411,9 +422,6 @@ export function appendVisitorMessage(
     text: clean,
     timestamp: nowIso(),
   });
-  if (session.status === 'resolved') {
-    session.status = 'human_requested';
-  }
   session.updatedAt = nowIso();
 
   const next = [...sessions];
@@ -430,9 +438,17 @@ export async function askAiAgent(
   const afterVisitor = appendVisitorMessage(sessionId, text);
   if (!afterVisitor) return null;
 
-  // If already handed off to a human agent, don't auto-reply with AI bot
-  if (afterVisitor.status === 'human_requested' || afterVisitor.status === 'human_active') {
-    return afterVisitor;
+  // If handed off to a human agent, check if an agent recently replied (within 15s).
+  // If not, let AI step in politely to keep helping while keeping the human queue active.
+  const isHumanQueue =
+    afterVisitor.status === 'human_requested' || afterVisitor.status === 'human_active';
+  if (isHumanQueue) {
+    const lastAgentMsg = [...afterVisitor.messages].reverse().find((m) => m.sender === 'agent');
+    const agentRepliedRecently =
+      lastAgentMsg && Date.now() - new Date(lastAgentMsg.timestamp).getTime() < 15_000;
+    if (agentRepliedRecently) {
+      return afterVisitor;
+    }
   }
 
   let replyText = '';
@@ -479,20 +495,28 @@ export async function askAiAgent(
       text:
         replyText ||
         (language === 'ar'
-          ? 'تم تحويل محادثتك إلى فريق خدمة العملاء البشري. سينضم إليك أحد المختصين قريباً، أو يمكنك المراسلة عبر واتساب (+968 7419 8879).'
-          : 'Transferring you to a real human agent. A CodesNStack specialist has been notified in the live dashboard, or you can jump straight to WhatsApp (+968 7419 8879).'),
+          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
+          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)'),
       timestamp: nowIso(),
     });
   } else {
+    const rawReply =
+      replyText ||
+      (language === 'ar'
+        ? `بخصوص "${text.trim()}": يسعد فريق CodesNStack بمساعدتك. يرجى تزويدنا بتفاصيل أكثر أو التواصل عبر واتساب (+968 7419 8879) أو طلب موظف بشري.`
+        : `Regarding "${text.trim()}": CodesNStack can help scope the right Custom Code or WordPress / Shopify / Odoo solution. Share a bit more detail, or click "Real Human Agent" / WhatsApp (+968 7419 8879).`);
+
+    const prefixedReply = isHumanQueue
+      ? language === 'ar'
+        ? `بينما تنتظر رد ${session.assignedAgent || 'أحد مختصينا'}، إليك مساعدة سريعة:\n\n${rawReply}`
+        : `While you wait for ${session.assignedAgent || 'one of our human agents'}, here's a quick answer:\n\n${rawReply}`
+      : rawReply;
+
     session.messages.push({
       id: uid('bot'),
       sender: 'bot',
       senderName: 'CodesNStack AI',
-      text:
-        replyText ||
-        (language === 'ar'
-          ? `بخصوص "${text.trim()}": يسعد فريق CodesNStack بمساعدتك. يرجى تزويدنا بتفاصيل أكثر أو التواصل عبر واتساب (+968 7419 8879) أو طلب موظف بشري.`
-          : `Regarding "${text.trim()}": CodesNStack can help scope the right Custom Code or WordPress / Shopify / Odoo solution. Share a bit more detail, or click "Real Human Agent" / WhatsApp (+968 7419 8879).`),
+      text: prefixedReply,
       timestamp: nowIso(),
     });
   }
@@ -519,8 +543,8 @@ export function requestHumanHandoff(sessionId: string, language: 'en' | 'ar'): C
       senderName: 'System',
       text:
         language === 'ar'
-          ? 'تم توجيه المحادثة إلى وكيل بشري حقيقي. سيتواصل معك فريقنا هنا أو عبر واتساب (+968 7419 8879).'
-          : 'Chat redirected to a real human agent. A specialist will reply here shortly, or connect instantly via WhatsApp (+968 7419 8879).',
+          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
+          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)',
       timestamp: nowIso(),
     });
     session.updatedAt = nowIso();
@@ -555,6 +579,18 @@ export function sendHumanAgentReply(
     });
   }
 
+  const wasHumanActive = session.status === 'human_active';
+  const previousAgent = session.assignedAgent;
+  if (!wasHumanActive || previousAgent !== agentName) {
+    session.messages.push({
+      id: uid('sys'),
+      sender: 'system',
+      senderName: 'System',
+      text: `Hello ${session.visitorName || 'there'}, ${agentName} has joined and is assigned for further assistance.`,
+      timestamp: nowIso(),
+    });
+  }
+
   session.status = 'human_active';
   session.assignedAgent = agentName;
   session.messages.push({
@@ -582,12 +618,73 @@ export function updateChatSessionStatus(
   const idx = sessions.findIndex((s) => s.id === sessionId);
   if (idx === -1) return null;
 
-  const session = { ...sessions[idx], status, updatedAt: nowIso() };
-  if (agentName) session.assignedAgent = agentName;
+  const existing = sessions[idx];
+  const session = {
+    ...existing,
+    messages: [...existing.messages],
+    status,
+    updatedAt: nowIso(),
+  };
+
+  if (status === 'human_active' && agentName) {
+    if (existing.status !== 'human_active' || existing.assignedAgent !== agentName) {
+      session.messages.push({
+        id: uid('sys'),
+        sender: 'system',
+        senderName: 'System',
+        text: `Hello ${session.visitorName || 'there'}, ${agentName} is assigned for further assistance.`,
+        timestamp: nowIso(),
+      });
+    }
+    session.assignedAgent = agentName;
+  } else if (status === 'resolved' && existing.status !== 'resolved') {
+    session.messages.push({
+      id: uid('sys'),
+      sender: 'system',
+      senderName: 'System',
+      text: `This query has been marked as resolved${agentName ? ` by ${agentName}` : ''}. Send a new message anytime to reopen.`,
+      timestamp: nowIso(),
+    });
+  } else if (status === 'bot_active') {
+    session.assignedAgent = undefined;
+  } else if (agentName) {
+    session.assignedAgent = agentName;
+  }
 
   const next = [...sessions];
   next[idx] = session;
   saveChatSessions(next);
   void pushSessionToServer(session);
   return session;
+}
+
+export async function fetchAiSuggestedReplies(
+  session: ChatSession,
+  agentName: string
+): Promise<string[]> {
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'suggest_replies',
+        visitorName: session.visitorName,
+        agentName,
+        messages: session.messages,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.suggestions) && data.suggestions.length > 0) {
+        return data.suggestions.filter((s: unknown) => typeof s === 'string' && s.trim());
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return [
+    `Hello ${session.visitorName || 'there'}, ${agentName} here. Could you share your target timeline?`,
+    'We can scope this as Custom Code or WordPress / Shopify / Odoo based on your budget.',
+    'Would you like a quick WhatsApp call (+968 7419 8879) to finalize scope and estimate?',
+  ];
 }

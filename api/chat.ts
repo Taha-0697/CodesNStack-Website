@@ -603,6 +603,99 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ ok: true });
     }
 
+    if (body.action === 'suggest_replies') {
+      const agentName = String(body.agentName || 'CodesNStack Specialist').trim();
+      const visitorName = String(body.visitorName || 'there').trim();
+      const rawMsgs: Array<{ sender?: string; text?: string }> = Array.isArray(body.messages)
+        ? body.messages
+        : [];
+      const transcript = rawMsgs
+        .filter((m) => m && typeof m.text === 'string' && m.text.trim())
+        .slice(-8)
+        .map((m) => `${m.sender === 'visitor' ? 'Customer' : 'Team'}: ${String(m.text).trim()}`)
+        .join('\n');
+
+      const prompt = `You are helping a human sales/support agent named "${agentName}" at CodesNStack reply to a customer named "${visitorName}".
+Based on the conversation below, generate exactly 4 short, practical, ready-to-send reply suggestions (one per line, no numbering or quotes).
+Focus on helpful next steps, estimated scope/timeline/pricing questions, WhatsApp (+968 7419 8879), or clarifying requirements.
+
+Conversation:
+${transcript || 'Customer started a new chat.'}`;
+
+      let rawSuggestions: string | null = null;
+      const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+      const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
+      const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
+
+      if (openaiKey) {
+        rawSuggestions = await callOpenAICompatible(
+          'https://api.openai.com/v1/chat/completions',
+          openaiKey,
+          process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+          'Return only 4 concise reply lines with no numbering or bullets.',
+          [{ role: 'user', text: prompt }],
+          'en'
+        );
+      }
+      if (!rawSuggestions && openrouterKey) {
+        rawSuggestions = await callOpenAICompatible(
+          'https://openrouter.ai/api/v1/chat/completions',
+          openrouterKey,
+          process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
+          'Return only 4 concise reply lines with no numbering or bullets.',
+          [{ role: 'user', text: prompt }],
+          'en'
+        );
+      }
+      if (!rawSuggestions && geminiKey) {
+        rawSuggestions = await callGemini(
+          geminiKey,
+          'Return only 4 concise reply lines with no numbering or bullets.',
+          [{ role: 'user', text: prompt }],
+          'en'
+        );
+      }
+
+      let suggestions: string[] = [];
+      if (rawSuggestions) {
+        suggestions = rawSuggestions
+          .split('\n')
+          .map((l) => l.replace(/^[-*•\d.)\s]+/, '').trim())
+          .filter((l) => l.length > 8)
+          .slice(0, 4);
+      }
+
+      if (suggestions.length === 0) {
+        const lower = transcript.toLowerCase();
+        suggestions = [
+          `Hello ${visitorName}, this is ${agentName} from CodesNStack. I'm assigned to help you further—could you share your target launch timeline?`,
+        ];
+        if (lower.includes('erp') || lower.includes('odoo')) {
+          suggestions.push(
+            'For ERP/Odoo projects, we usually start with a quick workflow map (modules, branches, VAT/ZATCA needs) to give you a fixed estimate.'
+          );
+        } else if (lower.includes('shopify') || lower.includes('wordpress')) {
+          suggestions.push(
+            'We can launch a fast, SEO-ready WordPress or Shopify store with custom design and payment/shipping integrations in 2–4 weeks.'
+          );
+        } else if (lower.includes('app') || lower.includes('mobile') || lower.includes('android') || lower.includes('ios')) {
+          suggestions.push(
+            'Do you need native Android/iOS or cross-platform Flutter? Sharing your core user features will let us send an accurate cost & timeline.'
+          );
+        } else {
+          suggestions.push(
+            'Based on your requirements, we can recommend either Custom Code or a faster WordPress / Shopify / Odoo setup to match your budget.'
+          );
+        }
+        suggestions.push(
+          'Feel free to share your preferred budget range so I can prepare a tailored proposal and milestone breakdown.',
+          'Would you like to jump on a quick 10-minute WhatsApp call (+968 7419 8879) to finalize the technical scope?'
+        );
+      }
+
+      return res.status(200).json({ suggestions });
+    }
+
     if (body.action === 'send_email') {
       const to = String(body.to || '').trim();
       const subject = String(body.subject || 'CodesNStack — Following up on your Live Chat').trim();
@@ -716,8 +809,8 @@ export default async function handler(req: any, res: any) {
         provider: 'handoff',
         reply:
           language === 'ar'
-            ? 'تم تحويل محادثتك فوراً إلى وكيل بشري حقيقي. سيتواصل معك أحد مختصينا هنا أو عبر واتساب (+968 7419 8879).'
-            : 'Transferring you to a real human agent now. A CodesNStack specialist has been notified in our live console, or you can connect immediately on WhatsApp (+968 7419 8879).',
+            ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
+            : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)',
       });
     }
 

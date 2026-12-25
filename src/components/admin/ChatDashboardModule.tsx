@@ -22,6 +22,7 @@ import {
   buildVisitorWhatsAppUrl,
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
+  fetchAiSuggestedReplies,
   getBotTrainingPrompt,
   getChatSessions,
   getLearnedQa,
@@ -41,9 +42,10 @@ interface ChatDashboardModuleProps {
   agentName?: string;
 }
 
-const CANNED_REPLIES = [
+const DEFAULT_ESTIMATED_REPLIES = [
   'Hi! I am a CodesNStack senior architect. Could you share your target launch timeline?',
   'We can deliver this using Custom Code or WordPress / Shopify / Odoo depending on your budget.',
+  'For a rough estimate: WordPress/Shopify builds take 2–4 weeks; Custom ERPs & Mobile Apps are scoped by modules.',
   'Let us hop on a quick WhatsApp call (+968 7419 8879) to finalize scope and pricing.',
 ];
 
@@ -95,6 +97,8 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   const [chatwootSaved, setChatwootSaved] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
+  const [aiSuggestions, setAiSuggestions] = useState<string[]>(DEFAULT_ESTIMATED_REPLIES);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   const handleSendHostingerEmail = async (session: ChatSession) => {
     if (!session.visitorEmail) return;
@@ -203,9 +207,32 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
     [sessions, selectedId, filteredSessions]
   );
 
+  const loadAiSuggestions = useCallback(async () => {
+    if (!activeSession) return;
+    setLoadingSuggestions(true);
+    try {
+      const next = await fetchAiSuggestedReplies(activeSession, agentName);
+      setAiSuggestions(next);
+    } finally {
+      setLoadingSuggestions(false);
+    }
+  }, [activeSession, agentName]);
+
+  useEffect(() => {
+    const current = sessions.find((s) => s.id === (selectedId || filteredSessions[0]?.id));
+    if (!current || current.status === 'resolved') return;
+    let cancelled = false;
+    fetchAiSuggestedReplies(current, agentName).then((next) => {
+      if (!cancelled) setAiSuggestions(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, sessions, filteredSessions, agentName]);
+
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSession || !replyText.trim()) return;
+    if (!activeSession || activeSession.status === 'resolved' || !replyText.trim()) return;
     sendHumanAgentReply(activeSession.id, replyText, agentName);
     setReplyText('');
     refresh();
@@ -227,7 +254,7 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
             <span>Live Chat Console — AI Bots & Human Agents</span>
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Monitor AI bot conversations, take over escalated human-agent chats, or continue directly on WhatsApp (+968 7419 8879).
+            Logged in as <span className="font-bold text-emerald-700 dark:text-emerald-400">{agentName}</span> • Monitor AI chats, accept human handoffs, or follow up on WhatsApp (+968 7419 8879).
           </p>
         </div>
 
@@ -703,39 +730,67 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                 ))}
               </div>
 
-              <div className="px-3 pt-2 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
-                {CANNED_REPLIES.map((snippet) => (
-                  <button
-                    key={snippet}
-                    type="button"
-                    onClick={() => setReplyText(snippet)}
-                    className="text-[10px] px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 truncate max-w-[260px] cursor-pointer"
-                  >
-                    {snippet}
-                  </button>
-                ))}
-              </div>
+              {activeSession.status === 'resolved' ? (
+                <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border-t border-emerald-200 dark:border-emerald-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 font-semibold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    This query is marked as resolved. Agent replies are closed until the customer sends a new message (which reopens automatically).
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div className="px-3 pt-2 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-indigo-500" />
+                        <span>AI Reply Suggestions for {agentName}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void loadAiSuggestions()}
+                        disabled={loadingSuggestions}
+                        className="text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer disabled:opacity-60"
+                      >
+                        {loadingSuggestions ? 'Refreshing...' : 'Refresh AI'}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {aiSuggestions.map((snippet) => (
+                        <button
+                          key={snippet}
+                          type="button"
+                          onClick={() => setReplyText(snippet)}
+                          className="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 truncate max-w-[300px] cursor-pointer"
+                          title={snippet}
+                        >
+                          {snippet}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-              <form
-                onSubmit={handleSendReply}
-                className="p-3 bg-white dark:bg-dark-900 flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Reply as human agent..."
-                  aria-label="Human agent reply"
-                  className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Send Reply</span>
-                </button>
-              </form>
+                  <form
+                    onSubmit={handleSendReply}
+                    className="p-3 bg-white dark:bg-dark-900 flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder={`Reply as ${agentName}...`}
+                      aria-label="Human agent reply"
+                      className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Send Reply</span>
+                    </button>
+                  </form>
+                </>
+              )}
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-slate-500">

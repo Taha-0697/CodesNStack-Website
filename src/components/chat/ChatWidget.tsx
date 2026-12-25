@@ -19,6 +19,7 @@ import {
   recordBotFeedback,
   requestHumanHandoff,
   startLiveChatSession,
+  syncChatStateFromServer,
   type ChatSession,
 } from '../../services/chatService';
 import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
@@ -26,17 +27,23 @@ import { ChatMessageText } from './ChatMessageText';
 import { WhatsAppIcon } from '../common/SocialIcons';
 
 const QUICK_PROMPTS_EN = [
-  'Custom ERP & Apps',
-  'WordPress / Shopify / Odoo',
+  'Custom ERP Estimate',
+  'Android & iOS App Cost',
+  'WordPress / Shopify Store',
+  'Odoo ERP Setup',
+  'AI & n8n Automation',
+  'Cloud & Maintenance',
   'Pricing & Timeline',
-  'Talk to Human Agent',
 ];
 
 const QUICK_PROMPTS_AR = [
-  'أنظمة ERP والتطبيقات',
-  'WordPress / Shopify / Odoo',
+  'تقدير تكلفة نظام ERP',
+  'تكلفة تطبيق Android و iOS',
+  'متجر WordPress أو Shopify',
+  'إعداد وتخصيص Odoo',
+  'أتمتة الذكاء الاصطناعي و n8n',
+  'السحابة والصيانة',
   'الأسعار والجدول الزمني',
-  'التحدث مع موظف بشري',
 ];
 
 export const ChatWidget: React.FC = () => {
@@ -66,9 +73,19 @@ export const ChatWidget: React.FC = () => {
 
     window.addEventListener(CHAT_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
+
+    // Poll server so messages sent by human agents appear live in the customer's chatbox
+    const poll = async () => {
+      await syncChatStateFromServer();
+      sync();
+    };
+    void poll();
+    const timer = window.setInterval(poll, 3000);
+
     return () => {
       window.removeEventListener(CHAT_UPDATED_EVENT, sync);
       window.removeEventListener('storage', sync);
+      window.clearInterval(timer);
     };
   }, [language]);
 
@@ -170,15 +187,19 @@ export const ChatWidget: React.FC = () => {
                   <span>
                     {session?.status === 'human_active'
                       ? language === 'ar'
-                        ? 'متصل بمختص بشري'
-                        : 'Connected to Human Specialist'
+                        ? `${session.assignedAgent || 'مختص بشري'} متصل الآن`
+                        : `${session.assignedAgent || 'Specialist'} is assisting you`
                       : session?.status === 'human_requested'
                         ? language === 'ar'
                           ? 'بانتظار رد الموظف البشري'
                           : 'Waiting for Human Agent'
-                        : language === 'ar'
-                          ? 'محادثة مباشرة بالذكاء الاصطناعي'
-                          : 'Live AI & Human Support'}
+                        : session?.status === 'resolved'
+                          ? language === 'ar'
+                            ? 'مغلق • أرسل رسالة لاستفسار جديد'
+                            : 'Resolved • Send a message to reopen'
+                          : language === 'ar'
+                            ? 'محادثة مباشرة بالذكاء الاصطناعي'
+                            : 'Live AI & Human Support'}
                   </span>
                 </div>
               </div>
