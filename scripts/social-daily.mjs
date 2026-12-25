@@ -269,5 +269,71 @@ ${posts.facebook}
 `;
 
 fs.writeFileSync(mdPath, markdown, 'utf8');
-console.log(`Saved daily social posts to docs/social-daily-posts.md (provider: ${posts.provider})`);
+
+// Save platform-specific ready-to-post folders under social-media/<platform>/
+for (const platform of ['linkedin', 'instagram', 'facebook']) {
+  const pDir = path.join(root, 'social-media', platform);
+  fs.mkdirSync(pDir, { recursive: true });
+  const content = `# CodesNStack ${platform.toUpperCase()} Post (${today})
+
+_Theme:_ **${posts.theme}**  
+_Status:_ \`${publishResults[platform].status}\`  
+_Image:_ \`social-media/${platform}/codesnstack-${platform}.jpg\`
+
+---
+
+${posts[platform]}
+`;
+  fs.writeFileSync(path.join(pDir, `post-${today}.md`), content, 'utf8');
+  fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
+}
+
+// Optional: Send daily social posts summary & image links to Admin WhatsApp
+const waToken = (process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
+const waPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
+const waAdmin = (process.env.WHATSAPP_ADMIN_NUMBER || '96874198879').replace(/[^\d]/g, '');
+const waVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
+
+if (waToken && waPhoneId && waAdmin) {
+  const waText = [
+    `CodesNStack Daily Social Kit (${today})`,
+    `Theme: ${posts.theme}`,
+    '',
+    `LinkedIn (${publishResults.linkedin.status}):`,
+    posts.linkedin.slice(0, 260),
+    '',
+    `Instagram (${publishResults.instagram.status}):`,
+    posts.instagram.slice(0, 240),
+    '',
+    `Facebook (${publishResults.facebook.status}):`,
+    posts.facebook.slice(0, 240),
+    '',
+    'Manual download folder:',
+    'https://github.com/Taha-0697/CodesNStack-Website/tree/main/social-media',
+  ].join('\n');
+
+  try {
+    const waRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(waVersion)}/${encodeURIComponent(waPhoneId)}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${waToken}`,
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: waAdmin,
+          type: 'text',
+          text: { body: waText.slice(0, 3500) },
+        }),
+      }
+    );
+    console.log(`WhatsApp social kit notification: HTTP ${waRes.status}`);
+  } catch (err) {
+    console.warn('WhatsApp social kit notification skipped:', err?.message || err);
+  }
+}
+
+console.log(`Saved daily social posts to docs/social-daily-posts.md and social-media/* (provider: ${posts.provider})`);
 console.log('Publish status:', JSON.stringify(publishResults));
