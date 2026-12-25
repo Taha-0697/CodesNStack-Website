@@ -171,14 +171,15 @@ export async function saveBotTrainingPrompt(prompt: string): Promise<void> {
   }
 }
 
-export async function syncChatStateFromServer(): Promise<{
+export async function syncChatStateFromServer(sessionId?: string): Promise<{
   provider: string;
   sessions: ChatSession[];
   botTrainingPrompt?: string;
   typingMap?: Record<string, { who: 'visitor' | 'agent'; name: string }>;
 } | null> {
   try {
-    const res = await fetch('/api/chat');
+    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+    const res = await fetch(`/api/chat${query}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
     if (!data || typeof data !== 'object') return null;

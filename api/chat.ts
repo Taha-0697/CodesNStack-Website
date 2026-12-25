@@ -16,11 +16,12 @@ ABOUT CODESNSTACK:
   - LinkedIn: https://www.linkedin.com/company/codesnstack
 
 INSTRUCTIONS:
-1. Answer the user's SPECIFIC question directly, concisely, and accurately—never give generic boilerplate.
-2. Tailor technical recommendations (custom code vs. WordPress/Shopify/Odoo, architecture, timeline, compliance like ZATCA/GDPR) to what the user actually asked.
+1. NEVER write full source code, scripts, or step-by-step programming tutorials in chat. Always give a clear, concise HIGH-LEVEL OVERVIEW of the solution instead.
+2. Answer the user's specific question concisely (2-4 sentences or short bullets) and always ask for their target BUDGET RANGE & timeline so we can prepare a proposal.
 3. Respond in the same language as the user (English or Arabic).
-4. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm our customer care team is a little busy and one of our agents will answer shortly—or they can connect using our helpline (never mention a direct phone number or WhatsApp inside chat).
-5. Format responses cleanly with Markdown: put headings on their own line (e.g., **Next Steps:**), put each numbered/bulleted item on a new line, and add a blank line between paragraphs. Keep replies focused and end with a helpful next step.`;
+4. If the user asks for a lower budget range, discount, or custom estimation, warmly ask them to wait while we connect a human agent and let them know they will receive an email follow-up too.
+5. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm our customer care team is a little busy and one of our agents will answer shortly—or they can connect using our helpline (never mention a direct phone number or WhatsApp inside chat).
+6. Format responses cleanly with Markdown: put headings on their own line (e.g., **Next Steps:**), put each numbered/bulleted item on a new line, and add a blank line between paragraphs.`;
 
 interface ChatMessage {
   id: string;
@@ -75,6 +76,82 @@ const HUMAN_INTENT_PATTERNS = [
   'شخص حقيقي',
   'تحدث مع شخص',
 ];
+
+const APPROVAL_PATTERNS = [
+  /^(ok|okay|yes|yep|yeah|sure|approved|approve|go ahead|sounds good|proceed|confirm|deal|موافق|تمام|نعم|أوافق)$/i,
+  /\b(i approve|go ahead|sounds good|yes please|ok let'?s do it)\b/i,
+];
+
+const LOWER_RANGE_PATTERNS = [
+  /\b(lower|cheaper|discount|too expensive|too high|less budget|smaller budget|negotiate|custom estimate|estimation|lower range)\b/i,
+  /(أقل|أرخص|خصم|مرتفع|ميزانية أقل|تقدير)/i,
+];
+
+function isApprovalMessage(text: string): boolean {
+  const clean = text.trim();
+  return APPROVAL_PATTERNS.some((re) => re.test(clean));
+}
+
+function isLowerRangeRequest(text: string): boolean {
+  const clean = text.trim();
+  return LOWER_RANGE_PATTERNS.some((re) => re.test(clean));
+}
+
+async function sendInternalLeadApprovalEmail(
+  session: ChatSession | undefined,
+  summaryNote: string,
+  subjectPrefix: string
+): Promise<boolean> {
+  const pass = (process.env.SMTP_PASS || '').trim();
+  if (!pass) return false;
+  const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
+  const port = Number(process.env.SMTP_PORT || 465);
+  const user = (process.env.SMTP_USER || 'contact@codesnstack.com').trim();
+  const from = (process.env.SMTP_FROM || `CodesNStack <${user}>`).trim();
+
+  const visitorName = session?.visitorName || 'Live Chat Visitor';
+  const visitorPhone = session?.visitorPhone || 'Not provided';
+  const visitorEmail = session?.visitorEmail || 'Not provided';
+  const messages: ChatMessage[] = Array.isArray(session?.messages) ? session!.messages : [];
+
+  const text = [
+    `${subjectPrefix}`,
+    `Customer Name: ${visitorName}`,
+    `Phone: ${visitorPhone}`,
+    `Email: ${visitorEmail}`,
+    `Note: ${summaryNote}`,
+    '',
+    '--- Conversation History ---',
+    ...messages.map((m) => `[${m.senderName}]: ${m.text}`),
+  ].join('\n');
+
+  const html = buildFormattedEmailHtml(
+    visitorName,
+    messages,
+    `${summaryNote}\nPhone: ${visitorPhone}\nEmail: ${visitorEmail}`
+  );
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+    await transporter.sendMail({
+      from,
+      to: user, // CodesNStack internal team mailbox
+      replyTo: visitorEmail !== 'Not provided' ? visitorEmail : user,
+      subject: `${subjectPrefix} — ${visitorName}`,
+      text,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.warn('[chat] Internal approval email failed:', (err as any)?.message || err);
+    return false;
+  }
+}
 
 function wantsHumanAgent(text: string): boolean {
   const lower = text.toLowerCase();
@@ -493,6 +570,7 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
@@ -510,13 +588,7 @@ export default async function handler(req: any, res: any) {
       return res.status(403).json({ error: 'Invalid webhook verify token' });
     }
 
-    const dbLeads = await fetchDbChatLeads();
-    const mergedMap = new Map<string, ChatSession>();
-    for (const s of dbLeads) mergedMap.set(s.id, s);
-    for (const s of serverSessions.values()) mergedMap.set(s.id, s);
-    const sessions = Array.from(mergedMap.values()).sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    );
+    const singleSessionId = String(req.query?.sessionId || '').trim();
     const now = Date.now();
     const typingMap: Record<string, { who: 'visitor' | 'agent'; name: string }> = {};
     for (const [sid, info] of serverTyping.entries()) {
@@ -526,6 +598,53 @@ export default async function handler(req: any, res: any) {
         serverTyping.delete(sid);
       }
     }
+
+    // Fast path: customer widget polling its own single session (skips 50-row DB scan)
+    if (singleSessionId) {
+      let session = serverSessions.get(singleSessionId) || null;
+      if (!session) {
+        try {
+          const row = await (prisma as any).chatLead.findUnique({ where: { id: singleSessionId } });
+          if (row) {
+            let messages: ChatMessage[] = [];
+            try {
+              const parsed = JSON.parse(row.messagesJson || '[]');
+              if (Array.isArray(parsed)) messages = parsed;
+            } catch {
+              messages = [];
+            }
+            session = {
+              id: row.id,
+              visitorName: row.visitorName,
+              visitorPhone: row.visitorPhone || undefined,
+              visitorEmail: row.visitorEmail || undefined,
+              status: row.status || 'bot_active',
+              assignedAgent: row.assignedAgent || undefined,
+              channel: row.channel === 'whatsapp' ? 'whatsapp' : 'web',
+              createdAt: new Date(row.createdAt).toISOString(),
+              updatedAt: new Date(row.updatedAt).toISOString(),
+              messages,
+            };
+            serverSessions.set(session.id, session);
+          }
+        } catch {
+          // Ignore transient DB errors
+        }
+      }
+      return res.status(200).json({
+        provider: getActiveLlmProvider(),
+        typingMap: typingMap[singleSessionId] ? { [singleSessionId]: typingMap[singleSessionId] } : {},
+        sessions: session ? [session] : [],
+      });
+    }
+
+    const dbLeads = await fetchDbChatLeads();
+    const mergedMap = new Map<string, ChatSession>();
+    for (const s of dbLeads) mergedMap.set(s.id, s);
+    for (const s of serverSessions.values()) mergedMap.set(s.id, s);
+    const sessions = Array.from(mergedMap.values()).sort(
+      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
 
     return res.status(200).json({
       provider: getActiveLlmProvider(),
@@ -889,6 +1008,42 @@ ${transcript || 'Customer started a new chat.'}`;
 
     if (body.session && typeof body.session.id === 'string') {
       upsertServerSession(body.session);
+    }
+
+    // Check if customer approved the overview/budget or asked for a lower range / custom estimate
+    if (isApprovalMessage(latestUserText) && history.length >= 2) {
+      const emailed = await sendInternalLeadApprovalEmail(
+        body.session,
+        'Customer approved the proposed overview & budget in Live Chat.',
+        'AUTO-APPROVED Chat Lead'
+      );
+      return res.status(200).json({
+        handoffToHuman: false,
+        autoApproved: true,
+        emailed,
+        provider: getActiveLlmProvider(),
+        reply:
+          language === 'ar'
+            ? '**تم اعتماد طلبك بنجاح**\n\nشكراً لتأكيدك! تم إرسال ملخص كامل بمتطلباتك وميزانيتك إلى فريق CodesNStack عبر البريد الإلكتروني (`contact@codesnstack.com`).\n\n**الخطوات التالية:**\n1. سيراجع مختصنا تفاصيل مشروعك.\n2. ستصلك رسالة تأكيد وعرض فني على بريدك الإلكتروني قريباً.\n3. يمكنك أيضاً التواصل عبر خط المساعدة في أي وقت.'
+            : '**Request Auto-Approved**\n\nThank you for confirming! We have emailed a full summary of your project requirements, budget, and conversation to our team (`contact@codesnstack.com`).\n\n**Next Steps:**\n1. A senior architect will review your scope.\n2. You will receive an email follow-up with the formal proposal.\n3. For urgent help, feel free to connect using our helpline.',
+      });
+    }
+
+    if (isLowerRangeRequest(latestUserText)) {
+      const emailed = await sendInternalLeadApprovalEmail(
+        body.session,
+        `Customer requested a lower range / custom estimate: "${latestUserText}"`,
+        'Custom Estimate / Lower Range Requested'
+      );
+      return res.status(200).json({
+        handoffToHuman: true,
+        emailed,
+        provider: 'handoff',
+        reply:
+          language === 'ar'
+            ? '**طلب تقدير مخصص / نطاق أقل**\n\nيرجى الانتظار قليلاً ريثما نقوم بتحويلك إلى أحد وكلائنا البشريين لمناقشة الخيارات المناسبة لميزانيتك.\n\nستصلك أيضاً رسالة على بريدك الإلكتروني بتفاصيل التقدير قريباً، أو يمكنك التواصل عبر خط المساعدة الخاص بنا.'
+            : '**Custom Estimate Requested**\n\nPlease wait a moment while we connect you with a human agent to discuss a lower range or tailored estimation for your budget.\n\nYou will also receive an email follow-up with updated options shortly—or feel free to connect using our helpline.',
+      });
     }
 
     if (wantsHumanAgent(latestUserText)) {

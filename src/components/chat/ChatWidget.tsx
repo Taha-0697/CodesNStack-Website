@@ -126,11 +126,13 @@ export const ChatWidget: React.FC = () => {
     window.addEventListener(CHAT_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
 
-    // Poll server so messages sent by human agents & typing status appear live in the customer's chatbox
+    // Poll server fast (1s when open, 3s when closed) using single-session lookup
+    // so human agent replies & typing status reflect nearly instantly.
     const poll = async () => {
-      const synced = await syncChatStateFromServer();
       const active = getActiveVisitorSession();
-      if (active && synced?.typingMap?.[active.id]?.who === 'agent') {
+      if (!active) return;
+      const synced = await syncChatStateFromServer(active.id);
+      if (synced?.typingMap?.[active.id]?.who === 'agent') {
         setAgentTypingName(synced.typingMap[active.id].name || 'Specialist');
       } else {
         setAgentTypingName(null);
@@ -138,7 +140,7 @@ export const ChatWidget: React.FC = () => {
       sync();
     };
     void poll();
-    const timer = window.setInterval(poll, 3000);
+    const timer = window.setInterval(poll, isOpen ? 1000 : 3000);
 
     return () => {
       window.removeEventListener('pagehide', handlePageHide);
@@ -146,7 +148,7 @@ export const ChatWidget: React.FC = () => {
       window.removeEventListener('storage', sync);
       window.clearInterval(timer);
     };
-  }, [language]);
+  }, [language, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
