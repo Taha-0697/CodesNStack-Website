@@ -1,19 +1,22 @@
 {
   "date": "2026-12-25",
-  "provider": "template-fallback",
-  "theme": "Custom ERP vs. Low-Code Strategy Consultation",
-  "linkedin": "Choosing between a Custom ERP (.NET Core / React / Laravel) and a Low-Code platform (Odoo / Shopify / WordPress) can decide how fast your business scales.\n\nAt CodesNStack, our senior architects help teams across the USA, UK, Germany, UAE, Oman, and Pakistan map workflows, calculate ROI, and launch scalable SaaS, web, mobile, and AI-powered solutions without bloat.\n\nBook a strategic software consultation at https://codesnstack.com\n\n#SoftwareConsultation #CustomERP #Odoo #AIAutomation #CodesNStack",
-  "instagram": "Building a new website, app, or ERP? Start with the right architecture—not guesswork.\n\nFrom Custom SaaS & Mobile Apps (iOS/Android) to WordPress, Shopify, Odoo & AI Chatbots, CodesNStack turns ideas into scalable digital products.\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #SoftwareDevelopment #MobileApps #WebDevelopment #OdooERP #Shopify #WordPress #AIChatbot",
-  "facebook": "Thinking about launching a custom ERP, web app, mobile app (Android/iOS), or upgrading your WordPress/Shopify/Odoo store?\n\nOur senior engineering team at CodesNStack offers tailored software consultations for businesses in the USA, UK, Germany, UAE, Oman, and Pakistan—covering SaaS, AI automation, cloud management, and full-stack delivery.\n\nVisit https://codesnstack.com to start your consultation today!\n\n#CodesNStack #SoftwareConsultation #ERP #WebApps #MobileApps",
+  "provider": "openrouter",
+  "theme": "Maximize Your Software Potential",
+  "linkedin": "In today's rapidly evolving digital landscape, leveraging the right software solutions can set your business apart. At CodesNStack, we specialize in tailored SaaS applications, custom ERPs, and cutting-edge mobile and web apps that drive efficiency and scalability. Our team of experts is ready to help you navigate the complexities of technology and unlock significant ROI through strategic software consultations. Don't miss out on the opportunity to elevate your business. Schedule your consultation today! #SoftwareSolutions #TechConsulting #BusinessGrowth #CodesNStack #Innovation",
+  "instagram": "Is your business ready to embrace the future? 🚀 At CodesNStack, we offer personalized software solutions that can transform your operations and boost your bottom line. From custom ERPs to mobile apps, our expert team is here to help you succeed. Ready to take the next step? Book your FREE consultation today! Link in bio! #TechTransformation #SoftwareDevelopment #Consulting #CodesNStack #BusinessSuccess #Innovation #SaaS #AppDevelopment",
+  "facebook": "Unlock the potential of your business with CodesNStack! 🎉 We’re offering FREE software consultations to help you identify the best solutions tailored to your needs. Whether it's custom ERPs, mobile apps, or AI integrations, our expert team is ready to guide you. Don’t wait any longer to elevate your operations and drive growth. Book your consultation now and let’s make technology work for you! #FreeConsultation #SoftwareServices #CodesNStack",
   "publishResults": {
     "facebook": {
-      "status": "draft_only"
+      "status": "skipped",
+      "reason": "Missing FACEBOOK_PAGE_ID or META_SYSTEM_USER_TOKEN"
     },
     "instagram": {
-      "status": "draft_only"
+      "status": "skipped",
+      "reason": "Missing META_SYSTEM_USER_TOKEN or public SOCIAL_DEFAULT_IMAGE_URL (required by Instagram API)"
     },
     "linkedin": {
-      "status": "draft_only"
+      "status": "skipped",
+      "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
     }
   }
 }
