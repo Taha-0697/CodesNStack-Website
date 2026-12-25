@@ -18,6 +18,7 @@ import {
   getChatSessions,
   recordBotFeedback,
   requestHumanHandoff,
+  sendResolveBeacon,
   startLiveChatSession,
   syncChatStateFromServer,
   type ChatSession,
@@ -71,6 +72,28 @@ export const ChatWidget: React.FC = () => {
     };
     sync();
 
+    const handlePageHide = (e: PageTransitionEvent) => {
+      if (e.persisted) return;
+      const active = getActiveVisitorSession();
+      if (active && active.status !== 'resolved') {
+        sessionStorage.setItem('codesnstack_last_reload_status', active.status);
+        sendResolveBeacon(active.id);
+      }
+    };
+
+    // If the user simply refreshed (sessionStorage survived), restore the pre-reload active status
+    const savedReloadStatus = sessionStorage.getItem('codesnstack_last_reload_status');
+    const activeAfterLoad = getActiveVisitorSession();
+    if (savedReloadStatus && activeAfterLoad && activeAfterLoad.status !== 'resolved') {
+      sessionStorage.removeItem('codesnstack_last_reload_status');
+      void fetch('/api/chat', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: { ...activeAfterLoad, status: savedReloadStatus } }),
+      }).catch(() => {});
+    }
+
+    window.addEventListener('pagehide', handlePageHide);
     window.addEventListener(CHAT_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
 
@@ -83,6 +106,7 @@ export const ChatWidget: React.FC = () => {
     const timer = window.setInterval(poll, 3000);
 
     return () => {
+      window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener(CHAT_UPDATED_EVENT, sync);
       window.removeEventListener('storage', sync);
       window.clearInterval(timer);

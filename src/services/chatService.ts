@@ -295,8 +295,43 @@ export function saveChatSessions(sessions: ChatSession[]): void {
 
 export function getActiveVisitorSession(): ChatSession | null {
   const sessions = getChatSessions();
-  const activeId = localStorage.getItem(ACTIVE_SESSION_KEY);
+  // Use sessionStorage so active chat survives refreshes/navigation in the same tab,
+  // and clears automatically when the tab/window/browser is closed.
+  const activeId = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+  if (!activeId) return null;
   return sessions.find((s) => s.id === activeId) || null;
+}
+
+export function setActiveVisitorSessionId(id: string): void {
+  try {
+    sessionStorage.setItem(ACTIVE_SESSION_KEY, id);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function sendResolveBeacon(sessionId: string): void {
+  if (!sessionId || typeof navigator === 'undefined') return;
+  try {
+    const payload = JSON.stringify({
+      action: 'mark_resolved',
+      sessionId,
+      reason: 'tab_closed',
+    });
+    const blob = new Blob([payload], { type: 'application/json' });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/chat', blob);
+    } else {
+      void fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      });
+    }
+  } catch {
+    // Ignore unload errors
+  }
 }
 
 export async function startLiveChatSession(params: {
@@ -337,7 +372,7 @@ export async function startLiveChatSession(params: {
 
   const sessions = getChatSessions();
   saveChatSessions([newSession, ...sessions]);
-  localStorage.setItem(ACTIVE_SESSION_KEY, newSession.id);
+  setActiveVisitorSessionId(newSession.id);
 
   // Persist visitor basic info (Name, Phone, Email) to Neon DB Inquiry table
   try {
@@ -388,7 +423,7 @@ export function getOrCreateVisitorSession(language: 'en' | 'ar'): ChatSession {
   };
 
   saveChatSessions([newSession, ...getChatSessions()]);
-  localStorage.setItem(ACTIVE_SESSION_KEY, newSession.id);
+  setActiveVisitorSessionId(newSession.id);
   return newSession;
 }
 

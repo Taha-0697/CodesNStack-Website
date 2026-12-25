@@ -603,6 +603,43 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ ok: true });
     }
 
+    if (body.action === 'mark_resolved') {
+      const sessionId = String(body.sessionId || '').trim();
+      if (!sessionId) return res.status(400).json({ error: 'sessionId is required' });
+
+      const existing = serverSessions.get(sessionId);
+      const ts = new Date().toISOString();
+      if (existing) {
+        const updated: ChatSession = {
+          ...existing,
+          status: 'resolved',
+          updatedAt: ts,
+          messages: [
+            ...existing.messages,
+            {
+              id: `sys-close-${Date.now()}`,
+              sender: 'system',
+              senderName: 'System',
+              text: 'Visitor closed the tab/browser. Conversation automatically marked as resolved.',
+              timestamp: ts,
+            },
+          ],
+        };
+        upsertServerSession(updated);
+        await persistChatLead(updated);
+      } else {
+        try {
+          await (prisma as any).chatLead.update({
+            where: { id: sessionId },
+            data: { status: 'resolved' },
+          });
+        } catch {
+          // Ignore if row does not exist yet
+        }
+      }
+      return res.status(200).json({ ok: true, status: 'resolved' });
+    }
+
     if (body.action === 'suggest_replies') {
       const agentName = String(body.agentName || 'CodesNStack Specialist').trim();
       const visitorName = String(body.visitorName || 'there').trim();
