@@ -298,9 +298,100 @@ function buildSmartQuestionReply(
   return `Regarding "${q.slice(0, 80)}": CodesNStack can scope this across Custom Code (ERPs, Web Apps, Android & iOS) or Low-Code (WordPress, Shopify, Odoo). Share your key features or timeline so I can give a precise recommendation—or click "Real Human Agent" / WhatsApp (+968 7419 8879).`;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatMessageMarkdownHtml(text: string): string {
+  const escaped = escapeHtml(text)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const lines = escaped.split('\n').map((l) => l.trim());
+  const out: string[] = [];
+  let inList = false;
+
+  for (const line of lines) {
+    if (!line) {
+      if (inList) {
+        out.push('</ul>');
+        inList = false;
+      }
+      continue;
+    }
+    if (/^[-*•]\s+/.test(line)) {
+      if (!inList) {
+        out.push('<ul style="margin:6px 0;padding-left:20px;">');
+        inList = true;
+      }
+      out.push(`<li style="margin:3px 0;">${line.replace(/^[-*•]\s+/, '')}</li>`);
+      continue;
+    }
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      out.push(`<p style="margin:4px 0 4px 12px;">${line}</p>`);
+    } else {
+      out.push(`<p style="margin:6px 0;line-height:1.55;">${line}</p>`);
+    }
+  }
+  if (inList) out.push('</ul>');
+  return out.join('');
+}
+
+function buildFormattedEmailHtml(
+  visitorName: string,
+  messages: ChatMessage[],
+  fallbackText: string
+): string {
+  const rows =
+    messages.length > 0
+      ? messages
+          .map((m) => {
+            const isVisitor = m.sender === 'visitor';
+            const bg = isVisitor ? '#eef2ff' : m.sender === 'agent' ? '#ecfdf5' : '#f8fafc';
+            const border = isVisitor ? '#c7d2fe' : m.sender === 'agent' ? '#a7f3d0' : '#e2e8f0';
+            const time = m.timestamp ? new Date(m.timestamp).toLocaleString() : '';
+            return `<div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px;margin:10px 0;">
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">${escapeHtml(m.senderName || m.sender)}${time ? ` &bull; ${escapeHtml(time)}` : ''}</div>
+              <div style="font-size:13px;color:#0f172a;">${formatMessageMarkdownHtml(m.text)}</div>
+            </div>`;
+          })
+          .join('')
+      : `<div style="font-size:13px;color:#0f172a;">${formatMessageMarkdownHtml(fallbackText)}</div>`;
+
+  return `<!doctype html>
+<html>
+<body style="margin:0;padding:24px;background:#f1f5f9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#0f172a;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#1d4ed8,#0284c7);padding:20px 24px;color:#ffffff;">
+      <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">CodesNStack</div>
+      <div style="font-size:12px;opacity:0.9;margin-top:2px;">Live Chat Transcript &amp; Follow-Up</div>
+    </div>
+    <div style="padding:24px;">
+      <p style="margin:0 0 12px;font-size:14px;">Hello <strong>${escapeHtml(visitorName || 'there')}</strong>,</p>
+      <p style="margin:0 0 16px;font-size:13px;color:#475569;">Thank you for chatting with CodesNStack. Below is the complete transcript of our conversation for your reference:</p>
+      ${rows}
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#475569;line-height:1.6;">
+        <strong style="color:#0f172a;">CodesNStack Team</strong><br/>
+        Email: <a href="mailto:contact@codesnstack.com" style="color:#1d4ed8;">contact@codesnstack.com</a><br/>
+        WhatsApp: <a href="https://wa.me/96874198879" style="color:#059669;">+968 7419 8879</a><br/>
+        Website: <a href="https://codesnstack.com" style="color:#1d4ed8;">https://codesnstack.com</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 async function persistChatLead(session: ChatSession): Promise<void> {
   if (!session?.id || !session?.visitorName) return;
   const lastMsg = session.messages?.[session.messages.length - 1]?.text || null;
+  const messagesJson = Array.isArray(session.messages) ? JSON.stringify(session.messages) : null;
   try {
     await (prisma as any).chatLead.upsert({
       where: { id: session.id },
@@ -311,7 +402,8 @@ async function persistChatLead(session: ChatSession): Promise<void> {
         status: session.status || 'bot_active',
         channel: session.channel || 'web',
         assignedAgent: session.assignedAgent || null,
-        lastMessage: lastMsg ? String(lastMsg).slice(0, 500) : null,
+        lastMessage: lastMsg ? String(lastMsg) : null,
+        messagesJson,
       },
       create: {
         id: session.id,
@@ -321,7 +413,8 @@ async function persistChatLead(session: ChatSession): Promise<void> {
         status: session.status || 'bot_active',
         channel: session.channel || 'web',
         assignedAgent: session.assignedAgent || null,
-        lastMessage: lastMsg ? String(lastMsg).slice(0, 500) : null,
+        lastMessage: lastMsg ? String(lastMsg) : null,
+        messagesJson,
       },
     });
   } catch (err) {
@@ -335,28 +428,40 @@ async function fetchDbChatLeads(): Promise<ChatSession[]> {
       orderBy: { updatedAt: 'desc' },
       take: 50,
     });
-    return rows.map((r: any) => ({
-      id: r.id,
-      visitorName: r.visitorName,
-      visitorPhone: r.visitorPhone || undefined,
-      visitorEmail: r.visitorEmail || undefined,
-      status: r.status || 'bot_active',
-      assignedAgent: r.assignedAgent || undefined,
-      channel: r.channel === 'whatsapp' ? 'whatsapp' : 'web',
-      createdAt: new Date(r.createdAt).toISOString(),
-      updatedAt: new Date(r.updatedAt).toISOString(),
-      messages: r.lastMessage
-        ? [
-            {
-              id: `db-last-${r.id}`,
-              sender: 'visitor',
-              senderName: r.visitorName,
-              text: r.lastMessage,
-              timestamp: new Date(r.updatedAt).toISOString(),
-            },
-          ]
-        : [],
-    }));
+    return rows.map((r: any) => {
+      let messages: ChatMessage[] = [];
+      if (r.messagesJson) {
+        try {
+          const parsed = JSON.parse(r.messagesJson);
+          if (Array.isArray(parsed)) messages = parsed;
+        } catch {
+          messages = [];
+        }
+      }
+      if (messages.length === 0 && r.lastMessage) {
+        messages = [
+          {
+            id: `db-last-${r.id}`,
+            sender: 'visitor',
+            senderName: r.visitorName,
+            text: r.lastMessage,
+            timestamp: new Date(r.updatedAt).toISOString(),
+          },
+        ];
+      }
+      return {
+        id: r.id,
+        visitorName: r.visitorName,
+        visitorPhone: r.visitorPhone || undefined,
+        visitorEmail: r.visitorEmail || undefined,
+        status: r.status || 'bot_active',
+        assignedAgent: r.assignedAgent || undefined,
+        channel: r.channel === 'whatsapp' ? 'whatsapp' : 'web',
+        createdAt: new Date(r.createdAt).toISOString(),
+        updatedAt: new Date(r.updatedAt).toISOString(),
+        messages,
+      };
+    });
   } catch {
     return [];
   }
@@ -528,12 +633,18 @@ export default async function handler(req: any, res: any) {
         auth: { user, pass },
       });
 
+      const visitorName = String(body.visitorName || 'there').trim();
+      const messages: ChatMessage[] = Array.isArray(body.messages) ? body.messages : [];
+      const html = buildFormattedEmailHtml(visitorName, messages, text);
+
       const info = await transporter.sendMail({
         from,
         to,
+        bcc: user, // Keep a copy inside contact@codesnstack.com Hostinger mailbox
         replyTo: user,
         subject,
         text,
+        html,
       });
 
       return res.status(200).json({ ok: true, messageId: info.messageId });
