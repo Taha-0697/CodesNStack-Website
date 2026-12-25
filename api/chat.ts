@@ -10,7 +10,7 @@ ABOUT CODESNSTACK:
 - Core Custom-Code Services: Custom ERPs (.NET Core, Node.js, Python, React, Next.js, PostgreSQL, MSSQL), Custom Websites & Web Apps, Native Android (Kotlin) & iOS (Swift) and Flutter Mobile Apps, Cloud/DevOps (AWS, Azure, Docker, Kubernetes), and AI / n8n Automation.
 - Core Low-Code / Platform Services: WordPress, Shopify, and Odoo ERP implementations, customizations, migrations, and API integrations.
 - Official Channels:
-  - WhatsApp / Phone: +968 7419 8879 (https://wa.me/96874198879)
+  - Helpline: Direct visitors to connect using our helpline (do NOT share raw phone numbers or WhatsApp links inside chat replies).
   - Facebook: https://www.facebook.com/CodesNStack
   - Instagram: https://www.instagram.com/codesnstack.ai/
   - LinkedIn: https://www.linkedin.com/company/codesnstack
@@ -19,7 +19,7 @@ INSTRUCTIONS:
 1. Answer the user's SPECIFIC question directly, concisely, and accurately—never give generic boilerplate.
 2. Tailor technical recommendations (custom code vs. WordPress/Shopify/Odoo, architecture, timeline, compliance like ZATCA/GDPR) to what the user actually asked.
 3. Respond in the same language as the user (English or Arabic).
-4. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm they are being routed to a human specialist (and mention WhatsApp +968 7419 8879 as an instant option).
+4. If the user asks to speak with a real human agent, specialist, or person, acknowledge warmly and confirm our customer care team is a little busy and one of our agents will answer shortly—or they can connect using our helpline (never mention a direct phone number or WhatsApp inside chat).
 5. Format responses cleanly with Markdown: put headings on their own line (e.g., **Next Steps:**), put each numbered/bulleted item on a new line, and add a blank line between paragraphs. Keep replies focused and end with a helpful next step.`;
 
 interface ChatMessage {
@@ -287,16 +287,16 @@ function buildSmartQuestionReply(
   if (parts.length > 0) {
     const tail =
       language === 'ar'
-        ? ' هل ترغب في عرض نطاق تفصيلي أو التحدث مع مختص بشري أو عبر واتساب (+968 7419 8879)؟'
-        : ' Would you like a tailored scope estimate, or should I connect you with a human architect or WhatsApp (+968 7419 8879)?';
+        ? ' هل ترغب في عرض نطاق تفصيلي أو التحدث مع مختص بشري أو التواصل عبر خط المساعدة الخاص بنا؟'
+        : ' Would you like a tailored scope estimate, or would you like to connect with a human agent or our helpline?';
     return parts.join(' ') + tail;
   }
 
   if (language === 'ar') {
-    return `بخصوص سؤالك "${q.slice(0, 80)}": فريق CodesNStack جاهز لمساعدتك في الحلول المخصصة (ERP، ويب، Android/iOS) ومنصات WordPress و Shopify و Odoo. أخبرنا بمزيد من التفاصيل عن متطلباتك أو اطلب التحدث مع موظف بشري أو عبر واتساب (+968 7419 8879).`;
+    return `بخصوص سؤالك "${q.slice(0, 80)}": فريق CodesNStack جاهز لمساعدتك في الحلول المخصصة (ERP، ويب، Android/iOS) ومنصات WordPress و Shopify و Odoo. أخبرنا بمزيد من التفاصيل أو اطلب التحدث مع موظف بشري أو تواصل عبر خط المساعدة الخاص بنا.`;
   }
 
-  return `Regarding "${q.slice(0, 80)}": CodesNStack can scope this across Custom Code (ERPs, Web Apps, Android & iOS) or Low-Code (WordPress, Shopify, Odoo). Share your key features or timeline so I can give a precise recommendation—or click "Real Human Agent" / WhatsApp (+968 7419 8879).`;
+  return `Regarding "${q.slice(0, 80)}": CodesNStack can scope this across Custom Code (ERPs, Web Apps, Android & iOS) or Low-Code (WordPress, Shopify, Odoo). Share your key features or timeline so I can give a precise recommendation—or ask for a real human agent / connect using our helpline.`;
 }
 
 function escapeHtml(str: string): string {
@@ -667,6 +667,8 @@ export default async function handler(req: any, res: any) {
     }
 
     if (body.action === 'suggest_replies') {
+      const audience = body.audience === 'customer' ? 'customer' : 'agent';
+      const language = body.language === 'ar' ? 'ar' : 'en';
       const agentName = String(body.agentName || 'CodesNStack Specialist').trim();
       const visitorName = String(body.visitorName || 'there').trim();
       const rawMsgs: Array<{ sender?: string; text?: string }> = Array.isArray(body.messages)
@@ -678,9 +680,15 @@ export default async function handler(req: any, res: any) {
         .map((m) => `${m.sender === 'visitor' ? 'Customer' : 'Team'}: ${String(m.text).trim()}`)
         .join('\n');
 
-      const prompt = `You are helping a human sales/support agent named "${agentName}" at CodesNStack reply to a customer named "${visitorName}".
+      const prompt =
+        audience === 'customer'
+          ? `Based on this CodesNStack chat, suggest exactly 4 short follow-up QUESTIONS the customer might want to tap next (max 7 words each, one per line, no numbering or quotes). Language: ${language === 'ar' ? 'Arabic' : 'English'}.
+
+Conversation:
+${transcript || 'Customer just opened the chat.'}`
+          : `You are helping a human sales/support agent named "${agentName}" at CodesNStack reply to a customer named "${visitorName}".
 Based on the conversation below, generate exactly 4 short, practical, ready-to-send reply suggestions (one per line, no numbering or quotes).
-Focus on helpful next steps, estimated scope/timeline/pricing questions, WhatsApp (+968 7419 8879), or clarifying requirements.
+Focus on helpful next steps, estimated scope/timeline/pricing questions, connecting via our helpline (do not share raw phone numbers or WhatsApp), or clarifying requirements.
 
 Conversation:
 ${transcript || 'Customer started a new chat.'}`;
@@ -730,30 +738,47 @@ ${transcript || 'Customer started a new chat.'}`;
 
       if (suggestions.length === 0) {
         const lower = transcript.toLowerCase();
-        suggestions = [
-          `Hello ${visitorName}, this is ${agentName} from CodesNStack. I'm assigned to help you further—could you share your target launch timeline?`,
-        ];
-        if (lower.includes('erp') || lower.includes('odoo')) {
-          suggestions.push(
-            'For ERP/Odoo projects, we usually start with a quick workflow map (modules, branches, VAT/ZATCA needs) to give you a fixed estimate.'
-          );
-        } else if (lower.includes('shopify') || lower.includes('wordpress')) {
-          suggestions.push(
-            'We can launch a fast, SEO-ready WordPress or Shopify store with custom design and payment/shipping integrations in 2–4 weeks.'
-          );
-        } else if (lower.includes('app') || lower.includes('mobile') || lower.includes('android') || lower.includes('ios')) {
-          suggestions.push(
-            'Do you need native Android/iOS or cross-platform Flutter? Sharing your core user features will let us send an accurate cost & timeline.'
-          );
+        if (audience === 'customer') {
+          suggestions =
+            language === 'ar'
+              ? [
+                  'كم التكلفة والمدة التقديرية؟',
+                  'هل يوجد عرض حي للنظام؟',
+                  'ما التقنيات المستخدمة في البناء؟',
+                  'أرغب في التحدث مع مختص بشري',
+                ]
+              : [
+                  'What is the estimated cost & timeline?',
+                  'Can I see a live demo?',
+                  'Which tech stack do you recommend?',
+                  'Can I speak with a human agent?',
+                ];
         } else {
+          suggestions = [
+            `Hello ${visitorName}, this is ${agentName} from CodesNStack. I'm assigned to help you further—could you share your target launch timeline?`,
+          ];
+          if (lower.includes('erp') || lower.includes('odoo')) {
+            suggestions.push(
+              'For ERP/Odoo projects, we usually start with a quick workflow map (modules, branches, VAT/ZATCA needs) to give you a fixed estimate.'
+            );
+          } else if (lower.includes('shopify') || lower.includes('wordpress')) {
+            suggestions.push(
+              'We can launch a fast, SEO-ready WordPress or Shopify store with custom design and payment/shipping integrations in 2–4 weeks.'
+            );
+          } else if (lower.includes('app') || lower.includes('mobile') || lower.includes('android') || lower.includes('ios')) {
+            suggestions.push(
+              'Do you need native Android/iOS or cross-platform Flutter? Sharing your core user features will let us send an accurate cost & timeline.'
+            );
+          } else {
+            suggestions.push(
+              'Based on your requirements, we can recommend either Custom Code or a faster WordPress / Shopify / Odoo setup to match your budget.'
+            );
+          }
           suggestions.push(
-            'Based on your requirements, we can recommend either Custom Code or a faster WordPress / Shopify / Odoo setup to match your budget.'
+            'Feel free to share your preferred budget range so I can prepare a tailored proposal and milestone breakdown.',
+            'For faster assistance, you can also connect with our team using our helpline.'
           );
         }
-        suggestions.push(
-          'Feel free to share your preferred budget range so I can prepare a tailored proposal and milestone breakdown.',
-          'Would you like to jump on a quick 10-minute WhatsApp call (+968 7419 8879) to finalize the technical scope?'
-        );
       }
 
       return res.status(200).json({ suggestions });
@@ -872,8 +897,8 @@ ${transcript || 'Customer started a new chat.'}`;
         provider: 'handoff',
         reply:
           language === 'ar'
-            ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
-            : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)',
+            ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو يمكنك التواصل عبر خط المساعدة الخاص بنا.'
+            : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. You can also connect using our helpline.',
       });
     }
 

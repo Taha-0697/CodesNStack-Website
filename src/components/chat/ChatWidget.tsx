@@ -15,6 +15,7 @@ import {
   askAiAgent,
   buildWhatsAppUrl,
   CHAT_UPDATED_EVENT,
+  fetchCustomerSuggestions,
   getActiveVisitorSession,
   getChatSessions,
   recordBotFeedback,
@@ -30,23 +31,23 @@ import { ChatMessageText } from './ChatMessageText';
 import { WhatsAppIcon } from '../common/SocialIcons';
 
 const QUICK_PROMPTS_EN = [
+  'I need to ask about Products',
+  'I need to ask about Services',
   'Custom ERP Estimate',
   'Android & iOS App Cost',
   'WordPress / Shopify Store',
   'Odoo ERP Setup',
   'AI & n8n Automation',
-  'Cloud & Maintenance',
-  'Pricing & Timeline',
 ];
 
 const QUICK_PROMPTS_AR = [
+  'أرغب بالسؤال عن المنتجات',
+  'أرغب بالسؤال عن الخدمات',
   'تقدير تكلفة نظام ERP',
   'تكلفة تطبيق Android و iOS',
   'متجر WordPress أو Shopify',
   'إعداد وتخصيص Odoo',
   'أتمتة الذكاء الاصطناعي و n8n',
-  'السحابة والصيانة',
-  'الأسعار والجدول الزمني',
 ];
 
 export const ChatWidget: React.FC = () => {
@@ -70,6 +71,7 @@ export const ChatWidget: React.FC = () => {
   const [isThinking, setIsThinking] = useState(false);
   const [agentTypingName, setAgentTypingName] = useState<string | null>(null);
   const [session, setSession] = useState<ChatSession | null>(null);
+  const [dynamicPrompts, setDynamicPrompts] = useState<string[]>([]);
   const lastTypingSentRef = useRef<number>(0);
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
@@ -85,6 +87,27 @@ export const ChatWidget: React.FC = () => {
         setSession(null);
         return;
       }
+      const savedReloadStatus = sessionStorage.getItem('codesnstack_last_reload_status');
+      if (savedReloadStatus) {
+        sessionStorage.removeItem('codesnstack_last_reload_status');
+        const restoredSession = {
+          ...active,
+          status: savedReloadStatus as ChatSession['status'],
+        };
+        const all = getChatSessions().map((s) => (s.id === restoredSession.id ? restoredSession : s));
+        try {
+          localStorage.setItem('codesnstack_chat_sessions_v1', JSON.stringify(all));
+        } catch {
+          // Ignore storage errors
+        }
+        void fetch('/api/chat', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session: restoredSession }),
+        }).catch(() => {});
+        setSession(restoredSession);
+        return;
+      }
       const latest = getChatSessions().find((s) => s.id === active.id) || active;
       setSession(latest);
     };
@@ -98,30 +121,6 @@ export const ChatWidget: React.FC = () => {
         sendResolveBeacon(active.id);
       }
     };
-
-    // If the user simply refreshed (sessionStorage survived), restore the pre-reload active status
-    // both locally and on the server so the chat stays active seamlessly.
-    const savedReloadStatus = sessionStorage.getItem('codesnstack_last_reload_status');
-    const activeAfterLoad = getActiveVisitorSession();
-    if (savedReloadStatus && activeAfterLoad) {
-      sessionStorage.removeItem('codesnstack_last_reload_status');
-      const restoredSession = {
-        ...activeAfterLoad,
-        status: savedReloadStatus as ChatSession['status'],
-      };
-      setSession(restoredSession);
-      const all = getChatSessions().map((s) => (s.id === restoredSession.id ? restoredSession : s));
-      try {
-        localStorage.setItem('codesnstack_chat_sessions_v1', JSON.stringify(all));
-      } catch {
-        // Ignore storage errors
-      }
-      void fetch('/api/chat', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session: restoredSession }),
-      }).catch(() => {});
-    }
 
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener(CHAT_UPDATED_EVENT, sync);
@@ -171,7 +170,12 @@ export const ChatWidget: React.FC = () => {
     setIsThinking(true);
     try {
       const updated = await askAiAgent(session.id, value, language);
-      if (updated) setSession(updated);
+      if (updated) {
+        setSession(updated);
+        void fetchCustomerSuggestions(updated, language).then((next) => {
+          if (next.length > 0) setDynamicPrompts(next);
+        });
+      }
     } finally {
       setIsThinking(false);
     }
@@ -194,7 +198,7 @@ export const ChatWidget: React.FC = () => {
       setLeadError(
         language === 'ar'
           ? 'يرجى إدخال الاسم ورقم الهاتف والبريد الإلكتروني بشكل صحيح.'
-          : 'Please enter your name, phone/WhatsApp number, and a valid email.'
+          : 'Please enter your name, phone number, and a valid email.'
       );
       return;
     }
@@ -215,7 +219,11 @@ export const ChatWidget: React.FC = () => {
   const needsRegistration = !session || (!session.visitorEmail && !session.visitorPhone);
   const isHumanMode =
     session?.status === 'human_requested' || session?.status === 'human_active';
-  const prompts = language === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
+  const starterPrompts = language === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
+  const prompts =
+    session && session.messages.length > 1 && dynamicPrompts.length > 0
+      ? dynamicPrompts
+      : starterPrompts;
   const sidePos = language === 'ar' ? 'left-4 sm:left-6' : 'right-4 sm:right-6';
 
   return (
@@ -266,17 +274,6 @@ export const ChatWidget: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <a
-                href={buildWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Connect on WhatsApp"
-                title="Connect on WhatsApp"
-                className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-bold inline-flex items-center gap-1 transition-colors"
-              >
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -300,8 +297,8 @@ export const ChatWidget: React.FC = () => {
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 {language === 'ar'
-                  ? 'أدخل بياناتك الأساسية لكي يتمكن فريقنا من الرد عليك هنا أو عبر واتساب والبريد الإلكتروني.'
-                  : 'Enter your basic details so our AI & human specialists can assist and follow up via WhatsApp or email.'}
+                  ? 'أدخل بياناتك الأساسية لكي يتمكن فريقنا من الرد عليك هنا أو التواصل معك عبر خط المساعدة والبريد الإلكتروني.'
+                  : 'Enter your basic details so our AI & human specialists can assist you here or follow up via our helpline or email.'}
               </p>
               {leadError && (
                 <div className="text-[11px] text-red-600 dark:text-red-400 font-semibold">
@@ -324,14 +321,14 @@ export const ChatWidget: React.FC = () => {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {language === 'ar' ? 'رقم الهاتف / واتساب' : 'Phone / WhatsApp Number'}
+                  {language === 'ar' ? 'رقم الهاتف' : 'Phone Number'}
                 </label>
                 <input
                   type="tel"
                   required
                   value={leadPhone}
                   onChange={(e) => setLeadPhone(e.target.value)}
-                  placeholder="+968 7419 8879"
+                  placeholder="+1 / +44 / +971 / +968 ..."
                   aria-label="Chat Visitor Phone"
                   className="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
                 />

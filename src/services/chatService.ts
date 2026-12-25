@@ -141,7 +141,7 @@ export function recordBotFeedback(sessionId: string, messageId: string, rating: 
 export const DEFAULT_BOT_TRAINING = `You are the official AI Solutions Architect & Client Concierge for CodesNStack.
 Services: Custom ERPs, Websites, Web Apps, Android (Kotlin) & iOS (Swift/Flutter) Mobile Apps, plus WordPress, Shopify & Odoo platforms.
 Markets: USA, UK, Germany, UAE, Oman, Pakistan.
-WhatsApp / Phone: +968 7419 8879.
+Contact: Invite visitors to connect using our helpline (do NOT share raw phone numbers or WhatsApp links inside chat).
 Always answer the user's specific question directly and concisely. Route to a human agent whenever requested.`;
 
 export function getBotTrainingPrompt(): string {
@@ -555,16 +555,16 @@ export async function askAiAgent(
       text:
         replyText ||
         (language === 'ar'
-          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
-          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)'),
+          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو يمكنك التواصل عبر خط المساعدة الخاص بنا.'
+          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. You can also connect using our helpline.'),
       timestamp: nowIso(),
     });
   } else {
     const rawReply =
       replyText ||
       (language === 'ar'
-        ? `بخصوص "${text.trim()}": يسعد فريق CodesNStack بمساعدتك. يرجى تزويدنا بتفاصيل أكثر أو التواصل عبر واتساب (+968 7419 8879) أو طلب موظف بشري.`
-        : `Regarding "${text.trim()}": CodesNStack can help scope the right Custom Code or WordPress / Shopify / Odoo solution. Share a bit more detail, or click "Real Human Agent" / WhatsApp (+968 7419 8879).`);
+        ? `بخصوص "${text.trim()}": يسعد فريق CodesNStack بمساعدتك. يرجى تزويدنا بتفاصيل أكثر أو التواصل عبر خط المساعدة الخاص بنا أو طلب موظف بشري.`
+        : `Regarding "${text.trim()}": CodesNStack can help scope the right Custom Code or WordPress / Shopify / Odoo solution. Share a bit more detail, ask for a real human agent, or connect using our helpline.`);
 
     const prefixedReply = isHumanQueue
       ? language === 'ar'
@@ -603,8 +603,8 @@ export function requestHumanHandoff(sessionId: string, language: 'en' | 'ar'): C
       senderName: 'System',
       text:
         language === 'ar'
-          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو تواصل فوراً عبر واتساب (+968 7419 8879).'
-          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. (Or connect instantly on WhatsApp: +968 7419 8879)',
+          ? 'فريق خدمة العملاء مشغول قليلاً حالياً — يرجى الانتظار وسيرد عليك أحد مختصينا قريباً، أو يمكنك التواصل عبر خط المساعدة الخاص بنا.'
+          : 'Our customer care team is a little busy right now—please hold on, one of our human agents will answer you shortly. You can also connect using our helpline.',
       timestamp: nowIso(),
     });
     session.updatedAt = nowIso();
@@ -718,6 +718,44 @@ export function updateChatSessionStatus(
   return session;
 }
 
+export async function fetchCustomerSuggestions(
+  session: ChatSession,
+  language: 'en' | 'ar'
+): Promise<string[]> {
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'suggest_replies',
+        audience: 'customer',
+        language,
+        visitorName: session.visitorName,
+        messages: session.messages,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.suggestions) && data.suggestions.length > 0) {
+        return data.suggestions.filter((s: unknown) => typeof s === 'string' && s.trim());
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return language === 'ar'
+    ? [
+        'كم التكلفة والمدة التقديرية؟',
+        'هل يوجد عرض حي للنظام؟',
+        'ما التقنيات المناسبة لمشروعي؟',
+      ]
+    : [
+        'What is the estimated cost & timeline?',
+        'Can I see a live demo?',
+        'Which tech stack do you recommend?',
+      ];
+}
+
 export async function fetchAiSuggestedReplies(
   session: ChatSession,
   agentName: string
@@ -745,6 +783,6 @@ export async function fetchAiSuggestedReplies(
   return [
     `Hello ${session.visitorName || 'there'}, ${agentName} here. Could you share your target timeline?`,
     'We can scope this as Custom Code or WordPress / Shopify / Odoo based on your budget.',
-    'Would you like a quick WhatsApp call (+968 7419 8879) to finalize scope and estimate?',
+    'For immediate assistance, feel free to connect using our helpline.',
   ];
 }
