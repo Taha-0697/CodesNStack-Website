@@ -1,0 +1,273 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const docsDir = path.join(root, 'docs');
+const mdPath = path.join(docsDir, 'social-daily-posts.md');
+const jsonPath = path.join(docsDir, 'social-daily-posts.json');
+const today = new Date().toISOString().slice(0, 10);
+
+const SOCIAL_PROMPT = `You are the senior brand strategist for CodesNStack (https://codesnstack.com) — a top-tier full-service software house.
+Services: SaaS-based solutions, Custom & Low-Code ERPs (including Odoo & customizations), Mobile Apps (Android Kotlin, iOS Swift, Flutter), Web Apps & Websites (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel), AI Chatbots & LLM Integrations, Server Management & Cloud, WordPress, and Shopify.
+Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
+
+Create today's (${today}) software consultation social media posts as STRICT JSON (no markdown fences) with this exact shape:
+{
+  "theme": "Short campaign theme",
+  "linkedin": "Professional B2B LinkedIn post (120-180 words) with clear ROI/consultation takeaway and 3-5 hashtags",
+  "instagram": "Punchy visual Instagram caption (60-110 words) with consultation CTA (link in bio) and 6-8 hashtags",
+  "facebook": "Friendly, conversion-focused Facebook post (80-130 words) inviting businesses to book a free software consultation and 3-5 hashtags"
+}
+Do NOT include raw phone numbers or WhatsApp links in the copy; point readers to https://codesnstack.com or our official helpline.`;
+
+async function fetchWithTimeout(url, init, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function generateDailyPosts() {
+  const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
+  const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+
+  const tryParseJson = (raw) => {
+    const cleaned = String(raw || '')
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    const parsed = JSON.parse(cleaned);
+    if (parsed.linkedin && parsed.instagram && parsed.facebook) return parsed;
+    return null;
+  };
+
+  if (openaiKey) {
+    try {
+      const res = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openaiKey}` },
+        body: JSON.stringify({
+          model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+          messages: [{ role: 'user', content: SOCIAL_PROMPT }],
+          temperature: 0.65,
+          max_tokens: 900,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
+        if (parsed) return { provider: 'openai', ...parsed };
+      }
+    } catch {
+      // Fall through to next provider
+    }
+  }
+
+  if (openrouterKey) {
+    try {
+      const res = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openrouterKey}` },
+        body: JSON.stringify({
+          model: process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
+          messages: [{ role: 'user', content: SOCIAL_PROMPT }],
+          temperature: 0.65,
+          max_tokens: 900,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
+        if (parsed) return { provider: 'openrouter', ...parsed };
+      }
+    } catch {
+      // Fall through to next provider
+    }
+  }
+
+  if (geminiKey) {
+    try {
+      const model = process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: SOCIAL_PROMPT }] }],
+          generationConfig: { temperature: 0.65, maxOutputTokens: 900 },
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = tryParseJson(json?.candidates?.[0]?.content?.parts?.[0]?.text);
+        if (parsed) return { provider: 'gemini', ...parsed };
+      }
+    } catch {
+      // Fall through to template
+    }
+  }
+
+  return {
+    provider: 'template-fallback',
+    theme: 'Custom ERP vs. Low-Code Strategy Consultation',
+    linkedin:
+      'Choosing between a Custom ERP (.NET Core / React / Laravel) and a Low-Code platform (Odoo / Shopify / WordPress) can decide how fast your business scales.\n\nAt CodesNStack, our senior architects help teams across the USA, UK, Germany, UAE, Oman, and Pakistan map workflows, calculate ROI, and launch scalable SaaS, web, mobile, and AI-powered solutions without bloat.\n\nBook a strategic software consultation at https://codesnstack.com\n\n#SoftwareConsultation #CustomERP #Odoo #AIAutomation #CodesNStack',
+    instagram:
+      'Building a new website, app, or ERP? Start with the right architecture—not guesswork.\n\nFrom Custom SaaS & Mobile Apps (iOS/Android) to WordPress, Shopify, Odoo & AI Chatbots, CodesNStack turns ideas into scalable digital products.\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #SoftwareDevelopment #MobileApps #WebDevelopment #OdooERP #Shopify #WordPress #AIChatbot',
+    facebook:
+      'Thinking about launching a custom ERP, web app, mobile app (Android/iOS), or upgrading your WordPress/Shopify/Odoo store?\n\nOur senior engineering team at CodesNStack offers tailored software consultations for businesses in the USA, UK, Germany, UAE, Oman, and Pakistan—covering SaaS, AI automation, cloud management, and full-stack delivery.\n\nVisit https://codesnstack.com to start your consultation today!\n\n#CodesNStack #SoftwareConsultation #ERP #WebApps #MobileApps',
+  };
+}
+
+async function publishToFacebook(message) {
+  const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
+  const token = (process.env.FACEBOOK_PAGE_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
+  if (!pageId || !token) return { status: 'skipped', reason: 'Missing FACEBOOK_PAGE_ID or META_SYSTEM_USER_TOKEN' };
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(pageId)}/feed`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, access_token: token }),
+      }
+    );
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { status: 'failed', reason: json?.error?.message || `HTTP ${res.status}` };
+    return { status: 'published', id: json.id };
+  } catch (err) {
+    return { status: 'failed', reason: err?.message || 'Network error' };
+  }
+}
+
+async function publishToInstagram(caption) {
+  const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
+  let igId = (process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || '').trim();
+  const token = (process.env.INSTAGRAM_ACCESS_TOKEN || process.env.FACEBOOK_PAGE_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
+  const imageUrl = (process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
+
+  if (!token || !imageUrl) {
+    return { status: 'skipped', reason: 'Missing META_SYSTEM_USER_TOKEN or public SOCIAL_DEFAULT_IMAGE_URL (required by Instagram API)' };
+  }
+
+  try {
+    if (!igId && pageId) {
+      const lookup = await fetchWithTimeout(
+        `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(pageId)}?fields=instagram_business_account&access_token=${encodeURIComponent(token)}`
+      );
+      if (lookup.ok) {
+        const lj = await lookup.json();
+        igId = String(lj?.instagram_business_account?.id || '').trim();
+      }
+    }
+    if (!igId) return { status: 'skipped', reason: 'Could not resolve INSTAGRAM_BUSINESS_ACCOUNT_ID' };
+
+    const createRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(igId)}/media`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: imageUrl, caption, access_token: token }),
+      }
+    );
+    const created = await createRes.json().catch(() => ({}));
+    if (!createRes.ok || !created.id) {
+      return { status: 'failed', reason: created?.error?.message || `Media container HTTP ${createRes.status}` };
+    }
+
+    const pubRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(igId)}/media_publish`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ creation_id: created.id, access_token: token }),
+      }
+    );
+    const pub = await pubRes.json().catch(() => ({}));
+    if (!pubRes.ok) return { status: 'failed', reason: pub?.error?.message || `Publish HTTP ${pubRes.status}` };
+    return { status: 'published', id: pub.id };
+  } catch (err) {
+    return { status: 'failed', reason: err?.message || 'Network error' };
+  }
+}
+
+async function publishToLinkedIn(text) {
+  const token = (process.env.LINKEDIN_ACCESS_TOKEN || '').trim();
+  const orgUrn = (process.env.LINKEDIN_ORG_URN || '').trim();
+  if (!token || !orgUrn) {
+    return { status: 'skipped', reason: 'Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN' };
+  }
+
+  try {
+    const res = await fetchWithTimeout('https://api.linkedin.com/v2/ugcPosts', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+      body: JSON.stringify({
+        author: orgUrn,
+        lifecycleState: 'PUBLISHED',
+        specificContent: {
+          'com.linkedin.ugc.ShareContent': {
+            shareCommentary: { text },
+            shareMediaCategory: 'NONE',
+          },
+        },
+        visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' },
+      }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { status: 'failed', reason: json?.message || `HTTP ${res.status}` };
+    return { status: 'published', id: json.id };
+  } catch (err) {
+    return { status: 'failed', reason: err?.message || 'Network error' };
+  }
+}
+
+const posts = await generateDailyPosts();
+const shouldPublish = process.argv.includes('--publish') || process.env.SOCIAL_AUTO_PUBLISH === 'true';
+
+const publishResults = shouldPublish
+  ? {
+      facebook: await publishToFacebook(posts.facebook),
+      instagram: await publishToInstagram(posts.instagram),
+      linkedin: await publishToLinkedIn(posts.linkedin),
+    }
+  : {
+      facebook: { status: 'draft_only' },
+      instagram: { status: 'draft_only' },
+      linkedin: { status: 'draft_only' },
+    };
+
+const record = { date: today, ...posts, publishResults };
+fs.mkdirSync(docsDir, { recursive: true });
+fs.writeFileSync(jsonPath, JSON.stringify(record, null, 2), 'utf8');
+
+const markdown = `# CodesNStack Daily Social Posts (${today})
+
+_Theme:_ **${posts.theme}**  
+_Generated by:_ \`${posts.provider}\`
+
+## LinkedIn (${publishResults.linkedin.status})
+${posts.linkedin}
+
+## Instagram (${publishResults.instagram.status})
+${posts.instagram}
+
+## Facebook (${publishResults.facebook.status})
+${posts.facebook}
+`;
+
+fs.writeFileSync(mdPath, markdown, 'utf8');
+console.log(`Saved daily social posts to docs/social-daily-posts.md (provider: ${posts.provider})`);
+console.log('Publish status:', JSON.stringify(publishResults));

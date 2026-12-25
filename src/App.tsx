@@ -24,6 +24,7 @@ const ErpModernizationPage = React.lazy(() => import('./components/pages/ErpMode
 const CaseStudiesPage = React.lazy(() => import('./components/pages/CaseStudiesPage').then(m => ({ default: m.CaseStudiesPage })));
 const ProjectCaseStudyPage = React.lazy(() => import('./components/pages/ProjectCaseStudyPage').then(m => ({ default: m.ProjectCaseStudyPage })));
 import { TrustedByMarquee } from './components/sections/TrustedByMarquee';
+import { BrochureFlyersSection } from './components/sections/BrochureFlyersSection';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 import { SHOW_COST_ESTIMATOR } from './config/features';
@@ -323,6 +324,12 @@ const MainApp: React.FC = () => {
                     )}
                   </ErrorBoundary>
                   <TechStack />
+                  <BrochureFlyersSection
+                    onOpenConsultation={() => {
+                      const el = document.getElementById('contact');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                  />
                   <WhyChooseUs />
                   <GoogleReviewsSection />
                   <Contact />

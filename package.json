@@ -17,7 +17,8 @@
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:all": "playwright test",
     "seo:audit": "node scripts/seo-audit.mjs",
-    "seo:ai": "node scripts/seo-ai-daily.mjs"
+    "seo:ai": "node scripts/seo-ai-daily.mjs",
+    "social:daily": "node scripts/social-daily.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1171.0",
