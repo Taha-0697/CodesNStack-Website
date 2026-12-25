@@ -29,6 +29,12 @@ import {
 import { isChatwootConfigured, openChatwoot } from '../../utils/chatwoot';
 import { ChatMessageText } from './ChatMessageText';
 import { WhatsAppIcon } from '../common/SocialIcons';
+import {
+  COUNTRY_DIAL_OPTIONS,
+  detectLocalDialCode,
+  detectVisitorDialCode,
+  formatPhoneWithDialCode,
+} from '../../utils/countryDialCode';
 
 const QUICK_PROMPTS_EN = [
   'I need to ask about Products',
@@ -54,9 +60,11 @@ export const ChatWidget: React.FC = () => {
   const { language } = useLanguage();
   const [isOpen, setIsOpen] = useState<boolean>(() => {
     try {
-      return sessionStorage.getItem('codesnstack_chat_open') === '1';
+      const saved = sessionStorage.getItem('codesnstack_chat_open');
+      // Default OPEN once the website loads so AI greets visitors immediately
+      return saved === null ? true : saved === '1';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -74,11 +82,23 @@ export const ChatWidget: React.FC = () => {
   const [dynamicPrompts, setDynamicPrompts] = useState<string[]>([]);
   const lastTypingSentRef = useRef<number>(0);
   const [leadName, setLeadName] = useState('');
+  const [leadDialCode, setLeadDialCode] = useState<string>(() => detectLocalDialCode());
   const [leadPhone, setLeadPhone] = useState('');
   const [leadEmail, setLeadEmail] = useState('');
   const [leadError, setLeadError] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void detectVisitorDialCode().then((code) => {
+      if (!cancelled && code) setLeadDialCode(code);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -165,10 +185,19 @@ export const ChatWidget: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen]);
 
+  const needsRegistration = !session || (!session.visitorEmail && !session.visitorPhone);
+
   const handleSend = async (textToSend?: string) => {
     const value = (textToSend ?? input).trim();
-    if (!value || isThinking || !session) return;
+    if (!value || isThinking) return;
     if (!textToSend) setInput('');
+
+    // If visitor asks a question before registering, save it and show the details form first
+    if (needsRegistration || !session) {
+      setPendingQuestion(value);
+      return;
+    }
+
     setIsThinking(true);
     try {
       const updated = await askAiAgent(session.id, value, language);
@@ -206,19 +235,35 @@ export const ChatWidget: React.FC = () => {
     }
     setIsStarting(true);
     try {
+      const normalizedPhone = formatPhoneWithDialCode(leadDialCode, leadPhone);
       const created = await startLiveChatSession({
         name: leadName,
-        phone: leadPhone,
+        phone: normalizedPhone,
         email: leadEmail,
         language,
       });
       setSession(created);
+      const firstQ = pendingQuestion;
+      setPendingQuestion(null);
+      if (firstQ) {
+        setIsThinking(true);
+        try {
+          const answered = await askAiAgent(created.id, firstQ, language);
+          if (answered) {
+            setSession(answered);
+            void fetchCustomerSuggestions(answered, language).then((next) => {
+              if (next.length > 0) setDynamicPrompts(next);
+            });
+          }
+        } finally {
+          setIsThinking(false);
+        }
+      }
     } finally {
       setIsStarting(false);
     }
   };
 
-  const needsRegistration = !session || (!session.visitorEmail && !session.visitorPhone);
   const isHumanMode =
     session?.status === 'human_requested' || session?.status === 'human_active';
   const starterPrompts = language === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
@@ -287,20 +332,23 @@ export const ChatWidget: React.FC = () => {
             </div>
           </div>
 
-          {needsRegistration ? (
+          {needsRegistration && pendingQuestion ? (
             <form
               onSubmit={handleStartLiveChat}
               className="p-4 space-y-3 bg-slate-50 dark:bg-dark-950/90"
             >
               <div className="text-xs font-bold text-slate-900 dark:text-white">
                 {language === 'ar'
-                  ? 'ابدأ محادثة مباشرة مع فريقنا'
-                  : 'Start a Live Chat with CodesNStack'}
+                  ? 'أدخل بياناتك لإكمال المحادثة'
+                  : 'Quick Details to Answer Your Question'}
+              </div>
+              <div className="text-[11px] px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800/60">
+                &ldquo;{pendingQuestion}&rdquo;
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 {language === 'ar'
-                  ? 'أدخل بياناتك الأساسية لكي يتمكن فريقنا من الرد عليك هنا أو التواصل معك عبر خط المساعدة والبريد الإلكتروني.'
-                  : 'Enter your basic details so our AI & human specialists can assist you here or follow up via our helpline or email.'}
+                  ? 'أدخل اسمك ورقم هاتفك وبريدك الإلكتروني لنبدأ المحادثة مباشرة.'
+                  : 'Enter your name, email, and phone number so our AI & human specialists can reply and follow up via our helpline or email.'}
               </p>
               {leadError && (
                 <div className="text-[11px] text-red-600 dark:text-red-400 font-semibold">
@@ -325,15 +373,29 @@ export const ChatWidget: React.FC = () => {
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {language === 'ar' ? 'رقم الهاتف' : 'Phone Number'}
                 </label>
-                <input
-                  type="tel"
-                  required
-                  value={leadPhone}
-                  onChange={(e) => setLeadPhone(e.target.value)}
-                  placeholder="+1 / +44 / +971 / +968 ..."
-                  aria-label="Chat Visitor Phone"
-                  className="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
-                />
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={leadDialCode}
+                    onChange={(e) => setLeadDialCode(e.target.value)}
+                    aria-label="Country Dial Code"
+                    className="text-xs px-2 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 shrink-0"
+                  >
+                    {COUNTRY_DIAL_OPTIONS.map((c) => (
+                      <option key={`${c.iso}-${c.code}`} value={c.code}>
+                        {c.iso} {c.code}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="tel"
+                    required
+                    value={leadPhone}
+                    onChange={(e) => setLeadPhone(e.target.value)}
+                    placeholder="94122731"
+                    aria-label="Chat Visitor Phone"
+                    className="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -363,6 +425,58 @@ export const ChatWidget: React.FC = () => {
                     : 'Start Live Chat'}
               </button>
             </form>
+          ) : needsRegistration ? (
+            <>
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 dark:bg-dark-950/90 min-h-[180px] max-h-[260px]">
+                <div className="flex flex-col items-start">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5 px-1">
+                    CodesNStack AI
+                  </span>
+                  <div className="max-w-[90%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
+                    {language === 'ar'
+                      ? 'مرحباً بك في CodesNStack! كيف يمكننا مساعدتك اليوم؟ اسأل عن منتجاتنا أو خدماتنا أو اطلب تقدير تكلفة.'
+                      : 'Welcome to CodesNStack! How can we help you today? Ask about our products, services, or request a project estimate.'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-3 py-2 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+                {starterPrompts.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => handleSend(p)}
+                    className="text-[10px] font-semibold px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleSend();
+                }}
+                className="p-2.5 bg-white dark:bg-dark-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={language === 'ar' ? 'كيف يمكننا مساعدتك؟' : 'How can we help you?'}
+                  aria-label={language === 'ar' ? 'رسالة الدردشة' : 'Chat message'}
+                  className="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="submit"
+                  aria-label={language === 'ar' ? 'إرسال' : 'Send message'}
+                  className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer shrink-0"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            </>
           ) : (
             <>
               {/* Messages */}

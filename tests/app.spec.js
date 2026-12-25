@@ -204,28 +204,31 @@ test.describe('CodesNStack Full App E2E', () => {
     const waLink = page.locator('a[href^="https://wa.me/96874198879"]').first();
     await expect(waLink).toBeVisible();
 
-    // Open Chat with Us dialog and submit basic lead info (Name, Phone, Email)
-    await page.getByRole('button', { name: /Chat with Us/i }).click();
+    // Chat with Us opens by default on load and greets the visitor
     const dialog = page.getByRole('dialog', { name: /CodesNStack Live Chat/i });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/How can we help you today\?/i)).toBeVisible();
 
+    // Ask a question first -> triggers Name/Email/Phone form
+    const starterInput = dialog.getByRole('textbox', { name: /Chat message/i });
+    await starterInput.fill('Do you build Shopify and WordPress websites?');
+    await dialog.getByRole('button', { name: /Send message/i }).click();
+
+    await expect(dialog.getByText(/Quick Details to Answer Your Question/i)).toBeVisible();
     await dialog.getByRole('textbox', { name: /Chat Visitor Name/i }).fill('Zaid Al-Lawati');
-    await dialog.getByRole('textbox', { name: /Chat Visitor Phone/i }).fill('+96891234567');
+    await dialog.getByRole('textbox', { name: /Chat Visitor Phone/i }).fill('91234567');
     await dialog.getByRole('textbox', { name: /Chat Visitor Email/i }).fill('zaid@omanenterprise.om');
     await dialog.getByRole('button', { name: /Start Live Chat/i }).click();
 
-    // Ask AI Bot a query
-    const input = dialog.getByRole('textbox', { name: /Chat message/i });
-    await input.fill('Do you build Shopify and WordPress websites?');
-    await dialog.getByRole('button', { name: /Send message/i }).click();
-
+    // Pending question is automatically answered after registration
     await expect(dialog.getByText(/AI Agent answer for: Do you build Shopify and WordPress websites\?/i)).toBeVisible();
 
     // Request real human agent handoff
+    const input = dialog.getByRole('textbox', { name: /Chat message/i });
     await input.fill('I want to speak with a real human agent');
     await dialog.getByRole('button', { name: /Send message/i }).click();
 
-    await expect(dialog.getByText(/Transferring you to a real human agent/i)).toBeVisible();
+    await expect(dialog.getByText(/customer care team is a little busy/i)).toBeVisible();
     await expect(dialog.getByText(/Waiting for Human Agent/i)).toBeVisible();
   });
 
