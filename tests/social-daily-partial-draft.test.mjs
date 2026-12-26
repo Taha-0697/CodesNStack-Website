@@ -76,3 +76,39 @@ test('preserves all manual drafts when image API credits are exhausted', () => {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
 });
+
+test('writes a failure report when every copy provider is unavailable', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'social-daily-providers-'));
+  try {
+    const mockBin = path.join(temporaryRoot, 'mock-bin');
+    fs.mkdirSync(mockBin);
+    fs.writeFileSync(path.join(mockBin, 'convert'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+
+    const result = spawnSync(
+      process.execPath,
+      ['--import', mockPath, scriptPath],
+      {
+        cwd: temporaryRoot,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          OPENAI_API_KEY: 'test-image-key',
+          OPENROUTER_API_KEY: 'test-copy-key',
+          GEMINI_API_KEY: 'test-gemini-key',
+          SOCIAL_MOCK_TEXT_FAILURE: 'true',
+          PATH: `${mockBin}${path.delimiter}${process.env.PATH}`,
+        },
+      }
+    );
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /OpenAI: HTTP 503; OpenRouter: HTTP 503; Gemini: HTTP 503/);
+    const failure = JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'docs', 'social-daily-posts.json'), 'utf8'));
+    assert.equal(failure.status, 'generation_failed');
+    assert.match(failure.note, /No captions were generated/);
+    assert.equal(findFiles(path.join(temporaryRoot, 'social-media'), /^post-.*\.json$/).length, 0);
+    assert.equal(findFiles(path.join(temporaryRoot, 'docs', 'social-daily-posts'), /\.json$/).length, 1);
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});

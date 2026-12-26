@@ -266,6 +266,8 @@ async function generateDailyPosts() {
   const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
   const socialPrompt = buildSocialPrompt(await fetchWebsiteBrief());
+  const providerFailures = [];
+  const requestFailure = (error) => error?.name === 'AbortError' ? 'request timed out' : 'request failed';
   const bannedPhrases = [
     /in today['’]?s fast-paced digital world/i,
     /unlock the power of/i,
@@ -337,10 +339,15 @@ async function generateDailyPosts() {
         const json = await res.json();
         const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
         if (parsed) return { provider: 'openai', pillar: targetPillar, ...parsed };
+        providerFailures.push('OpenAI: response did not pass campaign validation');
+      } else {
+        providerFailures.push(`OpenAI: HTTP ${res.status}`);
       }
-    } catch {
-      // Fall through to next provider
+    } catch (error) {
+      providerFailures.push(`OpenAI: ${requestFailure(error)}`);
     }
+  } else {
+    providerFailures.push('OpenAI: key not configured');
   }
 
   if (openrouterKey) {
@@ -362,10 +369,15 @@ async function generateDailyPosts() {
         const json = await res.json();
         const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
         if (parsed) return { provider: 'openrouter', pillar: targetPillar, ...parsed };
+        providerFailures.push('OpenRouter: response did not pass campaign validation');
+      } else {
+        providerFailures.push(`OpenRouter: HTTP ${res.status}`);
       }
-    } catch {
-      // Fall through to next provider
+    } catch (error) {
+      providerFailures.push(`OpenRouter: ${requestFailure(error)}`);
     }
+  } else {
+    providerFailures.push('OpenRouter: key not configured');
   }
 
   if (geminiKey) {
@@ -385,13 +397,20 @@ async function generateDailyPosts() {
         const json = await res.json();
         const parsed = tryParseJson(json?.candidates?.[0]?.content?.parts?.[0]?.text);
         if (parsed) return { provider: 'gemini', pillar: targetPillar, ...parsed };
+        providerFailures.push('Gemini: response did not pass campaign validation');
+      } else {
+        providerFailures.push(`Gemini: HTTP ${res.status}`);
       }
-    } catch {
-      // Fall through to rotating template pool
+    } catch (error) {
+      providerFailures.push(`Gemini: ${requestFailure(error)}`);
     }
+  } else {
+    providerFailures.push('Gemini: key not configured');
   }
 
-  throw new Error('AI providers did not return valid, distinct copy and six complete visual briefs; refusing to save generic template content.');
+  throw new Error(
+    `AI providers did not return valid, distinct copy and six complete visual briefs; refusing to save generic template content. ${providerFailures.join('; ')}`
+  );
 }
 
 async function publishToFacebook(message) {
@@ -510,7 +529,26 @@ if (!openaiImageKey) {
 }
 ensureImageMagickAvailable();
 
-const posts = await generateDailyPosts();
+let posts;
+try {
+  posts = await generateDailyPosts();
+} catch (error) {
+  const failure = {
+    date: today,
+    generatedAt: now.toISOString(),
+    runKey,
+    status: 'generation_failed',
+    error: error?.message || 'Social content generation failed.',
+    note: 'No captions were generated. Review this report and create copy manually before publishing.',
+  };
+  fs.mkdirSync(archiveDir, { recursive: true });
+  const failureMarkdown = `# CodesNStack Social Campaign — Generation Failed (${today} · ${runTimestamp})\n\n${failure.note}\n\n**Reason:** ${failure.error}\n`;
+  fs.writeFileSync(path.join(archiveDir, `${runKey}.json`), JSON.stringify(failure, null, 2), 'utf8');
+  fs.writeFileSync(path.join(archiveDir, `${runKey}.md`), failureMarkdown, 'utf8');
+  fs.writeFileSync(jsonPath, JSON.stringify(failure, null, 2), 'utf8');
+  fs.writeFileSync(mdPath, failureMarkdown, 'utf8');
+  throw error;
+}
 const shouldPublish = process.env.SOCIAL_DRY_RUN !== 'true' &&
   (process.argv.includes('--publish') || process.env.SOCIAL_AUTO_PUBLISH === 'true');
 const canAutoPublish = shouldPublish;

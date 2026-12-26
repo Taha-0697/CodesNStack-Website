@@ -48,6 +48,15 @@ globalThis.fetch = async (input) => {
   if (url.startsWith('https://codesnstack.com/')) {
     return new Response('<title>CodesNStack services</title><p>Software engineering and integration services for businesses.</p>', { status: 200 });
   }
+  if (process.env.SOCIAL_MOCK_TEXT_FAILURE === 'true') {
+    if (
+      url === 'https://api.openai.com/v1/chat/completions' ||
+      url === 'https://openrouter.ai/api/v1/chat/completions' ||
+      url.startsWith('https://generativelanguage.googleapis.com/')
+    ) {
+      return new Response('{}', { status: 503 });
+    }
+  }
   if (url === 'https://openrouter.ai/api/v1/chat/completions') {
     return new Response(JSON.stringify({
       choices: [{
