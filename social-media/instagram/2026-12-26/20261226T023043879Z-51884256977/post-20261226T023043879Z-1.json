@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T02:30:43.879Z",
+  "runKey": "20261226T023043879Z-51884256977",
+  "slot": "am",
+  "platform": "instagram",
+  "postNumber": 1,
+  "pillar": "WordPress, WooCommerce & Speed/Security Optimization for SMEs",
+  "theme": "Optimize Your WordPress for Speed and Security",
+  "keyDataPoints": [
+    "76% of consumers say website speed impacts their loyalty",
+    "WordPress websites face an average of 90 attacks per minute",
+    "Implementing regular security audits can reduce vulnerabilities significantly"
+  ],
+  "servicesCatalog": [
+    "SaaS Platforms & Multi-Tenant Web Apps",
+    "Custom ERPs & Low-Code Odoo ERP Customization",
+    "Websites & Web Apps (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel)",
+    "Mobile Apps (Android Kotlin, iOS Swift, Flutter)",
+    "E-Commerce & CMS (Shopify, WordPress, WooCommerce)",
+    "AI Chatbots, LLM Integrations, RAG & n8n Workflow Automation",
+    "UI/UX Design, Figma Prototypes & Dashboard Redesigns",
+    "Cloud, DevOps, CI/CD & Managed Server Administration",
+    "API & Payment Integrations (Stripe, WhatsApp Cloud API, Meta, CRMs)",
+    "Database Engineering, Migrations & Query Optimization",
+    "Technical SEO, Core Web Vitals & Analytics Tracking",
+    "Security Hardening, OWASP Reviews & Automated Playwright QA",
+    "MVP Builds, Dedicated Freelance Engineers & Technical Consulting"
+  ],
+  "provider": "openrouter",
+  "status": "skipped",
+  "image": "social-media/instagram/2026-12-26/20261226T023043879Z-51884256977/codesnstack-instagram-20261226T023043879Z-post-1.jpg",
+  "imageSource": "branded-fallback",
+  "caption": "Is your WordPress site slow and vulnerable? 🐢🔒 Let’s change that! At CodesNStack, we specialize in optimizing your WordPress for speed and security, ensuring your customers enjoy a seamless experience without worrying about cyber threats. 🌐✨ Start your journey to a faster, safer website today! #WordPressOptimization #SpeedAndSecurity"
+}
