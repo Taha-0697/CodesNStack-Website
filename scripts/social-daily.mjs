@@ -271,21 +271,110 @@ ${posts.facebook}
 
 fs.writeFileSync(mdPath, markdown, 'utf8');
 
-// Save platform-specific ready-to-post folders under social-media/<platform>/
+async function generatePlatformImage(platform, theme, outPath, fallbackPath) {
+  const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
+  const size = platform === 'instagram' ? '1024x1024' : '1536x1024';
+  const prompt = [
+    `Modern dark-mode SaaS promotional banner for CodesNStack ("SOFTWARE SERVICES") for ${platform.toUpperCase()}.`,
+    `Theme: ${theme}.`,
+    'Color palette: deep Obsidian Navy #060913 background, subtle Indigo #4F46E5 and Cyan #06B6D4 glowing accents, Emerald #10B981 highlight.',
+    'Style: crisp executive B2B design, minimalist isometric 3D glass layers inspired by stacked code blocks, high contrast, generous negative space, no tiny unreadable text.',
+  ].join(' ');
+
+  if (openaiKey && process.env.SOCIAL_GENERATE_IMAGES !== 'false') {
+    try {
+      const res = await fetchWithTimeout(
+        'https://api.openai.com/v1/images/generations',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${openaiKey}`,
+          },
+          body: JSON.stringify({
+            model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
+            prompt,
+            size,
+            n: 1,
+          }),
+        },
+        45000
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const b64 = json?.data?.[0]?.b64_json;
+        if (b64) {
+          fs.writeFileSync(outPath, Buffer.from(b64, 'base64'));
+          return { generated: true, file: path.basename(outPath), source: 'openai' };
+        }
+        const imgUrl = json?.data?.[0]?.url;
+        if (imgUrl) {
+          const imgRes = await fetchWithTimeout(imgUrl, {}, 20000);
+          if (imgRes.ok) {
+            const arr = await imgRes.arrayBuffer();
+            fs.writeFileSync(outPath, Buffer.from(arr));
+            return { generated: true, file: path.basename(outPath), source: 'openai-url' };
+          }
+        }
+      }
+    } catch (err) {
+      console.warn(`[social-daily] Image generation skipped for ${platform}:`, err?.message || err);
+    }
+  }
+
+  if (fs.existsSync(fallbackPath)) {
+    const fallbackOut = outPath.replace(/\.png$/i, '.jpg');
+    fs.copyFileSync(fallbackPath, fallbackOut);
+    return { generated: false, file: path.basename(fallbackOut), source: 'branded-fallback' };
+  }
+  return { generated: false, file: null, source: 'none' };
+}
+
+// Save platform-specific ready-to-post folders under social-media/<platform>/<YYYY-MM-DD>/
+const mediaResults = {};
 for (const platform of ['linkedin', 'instagram', 'facebook']) {
   const pDir = path.join(root, 'social-media', platform);
-  fs.mkdirSync(pDir, { recursive: true });
+  const dateDir = path.join(pDir, today);
+  fs.mkdirSync(dateDir, { recursive: true });
+
+  const fallbackImg = path.join(pDir, `codesnstack-${platform}.jpg`);
+  const generatedImgPath = path.join(dateDir, `codesnstack-${platform}-${today}.png`);
+  const imgInfo = await generatePlatformImage(platform, posts.theme, generatedImgPath, fallbackImg);
+  mediaResults[platform] = imgInfo;
+
+  const relImagePath = imgInfo.file
+    ? `social-media/${platform}/${today}/${imgInfo.file}`
+    : `social-media/${platform}/codesnstack-${platform}.jpg`;
+
   const content = `# CodesNStack ${platform.toUpperCase()} Post (${today})
 
 _Theme:_ **${posts.theme}**  
 _Status:_ \`${publishResults[platform].status}\`  
-_Image:_ \`social-media/${platform}/codesnstack-${platform}.jpg\`
+_Image:_ \`${relImagePath}\` (${imgInfo.source})
 
 ---
 
 ${posts[platform]}
 `;
-  fs.writeFileSync(path.join(pDir, `post-${today}.md`), content, 'utf8');
+  fs.writeFileSync(path.join(dateDir, 'post.md'), content, 'utf8');
+  fs.writeFileSync(
+    path.join(dateDir, 'post.json'),
+    JSON.stringify(
+      {
+        date: today,
+        platform,
+        theme: posts.theme,
+        provider: posts.provider,
+        status: publishResults[platform].status,
+        image: relImagePath,
+        imageSource: imgInfo.source,
+        caption: posts[platform],
+      },
+      null,
+      2
+    ),
+    'utf8'
+  );
   fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
 }
 
@@ -310,7 +399,7 @@ if (waToken && waPhoneId && waAdmin) {
     posts.facebook.slice(0, 240),
     '',
     'Manual download folder:',
-    'https://github.com/Taha-0697/CodesNStack-Website/tree/main/social-media',
+    `https://github.com/Taha-0697/CodesNStack-Website/tree/main/social-media`,
   ].join('\n');
 
   try {
@@ -324,7 +413,7 @@ if (waToken && waPhoneId && waAdmin) {
         },
         body: JSON.stringify({
           messaging_product: 'whatsapp',
-          to: waAdmin,
+          to: `+${waAdmin}`,
           type: 'text',
           text: { body: waText.slice(0, 3500) },
         }),
@@ -336,5 +425,6 @@ if (waToken && waPhoneId && waAdmin) {
   }
 }
 
-console.log(`Saved daily social posts to docs/social-daily-posts.md and social-media/* (provider: ${posts.provider})`);
+console.log(`Saved daily social posts to docs/social-daily-posts.md and social-media/<platform>/${today}/ (provider: ${posts.provider})`);
+console.log('Media results:', JSON.stringify(mediaResults));
 console.log('Publish status:', JSON.stringify(publishResults));
