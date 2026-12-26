@@ -54,10 +54,15 @@ jobs:
         run: npm run social:daily
 
       - name: Commit daily social-media drafts to repo
+        if: always()
         run: |
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
-          git add social-media/ docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-posts/
+          for path in social-media docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-posts; do
+            if [ -e "$path" ]; then
+              git add -A -- "$path"
+            fi
+          done
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -77,9 +82,11 @@ jobs:
           done
 
       - name: Upload Daily Social Posts Artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: social-daily-posts-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
           path: |
             docs/social-daily-posts.md
             docs/social-daily-posts.json
