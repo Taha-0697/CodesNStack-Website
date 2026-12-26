@@ -130,7 +130,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   // Verify server-side HTTP-only session cookie on mount so client sessionStorage cannot be forged
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/me')
+    fetch('/api/auth/me', { credentials: 'include' })
       .then((res) => {
         if (!active) return;
         if (res.status === 401) {
@@ -312,6 +312,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
 
@@ -385,7 +386,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   const handleLogout = () => {
     setCurrentUser(null);
     sessionStorage.removeItem('codesnstack_active_user');
-    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
   };
 
   // Helper to check user permissions
@@ -453,6 +454,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
       const res = await fetch('/api/projects/capture-screenshot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ url: target }),
       });
       const data = await res.json();
