@@ -1,5 +1,9 @@
 name: Playwright Tests
 on:
+  schedule:
+    # Runs every 12 hours at 00:00 and 12:00 UTC
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
   push:
     branches: [ main, master ]
   pull_request:
@@ -27,3 +31,16 @@ jobs:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+
+    - name: Report failure on WhatsApp
+      if: failure()
+      env:
+        WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+        META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+        WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+        WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+        META_GRAPH_VERSION: 'v20.0'
+        ALERT_TITLE: 'Playwright E2E Failed'
+        ALERT_DETAILS: 'One or more Chromium E2E tests failed in Playwright Tests workflow.'
+        ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+      run: node scripts/notify-whatsapp.mjs

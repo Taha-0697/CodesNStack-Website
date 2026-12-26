@@ -5,19 +5,107 @@ const root = process.cwd();
 const docsDir = path.join(root, 'docs');
 const mdPath = path.join(docsDir, 'social-daily-posts.md');
 const jsonPath = path.join(docsDir, 'social-daily-posts.json');
-const today = new Date().toISOString().slice(0, 10);
+const now = new Date();
+const today = now.toISOString().slice(0, 10);
+const slot = now.getUTCHours() < 12 ? 'am' : 'pm';
 
-const SOCIAL_PROMPT = `You are the senior brand strategist for CodesNStack (https://codesnstack.com) — a top-tier full-service software house.
+const CONTENT_PILLARS = [
+  'Custom ERP vs. Off-the-Shelf SaaS ROI (manufacturing, logistics, retail)',
+  'Odoo ERP Implementation, Custom Modules & Inventory Automation',
+  'Mobile App Engineering (Android Kotlin, iOS Swift & Cross-Platform Flutter)',
+  'AI Chatbots, LLM Integrations, RAG Knowledge Bases & 24/7 Lead Qualification',
+  'n8n & Business Workflow Automation (CRM, WhatsApp, Email, Billing Sync)',
+  'Next.js & React.js High-Speed Web Apps Built for SEO & Conversion',
+  '.NET Core MVC, Microservices & Enterprise REST/GraphQL APIs',
+  'PHP / Laravel Custom Portals, CRMs, LMS & Multi-Vendor Marketplaces',
+  'WordPress, WooCommerce & Speed/Security Optimization for SMEs',
+  'Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth',
+  'Cloud Architecture, AWS/Azure/Vercel DevOps, CI/CD & Server Management',
+  'UI/UX Design Systems, Figma Prototypes & High-Converting Landing Pages',
+  'Database Architecture, PostgreSQL/MSSQL Tuning & Zero-Downtime Migrations',
+  'Technical SEO, Core Web Vitals, Schema/JSON-LD & Analytics Setup',
+  'Application Security Hardening, OWASP Audits, RBAC & Backup Strategy',
+  'MVP Prototyping, Dedicated Freelance Teams & Fractional CTO Advisory',
+  'Third-Party Integrations (Stripe, PayPal, WhatsApp API, Meta, HubSpot, ERPs)',
+  'Automated QA, Unit Testing & Playwright E2E Reliability Engineering',
+];
+
+const FULL_SERVICES_CATALOG = [
+  'SaaS Platforms & Multi-Tenant Web Apps',
+  'Custom ERPs & Low-Code Odoo ERP Customization',
+  'Websites & Web Apps (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel)',
+  'Mobile Apps (Android Kotlin, iOS Swift, Flutter)',
+  'E-Commerce & CMS (Shopify, WordPress, WooCommerce)',
+  'AI Chatbots, LLM Integrations, RAG & n8n Workflow Automation',
+  'UI/UX Design, Figma Prototypes & Dashboard Redesigns',
+  'Cloud, DevOps, CI/CD & Managed Server Administration',
+  'API & Payment Integrations (Stripe, WhatsApp Cloud API, Meta, CRMs)',
+  'Database Engineering, Migrations & Query Optimization',
+  'Technical SEO, Core Web Vitals & Analytics Tracking',
+  'Security Hardening, OWASP Reviews & Automated Playwright QA',
+  'MVP Builds, Dedicated Freelance Engineers & Technical Consulting',
+];
+
+function loadRecentThemes(limit = 20) {
+  const seen = new Set();
+  try {
+    if (fs.existsSync(jsonPath)) {
+      const prev = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      if (prev?.theme) seen.add(String(prev.theme).trim());
+    }
+    const liDir = path.join(root, 'social-media', 'linkedin');
+    if (fs.existsSync(liDir)) {
+      const dirs = fs
+        .readdirSync(liDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort()
+        .reverse()
+        .slice(0, limit);
+      for (const dir of dirs) {
+        const pj = path.join(liDir, dir, 'post.json');
+        if (fs.existsSync(pj)) {
+          const data = JSON.parse(fs.readFileSync(pj, 'utf8'));
+          if (data?.theme) seen.add(String(data.theme).trim());
+        }
+      }
+    }
+  } catch {
+    // Ignore unreadable history
+  }
+  return Array.from(seen).filter(Boolean).slice(0, limit);
+}
+
+const recentThemes = loadRecentThemes();
+const dayOfYear = Math.floor(
+  (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) -
+    Date.UTC(now.getUTCFullYear(), 0, 0)) /
+    86400000
+);
+const pillarIndex = (dayOfYear * 2 + (slot === 'pm' ? 1 : 0)) % CONTENT_PILLARS.length;
+const targetPillar = CONTENT_PILLARS[pillarIndex];
+
+const avoidBlock = recentThemes.length
+  ? `\nSTRICT ANTI-REPETITION RULE — DO NOT repeat or closely paraphrase any of these recent themes:\n- ${recentThemes.join('\n- ')}\n`
+  : '';
+
+const SOCIAL_PROMPT = `You are a top-tier social media director & senior brand strategist for CodesNStack (https://codesnstack.com).
 Brand Identity: Logo https://codesnstack.com/logo.svg | Tagline: "SOFTWARE SERVICES" | Colors: Obsidian Navy #060913, Indigo #4F46E5, Cyan #06B6D4, Emerald #10B981.
-Services: SaaS-based solutions, Custom & Low-Code ERPs (including Odoo & customizations), Mobile Apps (Android Kotlin, iOS Swift, Flutter), Web Apps & Websites (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel), AI Chatbots & LLM Integrations, Server Management & Cloud, WordPress, and Shopify.
+Full Services & Freelancing Capabilities:
+- ${FULL_SERVICES_CATALOG.join('\n- ')}
 Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
 
-Create today's (${today}) software consultation social media posts as STRICT JSON (no markdown fences) with this exact shape:
+TODAY'S DATE & SLOT: ${today} (${slot.toUpperCase()} UTC)
+REQUIRED CONTENT PILLAR: ${targetPillar}
+${avoidBlock}
+Write completely FRESH, scroll-stopping, data-rich posts (unique hook, practical benchmarks/numbers/checklist/timeline data, clear Problem -> Solution -> Outcome angle, zero fluff, zero recycled clichés). Never invent fake client names or fake proprietary stats—use realistic industry framing or concrete engineering specs/timelines/KPIs (e.g. LCP targets, sprint timelines, automation hours saved, checkout friction metrics).
+Return STRICT JSON (no markdown fences) with this exact shape:
 {
-  "theme": "Short campaign theme",
-  "linkedin": "Professional B2B LinkedIn post (120-180 words) with clear ROI/consultation takeaway and 3-5 hashtags",
-  "instagram": "Punchy visual Instagram caption (60-110 words) with consultation CTA (link in bio) and 6-8 hashtags",
-  "facebook": "Friendly, conversion-focused Facebook post (80-130 words) inviting businesses to book a free software consultation and 3-5 hashtags"
+  "theme": "Unique punchy campaign theme (max 10 words)",
+  "keyDataPoints": ["3 short concrete facts/metrics/KPIs to include or overlay on graphics"],
+  "linkedin": "Executive B2B LinkedIn post (140-210 words) with strong hook, 3 data-backed bullet points, full-stack/freelance capability mention, consultation CTA, and 3-5 hashtags",
+  "instagram": "Punchy visual Instagram caption (70-120 words) with engaging hook, 3 crisp bullet stats/tips, consultation CTA (link in bio), and 6-8 hashtags",
+  "facebook": "Conversational, conversion-focused Facebook post (90-150 words) with practical data/timeline insight inviting businesses to book a free consultation and 3-5 hashtags"
 }
 Do NOT include raw phone numbers or WhatsApp links in the copy; point readers to https://codesnstack.com or our official helpline.`;
 
@@ -55,14 +143,14 @@ async function generateDailyPosts() {
         body: JSON.stringify({
           model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
           messages: [{ role: 'user', content: SOCIAL_PROMPT }],
-          temperature: 0.65,
+          temperature: 0.85,
           max_tokens: 900,
         }),
       });
       if (res.ok) {
         const json = await res.json();
         const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
-        if (parsed) return { provider: 'openai', ...parsed };
+        if (parsed) return { provider: 'openai', pillar: targetPillar, ...parsed };
       }
     } catch {
       // Fall through to next provider
@@ -77,14 +165,14 @@ async function generateDailyPosts() {
         body: JSON.stringify({
           model: process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
           messages: [{ role: 'user', content: SOCIAL_PROMPT }],
-          temperature: 0.65,
+          temperature: 0.85,
           max_tokens: 900,
         }),
       });
       if (res.ok) {
         const json = await res.json();
         const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
-        if (parsed) return { provider: 'openrouter', ...parsed };
+        if (parsed) return { provider: 'openrouter', pillar: targetPillar, ...parsed };
       }
     } catch {
       // Fall through to next provider
@@ -100,28 +188,33 @@ async function generateDailyPosts() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: SOCIAL_PROMPT }] }],
-          generationConfig: { temperature: 0.65, maxOutputTokens: 900 },
+          generationConfig: { temperature: 0.85, maxOutputTokens: 900 },
         }),
       });
       if (res.ok) {
         const json = await res.json();
         const parsed = tryParseJson(json?.candidates?.[0]?.content?.parts?.[0]?.text);
-        if (parsed) return { provider: 'gemini', ...parsed };
+        if (parsed) return { provider: 'gemini', pillar: targetPillar, ...parsed };
       }
     } catch {
-      // Fall through to template
+      // Fall through to rotating template pool
     }
   }
 
+  const shortTopic = targetPillar.split('(')[0].trim();
+  const keyDataPoints = [
+    'Typical MVP scope: 4–8 weeks with weekly shippable demos',
+    'Core Web Vitals target: LCP < 2.5s for stronger search & ad conversion',
+    'Automation impact: replacing manual CRM/ERP handoffs cuts repetitive admin hours',
+  ];
   return {
-    provider: 'template-fallback',
-    theme: 'Custom ERP vs. Low-Code Strategy Consultation',
-    linkedin:
-      'Choosing between a Custom ERP (.NET Core / React / Laravel) and a Low-Code platform (Odoo / Shopify / WordPress) can decide how fast your business scales.\n\nAt CodesNStack, our senior architects help teams across the USA, UK, Germany, UAE, Oman, and Pakistan map workflows, calculate ROI, and launch scalable SaaS, web, mobile, and AI-powered solutions without bloat.\n\nBook a strategic software consultation at https://codesnstack.com\n\n#SoftwareConsultation #CustomERP #Odoo #AIAutomation #CodesNStack',
-    instagram:
-      'Building a new website, app, or ERP? Start with the right architecture—not guesswork.\n\nFrom Custom SaaS & Mobile Apps (iOS/Android) to WordPress, Shopify, Odoo & AI Chatbots, CodesNStack turns ideas into scalable digital products.\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #SoftwareDevelopment #MobileApps #WebDevelopment #OdooERP #Shopify #WordPress #AIChatbot',
-    facebook:
-      'Thinking about launching a custom ERP, web app, mobile app (Android/iOS), or upgrading your WordPress/Shopify/Odoo store?\n\nOur senior engineering team at CodesNStack offers tailored software consultations for businesses in the USA, UK, Germany, UAE, Oman, and Pakistan—covering SaaS, AI automation, cloud management, and full-stack delivery.\n\nVisit https://codesnstack.com to start your consultation today!\n\n#CodesNStack #SoftwareConsultation #ERP #WebApps #MobileApps',
+    provider: 'template-rotated',
+    pillar: targetPillar,
+    keyDataPoints,
+    theme: `${shortTopic} (${today} ${slot.toUpperCase()})`,
+    linkedin: `Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's focus: **${shortTopic}**.\n\nKey benchmarks our team plans around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & strong mobile UX\n• Ops efficiency: connecting ERPs, CRMs, WhatsApp & AI to eliminate manual rework\n\nCodesNStack covers both end-to-end delivery and dedicated freelance/consulting engagements—SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA automation.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #FreelanceTech #DigitalTransformation #B2BTech`,
+    instagram: `${shortTopic}—built with data, not guesswork. ⚡\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• End-to-end ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nFrom full builds to dedicated freelance expertise, CodesNStack scales with your roadmap.\n\nBook via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress #TechConsulting`,
+    facebook: `Ready to upgrade how your business operates? Let's talk about **${shortTopic}**.\n\nPractical benchmarks that matter:\n✅ Shippable milestones every week (typical MVPs in 4–8 weeks)\n✅ Mobile-first speed & technical SEO baked in\n✅ Full-service & flexible freelance support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions`,
   };
 }
 
@@ -346,15 +439,23 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
     ? `social-media/${platform}/${today}/${imgInfo.file}`
     : `social-media/${platform}/codesnstack-${platform}.jpg`;
 
-  const content = `# CodesNStack ${platform.toUpperCase()} Post (${today})
+  const dataPointsBlock = Array.isArray(posts.keyDataPoints) && posts.keyDataPoints.length
+    ? `\n### Key Data Points / Graphic Overlay Ideas\n${posts.keyDataPoints.map((d) => `- ${d}`).join('\n')}\n`
+    : '';
+
+  const content = `# CodesNStack ${platform.toUpperCase()} Post (${today} · ${slot.toUpperCase()})
 
 _Theme:_ **${posts.theme}**  
+_Pillar:_ ${posts.pillar || targetPillar}  
 _Status:_ \`${publishResults[platform].status}\`  
 _Image:_ \`${relImagePath}\` (${imgInfo.source})
 
 ---
 
 ${posts[platform]}
+${dataPointsBlock}
+### Full Services Covered by CodesNStack
+${FULL_SERVICES_CATALOG.map((s) => `- ${s}`).join('\n')}
 `;
   fs.writeFileSync(path.join(dateDir, 'post.md'), content, 'utf8');
   fs.writeFileSync(
@@ -362,8 +463,12 @@ ${posts[platform]}
     JSON.stringify(
       {
         date: today,
+        slot,
         platform,
+        pillar: posts.pillar || targetPillar,
         theme: posts.theme,
+        keyDataPoints: posts.keyDataPoints || [],
+        servicesCatalog: FULL_SERVICES_CATALOG,
         provider: posts.provider,
         status: publishResults[platform].status,
         image: relImagePath,

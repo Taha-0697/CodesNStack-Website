@@ -117,15 +117,16 @@ fs.writeFileSync(reportPath, output, 'utf8');
 console.log(`Saved daily AI SEO report to docs/seo-daily-report.md (provider: ${result.provider})`);
 
 // Optional: Push concise SEO report summary to WhatsApp Cloud API for Approve / Changes workflow
-const waToken = (process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
+const waToken = (process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
 const waPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
 const waAdmin = (process.env.WHATSAPP_ADMIN_NUMBER || '96874198879').replace(/[^\d]/g, '');
+const waVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
 
 if (waToken && waPhoneId && waAdmin) {
   const summary = `CodesNStack 12h SEO Report (${today})\nProvider: ${result.provider}\n\n${result.text.slice(0, 900)}\n\nReply:\n• APPROVE — to approve SEO content update\n• CHANGES: <notes> — to regenerate with edits`;
   try {
     const waRes = await fetchWithTimeout(
-      `https://graph.facebook.com/v20.0/${encodeURIComponent(waPhoneId)}/messages`,
+      `https://graph.facebook.com/${encodeURIComponent(waVersion)}/${encodeURIComponent(waPhoneId)}/messages`,
       {
         method: 'POST',
         headers: {
@@ -134,7 +135,7 @@ if (waToken && waPhoneId && waAdmin) {
         },
         body: JSON.stringify({
           messaging_product: 'whatsapp',
-          to: waAdmin,
+          to: `+${waAdmin}`,
           type: 'text',
           text: { body: summary },
         }),
