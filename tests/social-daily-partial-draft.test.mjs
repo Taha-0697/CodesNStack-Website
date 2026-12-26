@@ -112,3 +112,59 @@ test('writes a failure report when every copy provider is unavailable', () => {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
 });
+
+test('free mode saves six manual-image drafts without paid APIs or publishing', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'social-daily-free-'));
+  try {
+    const requestLog = path.join(temporaryRoot, 'requests.log');
+    const result = spawnSync(
+      process.execPath,
+      ['--import', mockPath, scriptPath],
+      {
+        cwd: temporaryRoot,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          OPENAI_API_KEY: '',
+          OPENROUTER_API_KEY: 'test-copy-key',
+          GEMINI_API_KEY: 'test-gemini-key',
+          SOCIAL_FREE_MODE: 'true',
+          SOCIAL_AUTO_PUBLISH: 'true',
+          SOCIAL_MOCK_REQUEST_LOG: requestLog,
+          LINKEDIN_ACCESS_TOKEN: 'test-linkedin-token',
+          LINKEDIN_ORG_URN: 'urn:li:organization:1234',
+          FACEBOOK_PAGE_ID: 'test-facebook-page',
+          FACEBOOK_PAGE_ACCESS_TOKEN: 'test-facebook-token',
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: 'test-instagram-account',
+          INSTAGRAM_ACCESS_TOKEN: 'test-instagram-token',
+          WHATSAPP_ACCESS_TOKEN: 'test-whatsapp-token',
+          WHATSAPP_PHONE_NUMBER_ID: 'test-whatsapp-id',
+          WHATSAPP_ADMIN_NUMBER: '96874198879',
+        },
+      }
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    const outboundRequests = fs.readFileSync(requestLog, 'utf8');
+    assert.match(outboundRequests, /openrouter\/free/);
+    assert.match(outboundRequests, /"response_format":\{"type":"json_object"\}/);
+    assert.doesNotMatch(outboundRequests, /api\.openai\.com|generativelanguage\.googleapis\.com|api\.linkedin\.com|graph\.facebook\.com/);
+    const drafts = findFiles(path.join(temporaryRoot, 'social-media'), /^post-.*\.json$/);
+    assert.equal(drafts.length, 6);
+    for (const draftPath of drafts) {
+      const draft = JSON.parse(fs.readFileSync(draftPath, 'utf8'));
+      assert.equal(draft.status, 'manual_review');
+      assert.equal(draft.image, null);
+      assert.equal(draft.imageSource, 'manual_required');
+      assert.equal(draft.mediaResult.source, 'manual');
+      assert.ok(draft.caption);
+      assert.ok(draft.imagePrompt.includes(draft.hook));
+    }
+    assert.equal(findFiles(path.join(temporaryRoot, 'social-media'), /\.jpg$/).length, 0);
+    const campaign = JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'docs', 'social-daily-posts.json'), 'utf8'));
+    assert.equal(campaign.mediaResults.linkedin[0].source, 'manual');
+    assert.equal(campaign.publishResults.facebook[0].status, 'manual_review');
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});

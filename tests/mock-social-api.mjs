@@ -40,10 +40,10 @@ const creativeBriefs = Object.fromEntries(
   ])
 );
 
-globalThis.fetch = async (input) => {
+globalThis.fetch = async (input, init) => {
   const url = String(input);
   if (process.env.SOCIAL_MOCK_REQUEST_LOG) {
-    fs.appendFileSync(process.env.SOCIAL_MOCK_REQUEST_LOG, `${url}\n`);
+    fs.appendFileSync(process.env.SOCIAL_MOCK_REQUEST_LOG, `${url}\n${init?.body || ''}\n`);
   }
   if (url.startsWith('https://codesnstack.com/')) {
     return new Response('<title>CodesNStack services</title><p>Software engineering and integration services for businesses.</p>', { status: 200 });

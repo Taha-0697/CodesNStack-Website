@@ -24,6 +24,7 @@ const runTimestamp = now.toISOString().replace(/[-:.]/g, '');
 const runId = (process.env.GITHUB_RUN_ID || `${process.pid}`).replace(/[^a-zA-Z0-9-]/g, '');
 const runKey = `${runTimestamp}-${runId}`;
 const runOffset = Array.from(runKey).reduce((sum, character) => sum + character.charCodeAt(0), 0);
+const freeMode = process.env.SOCIAL_FREE_MODE === 'true';
 
 const CONTENT_PILLARS = [
   'Custom ERP vs. Off-the-Shelf SaaS ROI (manufacturing, logistics, retail)',
@@ -320,7 +321,7 @@ async function generateDailyPosts() {
     return null;
   };
 
-  if (openaiKey) {
+  if (!freeMode && openaiKey) {
     try {
       const res = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -346,7 +347,7 @@ async function generateDailyPosts() {
     } catch (error) {
       providerFailures.push(`OpenAI: ${requestFailure(error)}`);
     }
-  } else {
+  } else if (!freeMode) {
     providerFailures.push('OpenAI: key not configured');
   }
 
@@ -356,11 +357,12 @@ async function generateDailyPosts() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openrouterKey}` },
         body: JSON.stringify({
-          model: process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
+          model: freeMode ? 'openrouter/free' : (process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini'),
           messages: [
             { role: 'system', content: SOCIAL_SYSTEM_PROMPT },
             { role: 'user', content: socialPrompt },
           ],
+          response_format: { type: 'json_object' },
           temperature: 0.85,
           max_tokens: 3500,
         }),
@@ -390,7 +392,11 @@ async function generateDailyPosts() {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SOCIAL_SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: socialPrompt }] }],
-          generationConfig: { temperature: 0.85, maxOutputTokens: 3500 },
+          generationConfig: {
+            temperature: 0.85,
+            maxOutputTokens: 3500,
+            responseMimeType: 'application/json',
+          },
         }),
       });
       if (res.ok) {
@@ -524,10 +530,10 @@ async function publishToLinkedIn(text) {
 }
 
 const openaiImageKey = (process.env.OPENAI_API_KEY || '').trim();
-if (!openaiImageKey) {
+if (!freeMode && !openaiImageKey) {
   throw new Error('Social image generation requires the OPENAI_API_KEY secret; no fallback image will be copied.');
 }
-ensureImageMagickAvailable();
+if (!freeMode) ensureImageMagickAvailable();
 
 let posts;
 try {
@@ -549,12 +555,15 @@ try {
   fs.writeFileSync(mdPath, failureMarkdown, 'utf8');
   throw error;
 }
-const shouldPublish = process.env.SOCIAL_DRY_RUN !== 'true' &&
+const shouldPublish = !freeMode && process.env.SOCIAL_DRY_RUN !== 'true' &&
   (process.argv.includes('--publish') || process.env.SOCIAL_AUTO_PUBLISH === 'true');
 const canAutoPublish = shouldPublish;
 const platformNames = ['linkedin', 'instagram', 'facebook'];
 const publishResults = Object.fromEntries(
-  platformNames.map((platform) => [platform, posts[platform].map(() => ({ status: 'draft_only' }))])
+  platformNames.map((platform) => [
+    platform,
+    posts[platform].map(() => ({ status: freeMode ? 'manual_review' : 'draft_only' })),
+  ])
 );
 
 const record = { date: today, generatedAt: now.toISOString(), runKey, ...posts, publishResults };
@@ -621,7 +630,7 @@ for (const platform of platformNames) {
       provider: posts.provider,
       status: publishResults[platform][index].status,
       image: null,
-      imageSource: 'pending',
+      imageSource: freeMode ? 'manual_required' : 'pending',
       imageHash: null,
       imageDimensions: null,
       imagePrompt,
@@ -633,7 +642,7 @@ for (const platform of platformNames) {
 _Theme:_ **${posts.theme}**
 _Pillar:_ ${brief.pillar}
 _Status:_ \`${manualDraft.status}\`
-_Image:_ pending generation; use the art direction below if publishing manually.
+_Image:_ ${freeMode ? 'manual creation required in free mode; use the art direction below.' : 'pending generation; use the art direction below if publishing manually.'}
 
 ---
 
@@ -664,6 +673,22 @@ for (const platform of platformNames) {
   const pDir = path.join(root, 'social-media', platform);
   const dateDir = path.join(pDir, today, runKey);
   fs.mkdirSync(dateDir, { recursive: true });
+
+  if (freeMode) {
+    mediaResults[platform] = posts[platform].map(() => ({
+      generated: false,
+      source: 'manual',
+      reason: 'AI image generation is disabled in free mode; use the saved art direction.',
+    }));
+    for (let index = 0; index < 2; index += 1) {
+      const timestampedFilename = `post-${runTimestamp}-${index + 1}`;
+      const draftPath = path.join(dateDir, `${timestampedFilename}.json`);
+      const draft = JSON.parse(fs.readFileSync(draftPath, 'utf8'));
+      draft.mediaResult = mediaResults[platform][index];
+      fs.writeFileSync(draftPath, JSON.stringify(draft, null, 2), 'utf8');
+    }
+    continue;
+  }
 
   mediaResults[platform] = [];
   for (let index = 0; index < 2; index += 1) {
@@ -840,6 +865,7 @@ if (canAutoPublish) {
 }
 
 record.publishResults = publishResults;
+record.mediaResults = mediaResults;
 const finalMarkdown = buildCampaignMarkdown();
 fs.writeFileSync(archiveJsonPath, JSON.stringify(record, null, 2), 'utf8');
 fs.writeFileSync(path.join(archiveDir, `${runKey}.md`), finalMarkdown, 'utf8');
@@ -852,7 +878,7 @@ const waPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
 const waAdmin = (process.env.WHATSAPP_ADMIN_NUMBER || '96874198879').replace(/[^\d]/g, '');
 const waVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
 
-if (waToken && waPhoneId && waAdmin && process.env.SOCIAL_DRY_RUN !== 'true') {
+if (waToken && waPhoneId && waAdmin && !freeMode && process.env.SOCIAL_DRY_RUN !== 'true') {
   const waText = [
     `CodesNStack Social Kit (${today} · ${runTimestamp})`,
     `Theme: ${posts.theme}`,
