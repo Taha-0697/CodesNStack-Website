@@ -6,7 +6,14 @@ const archiveDir = path.join(root, 'docs', 'story-slides');
 const now = new Date();
 const today = now.toISOString().slice(0, 10);
 const slot = now.getUTCHours() < 12 ? 'am' : 'pm';
-const slideId = `ai-trend-${today}-${slot}`;
+const runTimestamp = now.toISOString().replace(/[-:.]/g, '');
+const runId = (process.env.GITHUB_RUN_ID || `${process.pid}`).replace(/[^a-zA-Z0-9-]/g, '');
+const runIdPrefix = `ai-trend-${runTimestamp}-${runId}`;
+const SLIDES_PER_RUN = 3;
+const runOffset = Array.from(`${runTimestamp}-${runId}`).reduce(
+  (sum, character) => sum + character.charCodeAt(0),
+  0
+);
 
 const TECH_TOPICS = [
   'Agentic AI & Multi-Step LLM Workflow Automation for Businesses',
@@ -37,11 +44,6 @@ const dayOfYear = Math.floor(
     Date.UTC(now.getUTCFullYear(), 0, 0)) /
     86400000
 );
-const idx = (dayOfYear * 2 + (slot === 'pm' ? 1 : 0)) % TECH_TOPICS.length;
-const targetTopic = TECH_TOPICS[idx];
-const chosenAccent = ACCENTS[idx % ACCENTS.length];
-const chosenIcon = ICON_KEYS[idx % ICON_KEYS.length];
-
 async function fetchWithTimeout(url, init, timeoutMs = 15000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -64,15 +66,11 @@ async function fetchExistingTitles() {
   }
 }
 
-const existingTitles = await fetchExistingTitles();
-const avoidText = existingTitles.length
-  ? `\nDO NOT repeat or closely paraphrase these existing slide titles:\n- ${existingTitles.join('\n- ')}\n`
-  : '';
-
-const PROMPT = `You are a Principal Solutions Architect creating a bilingual (English + Arabic) hero explainer slide for CodesNStack (https://codesnstack.com).
+function buildPrompt(targetTopic, slideNumber, avoidText) {
+  return `You are a Principal Solutions Architect creating a bilingual (English + Arabic) hero explainer slide for CodesNStack (https://codesnstack.com).
 Services: SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel Web Apps, Android/iOS/Flutter Apps, WordPress, Shopify, AI Chatbots/LLMs, Cloud/DevOps, Automation & QA.
 
-TODAY'S DATE & SLOT: ${today} (${slot.toUpperCase()} UTC)
+TODAY'S DATE & SLOT: ${today} (${slot.toUpperCase()} UTC), slide ${slideNumber} of ${SLIDES_PER_RUN}
 TREND TOPIC: ${targetTopic}
 ${avoidText}
 Return STRICT JSON (no markdown fences) matching this exact shape:
@@ -88,6 +86,7 @@ Return STRICT JSON (no markdown fences) matching this exact shape:
     { "step": "4", "label": { "en": "Short step", "ar": "خطوة" }, "detail": { "en": "Brief detail", "ar": "تفصيل مختصر" } }
   ]
 }`;
+}
 
 function parseSlideJson(raw) {
   const cleaned = String(raw || '')
@@ -102,7 +101,8 @@ function parseSlideJson(raw) {
   return null;
 }
 
-async function generateSlide() {
+async function generateSlide(targetTopic, slideNumber, avoidText) {
+  const prompt = buildPrompt(targetTopic, slideNumber, avoidText);
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
   const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
@@ -114,7 +114,7 @@ async function generateSlide() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openaiKey}` },
         body: JSON.stringify({
           model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-          messages: [{ role: 'user', content: PROMPT }],
+          messages: [{ role: 'user', content: prompt }],
           temperature: 0.8,
           max_tokens: 900,
         }),
@@ -136,7 +136,7 @@ async function generateSlide() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openrouterKey}` },
         body: JSON.stringify({
           model: process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
-          messages: [{ role: 'user', content: PROMPT }],
+          messages: [{ role: 'user', content: prompt }],
           temperature: 0.8,
           max_tokens: 900,
         }),
@@ -159,7 +159,7 @@ async function generateSlide() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: PROMPT }] }],
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.8, maxOutputTokens: 900 },
         }),
       });
@@ -195,72 +195,70 @@ async function generateSlide() {
   };
 }
 
-const generated = await generateSlide();
-const slideRecord = {
-  id: slideId,
-  iconKey: chosenIcon,
-  accent: chosenAccent,
-  badgeEn: String(generated.badge?.en || `AI Trend • ${today}`),
-  badgeAr: String(generated.badge?.ar || `تقنية حديثة • ${today}`),
-  titleEn: String(generated.title?.en || targetTopic),
-  titleAr: String(generated.title?.ar || 'أحدث تقنيات البرمجيات'),
-  summaryEn: String(generated.summary?.en || ''),
-  summaryAr: String(generated.summary?.ar || ''),
-  stepsJson: JSON.stringify(generated.steps.slice(0, 4)),
-  impactEn: String(generated.impact?.en || ''),
-  impactAr: String(generated.impact?.ar || ''),
-  displayOrder: 10,
-  isActive: true,
-};
-
-// 1. Archive JSON in repository
-fs.mkdirSync(archiveDir, { recursive: true });
-const archivePath = path.join(archiveDir, `${slideId}.json`);
-fs.writeFileSync(
-  archivePath,
-  JSON.stringify({ date: today, slot, topic: targetTopic, provider: generated.provider, ...slideRecord }, null, 2),
-  'utf8'
-);
-fs.writeFileSync(
-  path.join(archiveDir, 'latest.json'),
-  JSON.stringify({ date: today, slot, topic: targetTopic, provider: generated.provider, ...slideRecord }, null, 2),
-  'utf8'
-);
-
-// 2. Upsert into Neon PostgreSQL when DATABASE_URL is available
-let dbStatus = 'skipped (no DATABASE_URL)';
-if ((process.env.DATABASE_URL || '').trim()) {
-  try {
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
-    try {
-      await prisma.storySlide.upsert({
-        where: { id: slideId },
-        update: slideRecord,
-        create: slideRecord,
-      });
-
-      // Keep only the 3 newest AI trend slides active so the Hero Reel stays crisp
-      const aiSlides = await prisma.storySlide.findMany({
-        where: { id: { startsWith: 'ai-trend-' }, isActive: true },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true },
-      });
-      const toArchive = aiSlides.slice(3).map((s) => s.id);
-      if (toArchive.length) {
-        await prisma.storySlide.updateMany({
-          where: { id: { in: toArchive } },
-          data: { isActive: false },
-        });
-      }
-      dbStatus = `synced to Neon DB (${toArchive.length} older AI slides archived)`;
-    } finally {
-      await prisma.$disconnect();
-    }
-  } catch (err) {
-    console.warn('[story-slides-ai] Neon DB upsert warning:', err?.message || err);
-    dbStatus = `db-error: ${err?.message || err}`;
-  }
+const existingTitles = await fetchExistingTitles();
+const generatedSlides = [];
+for (let slideNumber = 0; slideNumber < SLIDES_PER_RUN; slideNumber += 1) {
+  const topicIndex = (dayOfYear * SLIDES_PER_RUN + (slot === 'pm' ? 1 : 0) + runOffset + slideNumber) % TECH_TOPICS.length;
+  const targetTopic = TECH_TOPICS[topicIndex];
+  const avoidText = existingTitles.length
+    ? `\nDO NOT repeat or closely paraphrase these existing slide titles:\n- ${existingTitles.join('\n- ')}\n`
+    : '';
+  const generated = await generateSlide(targetTopic, slideNumber + 1, avoidText);
+  const id = `${runIdPrefix}-${slideNumber + 1}`;
+  const slideRecord = {
+    id,
+    iconKey: ICON_KEYS[topicIndex % ICON_KEYS.length],
+    accent: ACCENTS[topicIndex % ACCENTS.length],
+    badgeEn: String(generated.badge?.en || `AI Trend • ${today}`),
+    badgeAr: String(generated.badge?.ar || `تقنية حديثة • ${today}`),
+    titleEn: String(generated.title?.en || targetTopic),
+    titleAr: String(generated.title?.ar || 'أحدث تقنيات البرمجيات'),
+    summaryEn: String(generated.summary?.en || ''),
+    summaryAr: String(generated.summary?.ar || ''),
+    stepsJson: JSON.stringify(generated.steps.slice(0, 4)),
+    impactEn: String(generated.impact?.en || ''),
+    impactAr: String(generated.impact?.ar || ''),
+    displayOrder: 10 + slideNumber,
+    isActive: true,
+  };
+  const archive = { date: today, timestamp: runTimestamp, slot, topic: targetTopic, provider: generated.provider, ...slideRecord };
+  generatedSlides.push({ ...archive, slideRecord });
+  existingTitles.push(slideRecord.titleEn);
 }
 
-console.log(`Generated Hero Story Slide ${slideId} (provider: ${generated.provider}) | DB: ${dbStatus}`);
+if (!(process.env.DATABASE_URL || '').trim()) {
+  throw new Error('DATABASE_URL is required to add generated story slides to Neon DB.');
+}
+
+fs.mkdirSync(archiveDir, { recursive: true });
+for (const slide of generatedSlides) {
+  fs.writeFileSync(
+    path.join(archiveDir, `${slide.id}.json`),
+    JSON.stringify(slide, null, 2),
+    'utf8'
+  );
+}
+fs.writeFileSync(
+  path.join(archiveDir, 'latest.json'),
+  JSON.stringify(generatedSlides, null, 2),
+  'utf8'
+);
+
+const { PrismaClient } = await import('@prisma/client');
+const prisma = new PrismaClient();
+try {
+  const previousActiveSlides = await prisma.storySlide.findMany({
+    where: { id: { startsWith: 'ai-trend-' }, isActive: true },
+    select: { id: true },
+  });
+  await prisma.$transaction([
+    prisma.storySlide.updateMany({
+      where: { id: { in: previousActiveSlides.map((slide) => slide.id) } },
+      data: { isActive: false },
+    }),
+    ...generatedSlides.map(({ slideRecord }) => prisma.storySlide.create({ data: slideRecord })),
+  ]);
+  console.log(`Added ${generatedSlides.length} Hero Story Slides to Neon DB; archived ${previousActiveSlides.length} older active slides.`);
+} finally {
+  await prisma.$disconnect();
+}

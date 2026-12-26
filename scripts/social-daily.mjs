@@ -5,9 +5,14 @@ const root = process.cwd();
 const docsDir = path.join(root, 'docs');
 const mdPath = path.join(docsDir, 'social-daily-posts.md');
 const jsonPath = path.join(docsDir, 'social-daily-posts.json');
+const archiveDir = path.join(docsDir, 'social-daily-posts');
 const now = new Date();
 const today = now.toISOString().slice(0, 10);
 const slot = now.getUTCHours() < 12 ? 'am' : 'pm';
+const runTimestamp = now.toISOString().replace(/[-:.]/g, '');
+const runId = (process.env.GITHUB_RUN_ID || `${process.pid}`).replace(/[^a-zA-Z0-9-]/g, '');
+const runKey = `${runTimestamp}-${runId}`;
+const runOffset = Array.from(runKey).reduce((sum, character) => sum + character.charCodeAt(0), 0);
 
 const CONTENT_PILLARS = [
   'Custom ERP vs. Off-the-Shelf SaaS ROI (manufacturing, logistics, retail)',
@@ -55,17 +60,32 @@ function loadRecentThemes(limit = 20) {
     }
     const liDir = path.join(root, 'social-media', 'linkedin');
     if (fs.existsSync(liDir)) {
-      const dirs = fs
+      const days = fs
         .readdirSync(liDir, { withFileTypes: true })
         .filter((d) => d.isDirectory())
         .map((d) => d.name)
         .sort()
         .reverse()
         .slice(0, limit);
-      for (const dir of dirs) {
-        const pj = path.join(liDir, dir, 'post.json');
-        if (fs.existsSync(pj)) {
-          const data = JSON.parse(fs.readFileSync(pj, 'utf8'));
+      for (const day of days) {
+        const dayDir = path.join(liDir, day);
+        const runDirs = fs.readdirSync(dayDir, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => entry.name)
+          .sort()
+          .reverse();
+        for (const runDir of runDirs) {
+          const runPath = path.join(dayDir, runDir);
+          const postFiles = fs.readdirSync(runPath)
+            .filter((name) => name === 'post.json' || /^post-.*\.json$/.test(name));
+          for (const postFile of postFiles) {
+            const data = JSON.parse(fs.readFileSync(path.join(runPath, postFile), 'utf8'));
+            if (data?.theme) seen.add(String(data.theme).trim());
+          }
+        }
+        const legacyPost = path.join(dayDir, 'post.json');
+        if (fs.existsSync(legacyPost)) {
+          const data = JSON.parse(fs.readFileSync(legacyPost, 'utf8'));
           if (data?.theme) seen.add(String(data.theme).trim());
         }
       }
@@ -82,7 +102,7 @@ const dayOfYear = Math.floor(
     Date.UTC(now.getUTCFullYear(), 0, 0)) /
     86400000
 );
-const pillarIndex = (dayOfYear * 2 + (slot === 'pm' ? 1 : 0)) % CONTENT_PILLARS.length;
+const pillarIndex = (dayOfYear * 2 + (slot === 'pm' ? 1 : 0) + runOffset) % CONTENT_PILLARS.length;
 const targetPillar = CONTENT_PILLARS[pillarIndex];
 
 const avoidBlock = recentThemes.length
@@ -98,14 +118,14 @@ Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
 TODAY'S DATE & SLOT: ${today} (${slot.toUpperCase()} UTC)
 REQUIRED CONTENT PILLAR: ${targetPillar}
 ${avoidBlock}
-Write completely FRESH, scroll-stopping, data-rich posts (unique hook, practical benchmarks/numbers/checklist/timeline data, clear Problem -> Solution -> Outcome angle, zero fluff, zero recycled clichés). Never invent fake client names or fake proprietary stats—use realistic industry framing or concrete engineering specs/timelines/KPIs (e.g. LCP targets, sprint timelines, automation hours saved, checkout friction metrics).
+Write exactly TWO completely FRESH, distinct, scroll-stopping, data-rich posts for EACH platform (six posts total). Each post needs a unique hook, practical benchmarks/numbers/checklist/timeline data, a clear Problem -> Solution -> Outcome angle, zero fluff, and zero recycled clichés. Never invent fake client names or fake proprietary stats—use realistic industry framing or concrete engineering specs/timelines/KPIs (e.g. LCP targets, sprint timelines, automation hours saved, checkout friction metrics).
 Return STRICT JSON (no markdown fences) with this exact shape:
 {
   "theme": "Unique punchy campaign theme (max 10 words)",
   "keyDataPoints": ["3 short concrete facts/metrics/KPIs to include or overlay on graphics"],
-  "linkedin": "Executive B2B LinkedIn post (140-210 words) with strong hook, 3 data-backed bullet points, full-stack/freelance capability mention, consultation CTA, and 3-5 hashtags",
-  "instagram": "Punchy visual Instagram caption (70-120 words) with engaging hook, 3 crisp bullet stats/tips, consultation CTA (link in bio), and 6-8 hashtags",
-  "facebook": "Conversational, conversion-focused Facebook post (90-150 words) with practical data/timeline insight inviting businesses to book a free consultation and 3-5 hashtags"
+  "linkedin": ["Executive B2B LinkedIn post 1 (140-210 words)", "Distinct Executive B2B LinkedIn post 2 (140-210 words)"],
+  "instagram": ["Punchy Instagram caption 1 (70-120 words)", "Distinct Instagram caption 2 (70-120 words)"],
+  "facebook": ["Conversational Facebook post 1 (90-150 words)", "Distinct Facebook post 2 (90-150 words)"]
 }
 Do NOT include raw phone numbers or WhatsApp links in the copy; point readers to https://codesnstack.com or our official helpline.`;
 
@@ -131,7 +151,17 @@ async function generateDailyPosts() {
       .replace(/```$/i, '')
       .trim();
     const parsed = JSON.parse(cleaned);
-    if (parsed.linkedin && parsed.instagram && parsed.facebook) return parsed;
+    const platforms = ['linkedin', 'instagram', 'facebook'];
+    if (
+      platforms.every((platform) =>
+        Array.isArray(parsed[platform]) &&
+        parsed[platform].length >= 2 &&
+        parsed[platform].slice(0, 2).every((post) => typeof post === 'string' && post.trim())
+      )
+    ) {
+      for (const platform of platforms) parsed[platform] = parsed[platform].slice(0, 2);
+      return parsed;
+    }
     return null;
   };
 
@@ -212,9 +242,18 @@ async function generateDailyPosts() {
     pillar: targetPillar,
     keyDataPoints,
     theme: `${shortTopic} (${today} ${slot.toUpperCase()})`,
-    linkedin: `Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's focus: **${shortTopic}**.\n\nKey benchmarks our team plans around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & strong mobile UX\n• Ops efficiency: connecting ERPs, CRMs, WhatsApp & AI to eliminate manual rework\n\nCodesNStack covers both end-to-end delivery and dedicated freelance/consulting engagements—SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA automation.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #FreelanceTech #DigitalTransformation #B2BTech`,
-    instagram: `${shortTopic}—built with data, not guesswork. ⚡\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• End-to-end ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nFrom full builds to dedicated freelance expertise, CodesNStack scales with your roadmap.\n\nBook via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress #TechConsulting`,
-    facebook: `Ready to upgrade how your business operates? Let's talk about **${shortTopic}**.\n\nPractical benchmarks that matter:\n✅ Shippable milestones every week (typical MVPs in 4–8 weeks)\n✅ Mobile-first speed & technical SEO baked in\n✅ Full-service & flexible freelance support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions`,
+    linkedin: [
+      `Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's focus: **${shortTopic}**.\n\nKey benchmarks our team plans around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & strong mobile UX\n• Ops efficiency: connecting ERPs, CRMs, WhatsApp & AI to eliminate manual rework\n\nCodesNStack covers both end-to-end delivery and dedicated freelance/consulting engagements—from ERP and web platforms to mobile apps, AI, cloud, SEO, and QA.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #FreelanceTech #DigitalTransformation #B2BTech`,
+      `A slow handoff between your CRM, ERP, and website is an operating cost—not just an IT inconvenience.\n\nThis week we're focused on **${shortTopic}**:\n• Plan a 4–8 week MVP in measurable releases\n• Target LCP below 2.5 seconds on key landing pages\n• Automate repetitive data entry across connected tools\n\nCodesNStack can deliver the full product or add dedicated engineering capacity across ERPs, SaaS, web, mobile, and automation.\n\nMap your next improvement with our team: https://codesnstack.com\n\n#CodesNStack #Engineering #BusinessAutomation #SaaS #B2BTech`,
+    ],
+    instagram: [
+      `${shortTopic}—built with data, not guesswork. ⚡\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nFrom full builds to dedicated freelance expertise, CodesNStack scales with your roadmap.\n\nBook via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress #TechConsulting`,
+      `One practical upgrade can save your team hours every week. Start with **${shortTopic}**. ✨\n\n• Break delivery into weekly milestones\n• Make mobile speed a measurable target\n• Connect the tools your team already uses\n\nNeed a product team or flexible engineering support? CodesNStack can help you plan the next step.\n\nExplore services at codesnstack.com (link in bio).\n\n#CodesNStack #DigitalProducts #BusinessTips #CloudDevOps #TechConsulting #ERP #MobileApps`,
+    ],
+    facebook: [
+      `Ready to upgrade how your business operates? Let's talk about **${shortTopic}**.\n\nPractical benchmarks that matter:\n✅ Shippable milestones every week (typical MVPs in 4–8 weeks)\n✅ Mobile-first speed & technical SEO baked in\n✅ Flexible support across ERP, web & mobile apps, AI, cloud, and QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions`,
+      `How much time does your team lose switching between disconnected systems? **${shortTopic}** can be a good place to start.\n\nA practical first plan:\n✅ Identify one repetitive workflow\n✅ Set a baseline and measurable outcome\n✅ Ship a focused improvement in weekly milestones\n\nCodesNStack supports custom software, ERP, mobile apps, integrations, and ongoing engineering. Tell us what you want to improve: https://codesnstack.com\n\n#CodesNStack #BusinessAutomation #DigitalTransformation #SoftwareServices`,
+    ],
   };
 }
 
@@ -241,11 +280,11 @@ async function publishToFacebook(message) {
   }
 }
 
-async function publishToInstagram(caption) {
+async function publishToInstagram(caption, imageUrlOverride) {
   const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
   let igId = (process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || '').trim();
   const token = (process.env.INSTAGRAM_ACCESS_TOKEN || process.env.FACEBOOK_PAGE_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
-  const imageUrl = (process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
+  const imageUrl = (imageUrlOverride || process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
   const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
 
   if (!token || !imageUrl) {
@@ -331,37 +370,47 @@ async function publishToLinkedIn(text) {
 const posts = await generateDailyPosts();
 const shouldPublish = process.argv.includes('--publish') || process.env.SOCIAL_AUTO_PUBLISH === 'true';
 
-const publishResults = shouldPublish
-  ? {
-      facebook: await publishToFacebook(posts.facebook),
-      instagram: await publishToInstagram(posts.instagram),
-      linkedin: await publishToLinkedIn(posts.linkedin),
+const publishResults = {};
+for (const platform of ['linkedin', 'instagram', 'facebook']) {
+  publishResults[platform] = [];
+  for (let index = 0; index < 2; index += 1) {
+    const post = posts[platform][index];
+    let result = { status: 'draft_only' };
+    if (shouldPublish) {
+      if (platform === 'facebook') result = await publishToFacebook(post);
+      if (platform === 'instagram') {
+        const imageUrl = index === 1
+          ? process.env.SOCIAL_DEFAULT_IMAGE_URL_2 || process.env.SOCIAL_DEFAULT_IMAGE_URL
+          : process.env.SOCIAL_DEFAULT_IMAGE_URL;
+        result = await publishToInstagram(post, imageUrl);
+      }
+      if (platform === 'linkedin') result = await publishToLinkedIn(post);
     }
-  : {
-      facebook: { status: 'draft_only' },
-      instagram: { status: 'draft_only' },
-      linkedin: { status: 'draft_only' },
-    };
+    publishResults[platform].push(result);
+  }
+}
 
-const record = { date: today, ...posts, publishResults };
+const record = { date: today, generatedAt: now.toISOString(), runKey, ...posts, publishResults };
 fs.mkdirSync(docsDir, { recursive: true });
-fs.writeFileSync(jsonPath, JSON.stringify(record, null, 2), 'utf8');
-
-const markdown = `# CodesNStack Daily Social Posts (${today})
+fs.mkdirSync(archiveDir, { recursive: true });
+const archiveJsonPath = path.join(archiveDir, `${runKey}.json`);
+const markdown = `# CodesNStack Social Posts (${today} · ${runTimestamp})
 
 _Theme:_ **${posts.theme}**  
 _Generated by:_ \`${posts.provider}\`
 
-## LinkedIn (${publishResults.linkedin.status})
-${posts.linkedin}
+## LinkedIn (${publishResults.linkedin.map((result) => result.status).join(', ')})
+${posts.linkedin.map((post, index) => `### Post ${index + 1} (${publishResults.linkedin[index].status})\n${post}`).join('\n\n')}
 
-## Instagram (${publishResults.instagram.status})
-${posts.instagram}
+## Instagram (${publishResults.instagram.map((result) => result.status).join(', ')})
+${posts.instagram.map((post, index) => `### Post ${index + 1} (${publishResults.instagram[index].status})\n${post}`).join('\n\n')}
 
-## Facebook (${publishResults.facebook.status})
-${posts.facebook}
+## Facebook (${publishResults.facebook.map((result) => result.status).join(', ')})
+${posts.facebook.map((post, index) => `### Post ${index + 1} (${publishResults.facebook[index].status})\n${post}`).join('\n\n')}
 `;
-
+fs.writeFileSync(archiveJsonPath, JSON.stringify(record, null, 2), 'utf8');
+fs.writeFileSync(path.join(archiveDir, `${runKey}.md`), markdown, 'utf8');
+fs.writeFileSync(jsonPath, JSON.stringify(record, null, 2), 'utf8');
 fs.writeFileSync(mdPath, markdown, 'utf8');
 
 async function generatePlatformImage(platform, theme, outPath, fallbackPath) {
@@ -423,64 +472,69 @@ async function generatePlatformImage(platform, theme, outPath, fallbackPath) {
   return { generated: false, file: null, source: 'none' };
 }
 
-// Save platform-specific ready-to-post folders under social-media/<platform>/<YYYY-MM-DD>/
+// Save each run under a timestamped folder so manual and scheduled runs never overwrite prior posts.
 const mediaResults = {};
 for (const platform of ['linkedin', 'instagram', 'facebook']) {
   const pDir = path.join(root, 'social-media', platform);
-  const dateDir = path.join(pDir, today);
+  const dateDir = path.join(pDir, today, runKey);
   fs.mkdirSync(dateDir, { recursive: true });
 
   const fallbackImg = path.join(pDir, `codesnstack-${platform}.jpg`);
-  const generatedImgPath = path.join(dateDir, `codesnstack-${platform}-${today}.png`);
-  const imgInfo = await generatePlatformImage(platform, posts.theme, generatedImgPath, fallbackImg);
-  mediaResults[platform] = imgInfo;
+  mediaResults[platform] = [];
+  for (let index = 0; index < 2; index += 1) {
+    const generatedImgPath = path.join(dateDir, `codesnstack-${platform}-${runTimestamp}-post-${index + 1}.png`);
+    const imgInfo = await generatePlatformImage(platform, `${posts.theme} — post ${index + 1}`, generatedImgPath, fallbackImg);
+    mediaResults[platform].push(imgInfo);
+    const relImagePath = imgInfo.file
+      ? `social-media/${platform}/${today}/${runKey}/${imgInfo.file}`
+      : `social-media/${platform}/codesnstack-${platform}.jpg`;
+    const dataPointsBlock = Array.isArray(posts.keyDataPoints) && posts.keyDataPoints.length
+      ? `\n### Key Data Points / Graphic Overlay Ideas\n${posts.keyDataPoints.map((d) => `- ${d}`).join('\n')}\n`
+      : '';
 
-  const relImagePath = imgInfo.file
-    ? `social-media/${platform}/${today}/${imgInfo.file}`
-    : `social-media/${platform}/codesnstack-${platform}.jpg`;
-
-  const dataPointsBlock = Array.isArray(posts.keyDataPoints) && posts.keyDataPoints.length
-    ? `\n### Key Data Points / Graphic Overlay Ideas\n${posts.keyDataPoints.map((d) => `- ${d}`).join('\n')}\n`
-    : '';
-
-  const content = `# CodesNStack ${platform.toUpperCase()} Post (${today} · ${slot.toUpperCase()})
+    const content = `# CodesNStack ${platform.toUpperCase()} Post ${index + 1} (${today} · ${runTimestamp} UTC)
 
 _Theme:_ **${posts.theme}**  
 _Pillar:_ ${posts.pillar || targetPillar}  
-_Status:_ \`${publishResults[platform].status}\`  
+_Status:_ \`${publishResults[platform][index].status}\`
 _Image:_ \`${relImagePath}\` (${imgInfo.source})
 
 ---
 
-${posts[platform]}
+${posts[platform][index]}
 ${dataPointsBlock}
 ### Full Services Covered by CodesNStack
 ${FULL_SERVICES_CATALOG.map((s) => `- ${s}`).join('\n')}
 `;
-  fs.writeFileSync(path.join(dateDir, 'post.md'), content, 'utf8');
-  fs.writeFileSync(
-    path.join(dateDir, 'post.json'),
-    JSON.stringify(
-      {
-        date: today,
-        slot,
-        platform,
-        pillar: posts.pillar || targetPillar,
-        theme: posts.theme,
-        keyDataPoints: posts.keyDataPoints || [],
-        servicesCatalog: FULL_SERVICES_CATALOG,
-        provider: posts.provider,
-        status: publishResults[platform].status,
-        image: relImagePath,
-        imageSource: imgInfo.source,
-        caption: posts[platform],
-      },
-      null,
-      2
-    ),
-    'utf8'
-  );
-  fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
+    const timestampedFilename = `post-${runTimestamp}-${index + 1}`;
+    fs.writeFileSync(path.join(dateDir, `${timestampedFilename}.md`), content, 'utf8');
+    fs.writeFileSync(
+      path.join(dateDir, `${timestampedFilename}.json`),
+      JSON.stringify(
+        {
+          date: today,
+          generatedAt: now.toISOString(),
+          runKey,
+          slot,
+          platform,
+          postNumber: index + 1,
+          pillar: posts.pillar || targetPillar,
+          theme: posts.theme,
+          keyDataPoints: posts.keyDataPoints || [],
+          servicesCatalog: FULL_SERVICES_CATALOG,
+          provider: posts.provider,
+          status: publishResults[platform][index].status,
+          image: relImagePath,
+          imageSource: imgInfo.source,
+          caption: posts[platform][index],
+        },
+        null,
+        2
+      ),
+      'utf8'
+    );
+    if (index === 1) fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
+  }
 }
 
 // Optional: Send daily social posts summary & image links to Admin WhatsApp
@@ -491,17 +545,17 @@ const waVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
 
 if (waToken && waPhoneId && waAdmin) {
   const waText = [
-    `CodesNStack Daily Social Kit (${today})`,
+    `CodesNStack Social Kit (${today} · ${runTimestamp})`,
     `Theme: ${posts.theme}`,
     '',
-    `LinkedIn (${publishResults.linkedin.status}):`,
-    posts.linkedin.slice(0, 260),
+    `LinkedIn (${publishResults.linkedin.map((result) => result.status).join(', ')}):`,
+    posts.linkedin.map((post, index) => `Post ${index + 1}: ${post.slice(0, 260)}`).join('\n'),
     '',
-    `Instagram (${publishResults.instagram.status}):`,
-    posts.instagram.slice(0, 240),
+    `Instagram (${publishResults.instagram.map((result) => result.status).join(', ')}):`,
+    posts.instagram.map((post, index) => `Post ${index + 1}: ${post.slice(0, 240)}`).join('\n'),
     '',
-    `Facebook (${publishResults.facebook.status}):`,
-    posts.facebook.slice(0, 240),
+    `Facebook (${publishResults.facebook.map((result) => result.status).join(', ')}):`,
+    posts.facebook.map((post, index) => `Post ${index + 1}: ${post.slice(0, 240)}`).join('\n'),
     '',
     'Manual download folder:',
     `https://github.com/Taha-0697/CodesNStack-Website/tree/main/social-media`,
@@ -530,6 +584,6 @@ if (waToken && waPhoneId && waAdmin) {
   }
 }
 
-console.log(`Saved daily social posts to docs/social-daily-posts.md and social-media/<platform>/${today}/ (provider: ${posts.provider})`);
+console.log(`Saved two posts per platform to ${archiveDir}/${runKey}.md and social-media/<platform>/${today}/${runKey}/ (provider: ${posts.provider})`);
 console.log('Media results:', JSON.stringify(mediaResults));
 console.log('Publish status:', JSON.stringify(publishResults));

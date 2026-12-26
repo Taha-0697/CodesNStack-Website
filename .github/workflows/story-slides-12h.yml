@@ -1,5 +1,9 @@
 name: AI Hero Story Slides (12h — Neon DB)
 
+concurrency:
+  group: ai-hero-story-slides
+  cancel-in-progress: false
+
 on:
   schedule:
     # Runs every 12 hours at 00:00 and 12:00 UTC
@@ -26,7 +30,7 @@ jobs:
           npm ci
           npx prisma generate
 
-      - name: Generate AI Hero Story Slide & sync to Neon DB
+      - name: Generate three new AI Hero Story Slides & sync to Neon DB
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -62,6 +66,6 @@ jobs:
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
           META_GRAPH_VERSION: 'v20.0'
           ALERT_TITLE: 'AI Hero Story Slides (12h) Failed'
-          ALERT_DETAILS: 'Generating or syncing the 12h AI Hero Story Slide to Neon DB failed.'
+          ALERT_DETAILS: 'Generating or syncing the three 12h AI Hero Story Slides to Neon DB failed.'
           ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         run: node scripts/notify-whatsapp.mjs

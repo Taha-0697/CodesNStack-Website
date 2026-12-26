@@ -13,7 +13,7 @@ export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
   website: {
     title: 'CodesNStack | Global Digital Engineering — Custom ERPs, Apps, WordPress, Shopify & Odoo',
     description:
-      'Digital engineering partner for the USA, UK, Germany, UAE, Oman, and Pakistan. Custom-coded ERPs, websites, web apps, Android & iOS mobile apps, plus WordPress, Shopify, and Odoo platforms.',
+      'Digital engineering partner for USA, UK, Germany, UAE, Oman & Pakistan. Custom ERPs, web and mobile apps, WordPress, Shopify & Odoo.',
     canonicalPath: '/',
   },
   'case-studies': {

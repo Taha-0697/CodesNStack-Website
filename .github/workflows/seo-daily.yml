@@ -1,9 +1,13 @@
-name: Automated SEO, AI Report & Playwright E2E (12h)
+name: Automated SEO, AI Report & Playwright E2E (6h)
+
+concurrency:
+  group: automated-seo-ai-report-playwright
+  cancel-in-progress: false
 
 on:
   schedule:
-    # Runs every 12 hours at 00:00 and 12:00 UTC
-    - cron: '0 */12 * * *'
+    # Runs every 6 hours at 00:00, 06:00, 12:00, and 18:00 UTC
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -40,8 +44,10 @@ jobs:
       - name: Upload AI SEO report artifact
         uses: actions/upload-artifact@v4
         with:
-          name: seo-daily-report
-          path: docs/seo-daily-report.md
+          name: seo-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            docs/seo-daily-report.md
+            docs/seo-reports/
 
       - name: Build production bundle
         run: npm run build
@@ -65,7 +71,7 @@ jobs:
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
           META_GRAPH_VERSION: 'v20.0'
-          ALERT_TITLE: 'SEO & E2E (12h) Failed'
-          ALERT_DETAILS: 'SEO audit, AI report, build, Playwright E2E, or live sitemap check failed.'
+          ALERT_TITLE: 'SEO & E2E (6h) Failed'
+          ALERT_DETAILS: 'Site-wide SEO audit, AI report, build, Playwright E2E, or live sitemap check failed.'
           ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         run: node scripts/notify-whatsapp.mjs

@@ -58,8 +58,56 @@ if (!exists('public/sitemap.xml')) {
   errors.push('Missing public/sitemap.xml');
 } else {
   const sitemap = read('public/sitemap.xml');
-  const locCount = (sitemap.match(/<loc>/g) || []).length;
+  const sitemapUrls = Array.from(sitemap.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g), (match) => match[1]);
+  const locCount = sitemapUrls.length;
   if (locCount < 5) warnings.push(`public/sitemap.xml has only ${locCount} URLs`);
+
+  const canonicalPaths = new Set();
+  for (const sitemapUrl of sitemapUrls) {
+    try {
+      const parsed = new URL(sitemapUrl);
+      if (parsed.origin !== 'https://codesnstack.com') {
+        errors.push(`Sitemap URL must use https://codesnstack.com: ${sitemapUrl}`);
+      }
+      if (canonicalPaths.has(parsed.pathname)) {
+        errors.push(`Duplicate sitemap path: ${parsed.pathname}`);
+      }
+      canonicalPaths.add(parsed.pathname);
+    } catch {
+      errors.push(`Invalid sitemap URL: ${sitemapUrl}`);
+    }
+  }
+
+  if (!exists('src/utils/seoManager.ts')) {
+    errors.push('Missing route SEO metadata in src/utils/seoManager.ts');
+  } else {
+    const seoSource = read('src/utils/seoManager.ts');
+    const routeBlocks = Array.from(
+      seoSource.matchAll(/^\s*(?:'([^']+)'|([\w-]+)):\s*\{([\s\S]*?)^\s*\},?/gm),
+      (match) => ({ name: match[1] || match[2], body: match[3] })
+    );
+    if (routeBlocks.length === 0) {
+      errors.push('No route entries found in src/utils/seoManager.ts');
+    }
+    for (const route of routeBlocks) {
+      const title = route.body.match(/title:\s*'([^']*)'/);
+      const description = route.body.match(/description:\s*'([^']*)'/);
+      const canonicalPath = route.body.match(/canonicalPath:\s*'([^']*)'/);
+      if (!title || !description || !canonicalPath) {
+        errors.push(`Route "${route.name}" is missing a title, description, or canonical path`);
+        continue;
+      }
+      if (!title[1].trim()) errors.push(`Route "${route.name}" has an empty SEO title`);
+      if (!description[1].trim()) errors.push(`Route "${route.name}" has an empty SEO description`);
+      if (description[1].length > 160) {
+        warnings.push(`Route "${route.name}" SEO description is ${description[1].length} chars (aim for <= 160)`);
+      }
+      if (!/noindex/i.test(route.body) && !canonicalPaths.has(canonicalPath[1])) {
+        errors.push(`Indexable route "${route.name}" canonical path ${canonicalPath[1]} is missing from the sitemap`);
+      }
+    }
+    console.log(`Checked route metadata for ${routeBlocks.length} routes against ${locCount} sitemap URLs.`);
+  }
 }
 
 console.log('=== CodesNStack SEO Audit ===');

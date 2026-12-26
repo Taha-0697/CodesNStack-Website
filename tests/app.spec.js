@@ -1,5 +1,10 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const sitemap = fs.readFileSync(path.resolve('public/sitemap.xml'), 'utf8');
+const sitemapPaths = Array.from(sitemap.matchAll(/<loc>\s*https:\/\/codesnstack\.com(.*?)\s*<\/loc>/g), (match) => match[1] || '/');
 
 async function mockApiRoutes(page, { authenticated = false } = {}) {
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
@@ -142,6 +147,20 @@ test.describe('CodesNStack Full App E2E', () => {
     await expect(phoneLink).toContainText('+968 7419 8879');
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('serves route-specific SEO metadata for every public sitemap page', async ({ page }) => {
+    for (const routePath of sitemapPaths) {
+      await page.goto(routePath);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        `https://codesnstack.com${routePath}`
+      );
+      if (routePath !== '/') {
+        await expect(page).not.toHaveTitle(/CodesNStack \| Global Digital Engineering/);
+      }
+    }
   });
 
   test('toggles language direction between LTR (en) and RTL (ar)', async ({ page }) => {
