@@ -39,7 +39,13 @@ jobs:
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
           git add docs/story-slides/
-          git diff --cached --quiet || (git pull --rebase origin main && git commit -m "chore(slides): add 12h AI Hero Story Slide" && git push)
+          if git diff --cached --quiet; then
+            echo "No generated slide archive changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(slides): add 12h AI Hero Story Slide"
+          git pull --rebase origin main
+          git push
 
       - name: Upload Story Slide artifact
         uses: actions/upload-artifact@v4
