@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-26",
+  "slot": "am",
+  "topic": "Agentic AI & Multi-Step LLM Workflow Automation for Businesses",
+  "provider": "rotated-fallback",
+  "id": "ai-trend-2026-12-26-am",
+  "iconKey": "globe",
+  "accent": "from-cyan-500/25 via-blue-500/15 to-indigo-500/25 border-cyan-400/35",
+  "badgeEn": "AI Trend • 2026-12-26",
+  "badgeAr": "تقنية حديثة • 2026-12-26",
+  "titleEn": "Agentic AI & Multi-Step LLM Workflow Automation for Businesses",
+  "titleAr": "أحدث تقنيات البرمجيات لنمو أعمالك",
+  "summaryEn": "CodesNStack turns emerging software architectures into reliable, revenue-ready products for modern teams.",
+  "summaryAr": "تحوّل CodesNStack أحدث تقنيات البرمجيات إلى حلول رقمية موثوقة وجاهزة للنمو.",
+  "stepsJson": "[{\"step\":\"1\",\"label\":{\"en\":\"Audit\",\"ar\":\"التقييم\"},\"detail\":{\"en\":\"Goals & stack\",\"ar\":\"الأهداف والبنية\"}},{\"step\":\"2\",\"label\":{\"en\":\"Architect\",\"ar\":\"التصميم\"},\"detail\":{\"en\":\"Scalable plan\",\"ar\":\"خطة قابلة للتوسع\"}},{\"step\":\"3\",\"label\":{\"en\":\"Build\",\"ar\":\"التنفيذ\"},\"detail\":{\"en\":\"Weekly demos\",\"ar\":\"عروض أسبوعية\"}},{\"step\":\"4\",\"label\":{\"en\":\"Scale\",\"ar\":\"التوسع\"},\"detail\":{\"en\":\"Monitor & grow\",\"ar\":\"مراقبة وتطوير\"}}]",
+  "impactEn": "Faster releases, cleaner UX & lower manual overhead.",
+  "impactAr": "إطلاق أسرع وتجربة مستخدم أفضل وكفاءة تشغيلية أعلى.",
+  "displayOrder": 10,
+  "isActive": true
+}
