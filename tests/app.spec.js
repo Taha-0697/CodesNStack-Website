@@ -86,6 +86,16 @@ async function mockApiRoutes(page, { authenticated = false } = {}) {
             steps: [{ step: '1', label: { en: 'Wireframe', ar: 'النماذج' }, detail: { en: 'User flows', ar: 'المسارات' } }],
             impact: { en: 'Boosts repeat bookings.', ar: 'يرفع ولاء العملاء.' },
           },
+          {
+            id: 'app-follow-up',
+            iconKey: 'smartphone',
+            accent: 'from-emerald-500/25 via-teal-500/15 to-cyan-500/25 border-emerald-400/35',
+            badge: { en: '03 • Mobile App Journey', ar: '٠٣ • رحلة تطبيق الجوال' },
+            title: { en: 'How Your App Reaches More Users', ar: 'كيف يصل تطبيقك إلى مزيد من المستخدمين' },
+            summary: { en: 'A second chapter for mobile apps.', ar: 'فصل ثانٍ لتطبيقات الجوال.' },
+            steps: [{ step: '1', label: { en: 'Launch', ar: 'الإطلاق' }, detail: { en: 'Reach users', ar: 'الوصول للمستخدمين' } }],
+            impact: { en: 'Expands your audience.', ar: 'يوسّع جمهورك.' },
+          },
         ]),
       });
     }
@@ -139,8 +149,13 @@ test.describe('CodesNStack Full App E2E', () => {
     await expect(page.locator('#contact')).toBeVisible();
     await expect(page.getByText(/USA, UK, Germany, UAE, Oman/i).first()).toBeVisible();
     await expect(page.getByText(/How Your Website Is Created/i)).toBeVisible();
-    await page.getByRole('button', { name: 'Mobile App Journey', exact: true }).click();
+    const mobileJourneyTag = page.getByRole('button', { name: 'Mobile App Journey', exact: true });
+    await expect(mobileJourneyTag).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'How Your App Reaches More Users' })).toHaveCount(1);
+    await mobileJourneyTag.click();
     await expect(page.getByText(/How Your Android & iOS App Is Built/i)).toBeVisible();
+    await page.getByRole('button', { name: 'How Your App Reaches More Users' }).click();
+    await expect(mobileJourneyTag).toHaveClass(/bg-indigo-600/);
 
     const phoneLink = page.locator('a[href="tel:+96874198879"]');
     await expect(phoneLink).toBeVisible();

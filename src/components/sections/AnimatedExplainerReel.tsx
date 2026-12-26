@@ -30,6 +30,10 @@ interface StorySlide {
 
 const SLIDE_DURATION_MS = 6500;
 
+function getBadgeTag(badge: string): string {
+  return badge.replace(/^[0-9٠-٩]+\s*•\s*/, '').trim();
+}
+
 function renderSlideIcon(iconKey?: string): React.ReactNode {
   switch (iconKey) {
     case 'smartphone':
@@ -101,6 +105,14 @@ export const AnimatedExplainerReel: React.FC = () => {
 
   const safeIndex = activeIndex % slides.length;
   const slide = slides[safeIndex];
+  const activeBadgeTag = getBadgeTag(slide.badge[language]).toLowerCase();
+  const seenBadgeTags = new Set<string>();
+  const uniqueBadgeSlides = slides.filter((candidate) => {
+    const tag = getBadgeTag(candidate.badge[language]).toLowerCase();
+    if (seenBadgeTags.has(tag)) return false;
+    seenBadgeTags.add(tag);
+    return true;
+  });
 
   const selectSlide = (index: number) => {
     setActiveIndex(index);
@@ -221,20 +233,23 @@ export const AnimatedExplainerReel: React.FC = () => {
               <span>{slide.impact[language]}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => selectSlide(idx)}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
-                    idx === safeIndex
-                      ? 'bg-indigo-600 text-white dark:bg-cyan-500 dark:text-slate-950'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20'
-                  }`}
-                >
-                  {s.badge[language].replace(/^[0-9٠-٩]+\s*•\s*/, '')}
-                </button>
-              ))}
+              {uniqueBadgeSlides.map((s) => {
+                const idx = slides.indexOf(s);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => selectSlide(idx)}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                      getBadgeTag(s.badge[language]).toLowerCase() === activeBadgeTag
+                        ? 'bg-indigo-600 text-white dark:bg-cyan-500 dark:text-slate-950'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20'
+                    }`}
+                  >
+                    {getBadgeTag(s.badge[language])}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
