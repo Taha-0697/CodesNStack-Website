@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import prisma from './_lib/prisma.js';
 import { sendWhatsAppMessage } from './_lib/whatsapp.js';
 
@@ -68,12 +69,14 @@ function extractMessageText(msg: any): string {
 }
 
 async function generateQuickAiReply(text: string): Promise<string> {
-  const systemPrompt =
+  const systemPrompt = withCodesNStackAiPersona(
     'You are the official AI Solutions Architect & Senior Client Concierge for CodesNStack. ' +
-    'Keep replies concise (2-4 sentences), strategic, and business-focused. ' +
-    'Services: Custom ERPs, SaaS, Web & Mobile Apps (React, Next.js, .NET Core, Laravel, Kotlin, Swift/Flutter), ' +
-    'WordPress, Shopify, Odoo, AI Chatbots & LLM integrations, Cloud & Server Management. ' +
-    'Never write source code or share raw phone numbers/emails. Invite visitors to connect with our team for estimates.';
+      'Keep replies concise (2-4 sentences), strategic, and business-focused. ' +
+      'Services: Custom ERPs, SaaS, Web & Mobile Apps (React, Next.js, .NET Core, Laravel, Kotlin, Swift/Flutter), ' +
+      'WordPress, Shopify, Odoo, AI Chatbots & LLM integrations, Cloud & Server Management. ' +
+      'Never write source code or share raw phone numbers/emails. Invite visitors to connect with our team for estimates.',
+    'whatsapp-concierge'
+  );
 
   const openAiKey = (process.env.OPENAI_API_KEY || '').trim();
   const openRouterKey = (process.env.OPENROUTER_API_KEY || '').trim();

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import { createInquiryRecord } from './_lib/inquiriesController.js';
 import { prisma } from './_lib/prisma.js';
 import { sendWhatsAppMessage } from './_lib/whatsapp.js';
@@ -246,7 +247,8 @@ async function callGemini(
   apiKey: string,
   systemPrompt: string,
   history: Array<{ role: string; text: string }>,
-  language: string
+  language: string,
+  personaChannel = 'on-site-ai'
 ): Promise<string | null> {
   const model = process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -261,7 +263,12 @@ async function callGemini(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: {
-        parts: [{ text: `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.` }],
+        parts: [{
+          text: withCodesNStackAiPersona(
+            `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.`,
+            personaChannel
+          ),
+        }],
       },
       contents,
       generationConfig: { temperature: 0.4, maxOutputTokens: 380 },
@@ -278,12 +285,16 @@ async function callOpenAICompatible(
   model: string,
   systemPrompt: string,
   history: Array<{ role: string; text: string }>,
-  language: string
+  language: string,
+  personaChannel = 'on-site-ai'
 ): Promise<string | null> {
   const messages = [
     {
       role: 'system',
-      content: `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.`,
+      content: withCodesNStackAiPersona(
+        `${systemPrompt}\nPreferred language: ${language === 'ar' ? 'Arabic' : 'English'}.`,
+        personaChannel
+      ),
     },
     ...history.map((m) => ({
       role: m.role === 'assistant' ? 'assistant' : 'user',
@@ -719,10 +730,10 @@ export default async function handler(req: any, res: any) {
           const basePrompt = serverBotPrompt + formatLearnedContext(serverLearnedQa);
           const aiReply =
             ((process.env.OPENAI_API_KEY || '').trim()
-              ? await callOpenAICompatible('https://api.openai.com/v1/chat/completions', process.env.OPENAI_API_KEY!.trim(), process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini', basePrompt, history, 'en')
+              ? await callOpenAICompatible('https://api.openai.com/v1/chat/completions', process.env.OPENAI_API_KEY!.trim(), process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini', basePrompt, history, 'en', 'whatsapp-concierge')
               : null) ||
             ((process.env.OPENROUTER_API_KEY || '').trim()
-              ? await callOpenAICompatible('https://openrouter.ai/api/v1/chat/completions', process.env.OPENROUTER_API_KEY!.trim(), process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini', basePrompt, history, 'en')
+              ? await callOpenAICompatible('https://openrouter.ai/api/v1/chat/completions', process.env.OPENROUTER_API_KEY!.trim(), process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini', basePrompt, history, 'en', 'whatsapp-concierge')
               : null) ||
             buildSmartQuestionReply(incomingText, 'en', serverLearnedQa);
           replyOut = aiReply;
@@ -841,7 +852,8 @@ ${transcript || 'Customer started a new chat.'}`;
           process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
           'Return only 4 concise reply lines with no numbering or bullets.',
           [{ role: 'user', text: prompt }],
-          'en'
+          'en',
+          'chat-suggestions'
         );
       }
       if (!rawSuggestions && openrouterKey) {
@@ -851,7 +863,8 @@ ${transcript || 'Customer started a new chat.'}`;
           process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
           'Return only 4 concise reply lines with no numbering or bullets.',
           [{ role: 'user', text: prompt }],
-          'en'
+          'en',
+          'chat-suggestions'
         );
       }
       if (!rawSuggestions && geminiKey) {
@@ -859,7 +872,8 @@ ${transcript || 'Customer started a new chat.'}`;
           geminiKey,
           'Return only 4 concise reply lines with no numbering or bullets.',
           [{ role: 'user', text: prompt }],
-          'en'
+          'en',
+          'chat-suggestions'
         );
       }
 

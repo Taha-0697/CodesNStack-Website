@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 
 const root = process.cwd();
 const archiveDir = path.join(root, 'docs', 'story-slides');
@@ -16,18 +17,18 @@ const runOffset = Array.from(`${runTimestamp}-${runId}`).reduce(
 );
 
 const TECH_TOPICS = [
-  'Agentic AI & Multi-Step LLM Workflow Automation for Businesses',
-  'Next.js, React 19 & Edge Rendering for Ultra-Fast Web Apps',
-  'Odoo ERP + AI Copilots: Smarter Inventory, Finance & CRM Automation',
-  'Cross-Platform Flutter & Native iOS/Android Apps with Offline Sync',
-  'Zero-Trust App Security, RBAC, OWASP Audits & Encrypted Cloud APIs',
-  'RAG (Retrieval-Augmented Generation) for Private Company Knowledge Search',
-  'Composable E-Commerce: Headless Shopify & High-Converting WooCommerce',
-  'Cloud-Native DevOps, Serverless Scaling & FinOps Cost Optimization',
-  'Real-Time Dashboards, Live WebSockets & Event-Driven SaaS Platforms',
-  'n8n Business Automation: Connecting WhatsApp, CRM, Email & Billing',
-  'Automated QA & Playwright E2E Testing for Zero-Downtime Releases',
-  'PostgreSQL Tuning, Vector Search & Hybrid AI Databases',
+  { name: 'Agentic AI & Multi-Step LLM Workflow Automation for Businesses', badgeEn: 'Agentic AI Workflows', badgeAr: 'سير عمل الذكاء الاصطناعي' },
+  { name: 'Next.js, React 19 & Edge Rendering for Ultra-Fast Web Apps', badgeEn: 'Next.js & Edge Rendering', badgeAr: 'Next.js والعرض الطرفي' },
+  { name: 'Odoo ERP + AI Copilots: Smarter Inventory, Finance & CRM Automation', badgeEn: 'Odoo ERP + AI Copilots', badgeAr: 'Odoo ERP ومساعدو الذكاء الاصطناعي' },
+  { name: 'Cross-Platform Flutter & Native iOS/Android Apps with Offline Sync', badgeEn: 'Flutter & Native Mobile Apps', badgeAr: 'Flutter وتطبيقات الجوال الأصلية' },
+  { name: 'Zero-Trust App Security, RBAC, OWASP Audits & Encrypted Cloud APIs', badgeEn: 'Zero-Trust App Security', badgeAr: 'أمان التطبيقات دون ثقة' },
+  { name: 'RAG (Retrieval-Augmented Generation) for Private Company Knowledge Search', badgeEn: 'RAG Knowledge Search', badgeAr: 'البحث المعرفي عبر RAG' },
+  { name: 'Composable E-Commerce: Headless Shopify & High-Converting WooCommerce', badgeEn: 'Composable E-Commerce', badgeAr: 'التجارة الإلكترونية المركبة' },
+  { name: 'Cloud-Native DevOps, Serverless Scaling & FinOps Cost Optimization', badgeEn: 'Cloud DevOps & FinOps', badgeAr: 'DevOps سحابي وFinOps' },
+  { name: 'Real-Time Dashboards, Live WebSockets & Event-Driven SaaS Platforms', badgeEn: 'Real-Time SaaS Platforms', badgeAr: 'منصات SaaS الفورية' },
+  { name: 'n8n Business Automation: Connecting WhatsApp, CRM, Email & Billing', badgeEn: 'n8n Business Automation', badgeAr: 'أتمتة الأعمال عبر n8n' },
+  { name: 'Automated QA & Playwright E2E Testing for Zero-Downtime Releases', badgeEn: 'Playwright QA Automation', badgeAr: 'أتمتة ضمان الجودة عبر Playwright' },
+  { name: 'PostgreSQL Tuning, Vector Search & Hybrid AI Databases', badgeEn: 'PostgreSQL & Vector Search', badgeAr: 'PostgreSQL والبحث المتجهي' },
 ];
 
 const ACCENTS = [
@@ -54,20 +55,8 @@ async function fetchWithTimeout(url, init, timeoutMs = 15000) {
   }
 }
 
-async function fetchExistingTitles() {
-  try {
-    const res = await fetchWithTimeout('https://codesnstack.com/api/b2b/story-slides', {}, 8000);
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
-    return data.map((s) => String(s?.title?.en || '').trim()).filter(Boolean).slice(0, 12);
-  } catch {
-    return [];
-  }
-}
-
 function buildPrompt(targetTopic, slideNumber, avoidText) {
-  return `You are a Principal Solutions Architect creating a bilingual (English + Arabic) hero explainer slide for CodesNStack (https://codesnstack.com).
+  return withCodesNStackAiPersona(`You are a Principal Solutions Architect creating a bilingual (English + Arabic) hero explainer slide for CodesNStack (https://codesnstack.com).
 Services: SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel Web Apps, Android/iOS/Flutter Apps, WordPress, Shopify, AI Chatbots/LLMs, Cloud/DevOps, Automation & QA.
 
 TODAY'S DATE & SLOT: ${today} (${slot.toUpperCase()} UTC), slide ${slideNumber} of ${SLIDES_PER_RUN}
@@ -75,7 +64,7 @@ TREND TOPIC: ${targetTopic}
 ${avoidText}
 Return STRICT JSON (no markdown fences) matching this exact shape:
 {
-  "badge": { "en": "AI Trend • Short Label", "ar": "تقنية حديثة • عنوان قصير" },
+  "badge": { "en": "Short topic name only; never include a date, time, timestamp, slot, or slide number", "ar": "اسم موضوع قصير فقط دون تاريخ أو وقت أو رقم" },
   "title": { "en": "Punchy headline (max 9 words)", "ar": "عنوان جذاب ومختصر" },
   "summary": { "en": "1 crisp business-outcome sentence (max 22 words)", "ar": "جملة عربية واحدة واضحة عن القيمة التجارية" },
   "impact": { "en": "Short measurable outcome framing", "ar": "أثر عملي مختصر" },
@@ -85,7 +74,7 @@ Return STRICT JSON (no markdown fences) matching this exact shape:
     { "step": "3", "label": { "en": "Short step", "ar": "خطوة" }, "detail": { "en": "Brief detail", "ar": "تفصيل مختصر" } },
     { "step": "4", "label": { "en": "Short step", "ar": "خطوة" }, "detail": { "en": "Brief detail", "ar": "تفصيل مختصر" } }
   ]
-}`;
+}`, 'website-story-slides');
 }
 
 function parseSlideJson(raw) {
@@ -176,7 +165,7 @@ async function generateSlide(targetTopic, slideNumber, avoidText) {
   const shortTitle = targetTopic.split(':')[0].trim();
   return {
     provider: 'rotated-fallback',
-    badge: { en: `AI Trend • ${today}`, ar: `تقنية حديثة • ${today}` },
+    badge: { en: targetTopic, ar: 'موضوع تقني' },
     title: { en: shortTitle, ar: 'أحدث تقنيات البرمجيات لنمو أعمالك' },
     summary: {
       en: 'CodesNStack turns emerging software architectures into reliable, revenue-ready products for modern teams.',
@@ -195,70 +184,74 @@ async function generateSlide(targetTopic, slideNumber, avoidText) {
   };
 }
 
-const existingTitles = await fetchExistingTitles();
-const generatedSlides = [];
-for (let slideNumber = 0; slideNumber < SLIDES_PER_RUN; slideNumber += 1) {
-  const topicIndex = (dayOfYear * SLIDES_PER_RUN + (slot === 'pm' ? 1 : 0) + runOffset + slideNumber) % TECH_TOPICS.length;
-  const targetTopic = TECH_TOPICS[topicIndex];
-  const avoidText = existingTitles.length
-    ? `\nDO NOT repeat or closely paraphrase these existing slide titles:\n- ${existingTitles.join('\n- ')}\n`
-    : '';
-  const generated = await generateSlide(targetTopic, slideNumber + 1, avoidText);
-  const id = `${runIdPrefix}-${slideNumber + 1}`;
-  const slideRecord = {
-    id,
-    iconKey: ICON_KEYS[topicIndex % ICON_KEYS.length],
-    accent: ACCENTS[topicIndex % ACCENTS.length],
-    badgeEn: String(generated.badge?.en || `AI Trend • ${today}`),
-    badgeAr: String(generated.badge?.ar || `تقنية حديثة • ${today}`),
-    titleEn: String(generated.title?.en || targetTopic),
-    titleAr: String(generated.title?.ar || 'أحدث تقنيات البرمجيات'),
-    summaryEn: String(generated.summary?.en || ''),
-    summaryAr: String(generated.summary?.ar || ''),
-    stepsJson: JSON.stringify(generated.steps.slice(0, 4)),
-    impactEn: String(generated.impact?.en || ''),
-    impactAr: String(generated.impact?.ar || ''),
-    displayOrder: 10 + slideNumber,
-    isActive: true,
-  };
-  const archive = { date: today, timestamp: runTimestamp, slot, topic: targetTopic, provider: generated.provider, ...slideRecord };
-  generatedSlides.push({ ...archive, slideRecord });
-  existingTitles.push(slideRecord.titleEn);
-}
-
 if (!(process.env.DATABASE_URL || '').trim()) {
   throw new Error('DATABASE_URL is required to add generated story slides to Neon DB.');
 }
 
-fs.mkdirSync(archiveDir, { recursive: true });
-for (const slide of generatedSlides) {
-  fs.writeFileSync(
-    path.join(archiveDir, `${slide.id}.json`),
-    JSON.stringify(slide, null, 2),
-    'utf8'
-  );
-}
-fs.writeFileSync(
-  path.join(archiveDir, 'latest.json'),
-  JSON.stringify(generatedSlides, null, 2),
-  'utf8'
-);
-
 const { PrismaClient } = await import('@prisma/client');
 const prisma = new PrismaClient();
 try {
-  const previousActiveSlides = await prisma.storySlide.findMany({
-    where: { id: { startsWith: 'ai-trend-' }, isActive: true },
-    select: { id: true },
-  });
-  await prisma.$transaction([
-    prisma.storySlide.updateMany({
-      where: { id: { in: previousActiveSlides.map((slide) => slide.id) } },
-      data: { isActive: false },
+  const [recentSlides, highestOrder] = await Promise.all([
+    prisma.storySlide.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 30,
+      select: { titleEn: true },
     }),
-    ...generatedSlides.map(({ slideRecord }) => prisma.storySlide.create({ data: slideRecord })),
+    prisma.storySlide.aggregate({ _max: { displayOrder: true } }),
   ]);
-  console.log(`Added ${generatedSlides.length} Hero Story Slides to Neon DB; archived ${previousActiveSlides.length} older active slides.`);
+  const existingTitles = recentSlides.map((slide) => String(slide.titleEn || '').trim()).filter(Boolean);
+  const firstDisplayOrder = (highestOrder._max.displayOrder ?? 0) + 1;
+  const generatedSlides = [];
+
+  for (let slideNumber = 0; slideNumber < SLIDES_PER_RUN; slideNumber += 1) {
+    const topicIndex = (dayOfYear * SLIDES_PER_RUN + (slot === 'pm' ? 1 : 0) + runOffset + slideNumber) % TECH_TOPICS.length;
+    const topic = TECH_TOPICS[topicIndex];
+    const targetTopic = topic.name;
+    const avoidText = existingTitles.length
+      ? `\nDO NOT repeat or closely paraphrase these existing slide titles:\n- ${existingTitles.join('\n- ')}\n`
+      : '';
+    const generated = await generateSlide(targetTopic, slideNumber + 1, avoidText);
+    const topicSlug = targetTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    const id = `${runIdPrefix}-${topicSlug}`;
+    const slideRecord = {
+      id,
+      iconKey: ICON_KEYS[topicIndex % ICON_KEYS.length],
+      accent: ACCENTS[topicIndex % ACCENTS.length],
+      badgeEn: topic.badgeEn,
+      badgeAr: topic.badgeAr,
+      titleEn: String(generated.title?.en || targetTopic),
+      titleAr: String(generated.title?.ar || 'أحدث تقنيات البرمجيات'),
+      summaryEn: String(generated.summary?.en || ''),
+      summaryAr: String(generated.summary?.ar || ''),
+      stepsJson: JSON.stringify(generated.steps.slice(0, 4)),
+      impactEn: String(generated.impact?.en || ''),
+      impactAr: String(generated.impact?.ar || ''),
+      displayOrder: firstDisplayOrder + slideNumber,
+      isActive: true,
+    };
+    const archive = { date: today, timestamp: runTimestamp, slot, topic: targetTopic, provider: generated.provider, ...slideRecord };
+    generatedSlides.push({ ...archive, slideRecord });
+    existingTitles.push(slideRecord.titleEn);
+  }
+
+  fs.mkdirSync(archiveDir, { recursive: true });
+  for (const slide of generatedSlides) {
+    fs.writeFileSync(
+      path.join(archiveDir, `${slide.id}.json`),
+      JSON.stringify(slide, null, 2),
+      'utf8'
+    );
+  }
+  fs.writeFileSync(
+    path.join(archiveDir, 'latest.json'),
+    JSON.stringify(generatedSlides, null, 2),
+    'utf8'
+  );
+
+  await prisma.$transaction(
+    generatedSlides.map(({ slideRecord }) => prisma.storySlide.create({ data: slideRecord }))
+  );
+  console.log(`Added ${generatedSlides.length} Hero Story Slides to Neon DB without modifying existing records.`);
 } finally {
   await prisma.$disconnect();
 }

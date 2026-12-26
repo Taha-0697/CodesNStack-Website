@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 
 const root = process.cwd();
 const reportPath = path.join(root, 'docs', 'seo-daily-report.md');
@@ -12,7 +13,7 @@ const reportKey = `${runTimestamp}-${runId}`;
 const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8');
 const sitePages = Array.from(sitemap.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g), (match) => match[1]);
 
-const SEO_PROMPT = `You are a senior technical SEO strategist for CodesNStack (https://codesnstack.com).
+const SEO_PROMPT = withCodesNStackAiPersona(`You are a senior technical SEO strategist for CodesNStack (https://codesnstack.com).
 Brand: CodesNStack — Software Services (logo: https://codesnstack.com/logo.svg, theme: Obsidian Navy #060913, Indigo #4F46E5, Cyan #06B6D4).
 Services: SaaS-based solutions, Custom & Low-Code ERPs (including Odoo & customizations), Mobile Apps (Android Kotlin, iOS Swift, Flutter), Web Apps & Websites (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel), AI Chatbots & LLM Integrations, Server Management & Cloud, WordPress, and Shopify.
 Target Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
@@ -27,7 +28,7 @@ Provide a concise SEO optimization report for ${today} with:
 4. 2 short content or FAQ ideas to publish this week
 5. 1 Core Web Vitals / schema quick win
 
-Format cleanly in Markdown.`;
+Format cleanly in Markdown.`, 'website-seo');
 
 async function fetchWithTimeout(url, init, timeoutMs = 15000) {
   const controller = new AbortController();
