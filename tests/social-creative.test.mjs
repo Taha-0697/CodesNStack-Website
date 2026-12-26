@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
+import { attemptSocialPublish } from '../lib/social-publish.mjs';
 import {
   buildPostImagePrompt,
   generateUniqueImage,
@@ -129,4 +130,32 @@ test('resizes generated image bytes to every exact platform canvas', () => {
     const dimensions = execFileSync('identify', ['-format', '%wx%h', '-'], { input: output, encoding: 'utf8' });
     assert.equal(dimensions, `${spec.width}x${spec.height}`);
   }
+});
+
+test('turns publish failures into logged statuses so drafts remain usable', async () => {
+  const messages = [];
+  const result = await attemptSocialPublish({
+    platform: 'instagram',
+    postNumber: 2,
+    publish: async () => ({ status: 'failed', reason: 'Graph API unavailable' }),
+    log: (message) => messages.push(message),
+  });
+
+  assert.deepEqual(result, { status: 'failed', reason: 'Graph API unavailable' });
+  assert.match(messages[0], /draft is retained for manual posting/);
+});
+
+test('contains unexpected publisher exceptions and allows the run to continue', async () => {
+  const messages = [];
+  const result = await attemptSocialPublish({
+    platform: 'linkedin',
+    postNumber: 1,
+    publish: async () => {
+      throw new Error('simulated publish outage');
+    },
+    log: (message) => messages.push(message),
+  });
+
+  assert.deepEqual(result, { status: 'failed', reason: 'simulated publish outage' });
+  assert.match(messages[0], /draft is retained for manual posting/);
 });

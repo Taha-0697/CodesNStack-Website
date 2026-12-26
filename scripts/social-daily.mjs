@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { AI_MARKETING_PERSONA } from '../lib/ai-marketing-persona.mjs';
 import { postsAreDistinct } from '../lib/social-content.mjs';
+import { attemptSocialPublish } from '../lib/social-publish.mjs';
 import {
   buildPostImagePrompt,
   ensureImageMagickAvailable,
@@ -521,14 +522,20 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
     const post = posts[platform][index];
     let result = { status: 'draft_only' };
     if (canAutoPublish) {
-      if (platform === 'facebook') result = await publishToFacebook(post);
-      if (platform === 'instagram') {
-        const imageUrl = index === 1
-          ? process.env.SOCIAL_DEFAULT_IMAGE_URL_2 || process.env.SOCIAL_DEFAULT_IMAGE_URL
-          : process.env.SOCIAL_DEFAULT_IMAGE_URL;
-        result = await publishToInstagram(post, imageUrl);
-      }
-      if (platform === 'linkedin') result = await publishToLinkedIn(post);
+      result = await attemptSocialPublish({
+        platform,
+        postNumber: index + 1,
+        publish: async () => {
+          if (platform === 'facebook') return publishToFacebook(post);
+          if (platform === 'instagram') {
+            const imageUrl = index === 1
+              ? process.env.SOCIAL_DEFAULT_IMAGE_URL_2 || process.env.SOCIAL_DEFAULT_IMAGE_URL
+              : process.env.SOCIAL_DEFAULT_IMAGE_URL;
+            return publishToInstagram(post, imageUrl);
+          }
+          return publishToLinkedIn(post);
+        },
+      });
     }
     publishResults[platform].push(result);
   }
@@ -647,6 +654,7 @@ for (const platform of platformNames) {
 _Theme:_ **${posts.theme}**  
 _Pillar:_ ${brief.pillar}
 _Status:_ \`${publishResults[platform][index].status}\`
+${publishResults[platform][index].status === 'failed' ? '\n_Publishing failed; use the saved copy and image for manual posting._' : ''}
 _Image:_ \`${relImagePath}\` (${imgInfo.source})
 
 ---
