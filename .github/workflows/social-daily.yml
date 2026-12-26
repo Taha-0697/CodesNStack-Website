@@ -47,7 +47,23 @@ jobs:
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
           git add social-media/ docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-posts/
-          git diff --cached --quiet || (git commit -m "chore(social): update daily LinkedIn/IG/FB posts" && git push)
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git commit -m "chore(social): update daily LinkedIn/IG/FB posts"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to push social posts after 3 attempts." >&2
+              exit 1
+            fi
+            echo "Push raced with another main update; retrying."
+          done
 
       - name: Upload Daily Social Posts Artifact
         uses: actions/upload-artifact@v4
