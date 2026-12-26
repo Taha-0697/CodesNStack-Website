@@ -306,9 +306,9 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
 
                       {/* Client & Country */}
                       <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-slate-200">
-                        <span className="font-semibold text-white drop-shadow">
+                        {/* <span className="font-semibold text-white drop-shadow">
                           {projectClient}
-                        </span>
+                        </span> */}
                         <span className="text-[11px] font-mono text-sky-300">
                           {projectCountry}
                         </span>
@@ -580,30 +580,30 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
                     </a>
                   )}
 
-              {(selectedProject.category === 'proprietary' || selectedProject.isProprietary) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const proj = selectedProject;
-                    setSelectedProject(null);
-                    if (onBookDemo) {
-                      onBookDemo(proj);
-                    } else {
-                      window.dispatchEvent(new CustomEvent('codesnstack_book_demo', { detail: { project: proj } }));
-                    }
-                  }}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-indigo-600/20 hover:scale-[1.02] cursor-pointer"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>{language === 'ar' ? 'حجز عرض حي تفاعلي مجاناً' : 'Book Free Live Demo'}</span>
-                </button>
-              )}
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-              >
-                {language === 'ar' ? 'إغلاق' : 'Close'}
-              </button>
+                  {(selectedProject.category === 'proprietary' || selectedProject.isProprietary) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const proj = selectedProject;
+                        setSelectedProject(null);
+                        if (onBookDemo) {
+                          onBookDemo(proj);
+                        } else {
+                          window.dispatchEvent(new CustomEvent('codesnstack_book_demo', { detail: { project: proj } }));
+                        }
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-indigo-600/20 hover:scale-[1.02] cursor-pointer"
+                    >
+                      <Calendar className="w-4 h-4" />
+                      <span>{language === 'ar' ? 'حجز عرض حي تفاعلي مجاناً' : 'Book Free Live Demo'}</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setSelectedProject(null)}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                  >
+                    {language === 'ar' ? 'إغلاق' : 'Close'}
+                  </button>
                 </div>
               );
             })()}
