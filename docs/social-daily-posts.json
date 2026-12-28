@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-28",
+  "slot": "pm",
+  "runKey": "20261228T231100777Z-52405730677",
+  "freeMode": false,
+  "provider": "openrouter",
+  "pillar": "Next.js & React.js High-Speed Web Apps Built for SEO & Conversion",
+  "theme": "ACCELERATE YOUR WEB PRESENCE TODAY",
+  "keyDataPoints": [
+    "Launch your app in 8 weeks",
+    "Achieve <2s load time",
+    "Boost SEO rank by 30%"
+  ],
+  "visualBrief": "Isometric 3D graphic showcasing a sleek, high-speed web app interface with dynamic elements.",
+  "graphic": {
+    "pitchTag": "HIGH-SPEED WEB SOLUTIONS",
+    "highlightMetric": "<2s LOAD TIME",
+    "highlightLabel": "Faster User Experience",
+    "ctaByPlatform": {
+      "linkedin": "Discover Modern Solutions",
+      "instagram": "Build Your Dream App",
+      "facebook": "Elevate Your Online Presence"
+    },
+    "badgeByPlatform": {
+      "linkedin": "B2B WEB APPS",
+      "instagram": "WEBSITE DEVELOPMENT",
+      "facebook": "WEB DESIGN EXPERTS"
+    }
+  },
+  "linkedin": "Is your web app struggling to keep up with user expectations? It’s time to boost performance and conversion rates with CodesNStack. \n\n🔹 Launch your app in just 8 weeks.\n🔹 Achieve loading times under 2 seconds.\n🔹 Improve your SEO ranking by 30%.\n\nOur expertise in Next.js and React.js ensures your applications are high-speed, SEO-optimized, and conversion-driven. Let’s transform your digital experience together! \n\n📅 Book a free consultation today: [https://codesnstack.com] \n\n#WebDevelopment #NextJS #ReactJS #SEO #DigitalTransformation",
+  "instagram": "🚀 Ready to elevate your online presence? \n\n🔥 CodesNStack specializes in high-speed web apps that not only load faster but also convert better! \n\n🔹 Launch your app in just 8 weeks! \n🔹 Experience loading times below 2 seconds! \n🔹 Boost your SEO rank by 30%! \n\n👉 Link in bio for a free consultation. \n\n#WebApps #NextJS #ReactJS #SEO #CodeInnovation #TechSolutions #DigitalStrategy",
+  "facebook": "Is your website lagging behind the competition? At CodesNStack, we specialize in building high-speed web apps using Next.js and React.js. \n\nWhy wait? \n🔹 Launch your app in just 8 weeks! \n🔹 Enjoy lightning-fast loading times below 2 seconds! \n🔹 Enhance your SEO ranking by 30%! \n\nDon’t let slow performance hold you back. Book a free consultation with us today: [https://codesnstack.com] \n\n#WebDevelopment #NextJS #ReactJS #ConversionOptimization #CodesNStack",
+  "mediaResults": {
+    "linkedin": {
+      "generated": true,
+      "file": "codesnstack-linkedin-20261228T231100777Z-52405730677.png",
+      "source": "branded-render:png"
+    },
+    "instagram": {
+      "generated": true,
+      "file": "codesnstack-instagram-20261228T231100777Z-52405730677.png",
+      "source": "branded-render:png"
+    },
+    "facebook": {
+      "generated": true,
+      "file": "codesnstack-facebook-20261228T231100777Z-52405730677.png",
+      "source": "branded-render:png"
+    }
+  },
+  "publishResults": {
+    "facebook": {
+      "status": "skipped",
+      "reason": "Missing FACEBOOK_PAGE_ID or token"
+    },
+    "instagram": {
+      "status": "skipped",
+      "reason": "Missing token or public SOCIAL_DEFAULT_IMAGE_URL"
+    },
+    "linkedin": {
+      "status": "skipped",
+      "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
+    }
+  }
+}
