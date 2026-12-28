@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: write
     env:
-      SOCIAL_FREE_MODE: 'true'
+      SOCIAL_FREE_MODE: 'false'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

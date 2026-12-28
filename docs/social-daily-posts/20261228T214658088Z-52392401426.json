@@ -1,8 +1,0 @@
-{
-  "date": "2026-12-28",
-  "generatedAt": "2026-12-28T21:46:58.088Z",
-  "runKey": "20261228T214658088Z-52392401426",
-  "status": "generation_failed",
-  "error": "AI providers did not return valid, distinct copy and six complete visual briefs; refusing to save generic template content. OpenRouter: request failed; Gemini: HTTP 404",
-  "note": "No captions were generated. Review this report and create copy manually before publishing."
-}
