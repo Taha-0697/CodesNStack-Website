@@ -266,6 +266,7 @@ async function generateDailyPosts() {
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
   const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const nvidiaKey = (process.env.NVDIA_API_KEY || '').trim();
   const socialPrompt = buildSocialPrompt(await fetchWebsiteBrief());
   const providerFailures = [];
   const requestFailure = (error) => error?.name === 'AbortError' ? 'request timed out' : 'request failed';
@@ -412,6 +413,40 @@ async function generateDailyPosts() {
     }
   } else {
     providerFailures.push('Gemini: key not configured');
+  }
+
+  if (nvidiaKey) {
+    try {
+      const model = process.env.NVDIA_CHAT_MODEL || 'meta/llama-3.1-405b-instruct';
+      const url = `https://api.nvidia.com/v1/chat/completions`;
+      const res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${nvidiaKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: SOCIAL_SYSTEM_PROMPT },
+            { role: 'user', content: socialPrompt },
+          ],
+          temperature: 0.85,
+          max_tokens: 3500,
+          response_format: { type: 'json_object' },
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
+        if (parsed) return { provider: 'nvidia', pillar: targetPillar, ...parsed };
+        providerFailures.push('NVIDIA: response did not pass campaign validation');
+      } else {
+        providerFailures.push(`NVIDIA: HTTP ${res.status}`);
+      }
+    } catch (error) {
+      providerFailures.push(`NVIDIA: ${requestFailure(error)}`);
+    }
   }
 
   throw new Error(

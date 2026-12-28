@@ -22,7 +22,7 @@ export function SEO({
       <meta name="description" content={description} />
       <meta name="keywords" content={locale === 'ar' ? 'حلول企业资源计plan, تطبيقات ويب وموبايل, Low-Code, Odoo, Shopify, ERP' : 'Custom ERP, Web Apps, Android iOS Apps, WordPress, Shopify, Odoo, Digital Engineering Partner, USA, UK, Germany, UAE, Oman, Pakistan'} />
       <meta name="author" content="CodesNStack Digital Engineering" />
-      <link rel="canonical" href="https://codesnstack.com" />
+      
       <meta name="google-site-verification" content="YOUR_GOOGLE_VERIFICATION_TOKEN" />
       <meta name="bingbot" content="index, follow" />
       <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -30,7 +30,7 @@ export function SEO({
       <meta property="og:type" content={type} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content="https://codesnstack.com" />
+      
       <meta property="og:image" content={image} />
       <meta property="og:site_name" content="CodesNStack" />
       <meta property="og:locale" content={locale} />
