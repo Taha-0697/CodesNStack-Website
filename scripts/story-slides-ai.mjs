@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
@@ -93,6 +94,12 @@ function parseSlideJson(raw) {
 async function generateSlide(targetTopic, slideNumber, avoidText) {
   const prompt = buildPrompt(targetTopic, slideNumber, avoidText);
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
+  const nvidiaKey = (
+    process.env.NVIDIA_API_KEY ||
+    process.env.NVDIA_API_KEY ||
+    process.env.OPENCODE_API_KEY_NVDIA ||
+    ''
+  ).trim();
   const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
 
@@ -112,6 +119,28 @@ async function generateSlide(targetTopic, slideNumber, avoidText) {
         const json = await res.json();
         const parsed = parseSlideJson(json?.choices?.[0]?.message?.content);
         if (parsed) return { provider: 'openai', ...parsed };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  if (nvidiaKey) {
+    try {
+      const res = await fetchWithTimeout('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${nvidiaKey}` },
+        body: JSON.stringify({
+          model: process.env.NVIDIA_CHAT_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.8,
+          max_tokens: 900,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = parseSlideJson(json?.choices?.[0]?.message?.content);
+        if (parsed) return { provider: 'nvidia', ...parsed };
       }
     } catch {
       // Fall through

@@ -16,29 +16,51 @@ jobs:
     permissions:
       contents: write
     env:
-      SOCIAL_FREE_MODE: 'false'
+      SOCIAL_FREE_MODE: ${{ vars.SOCIAL_FREE_MODE || 'false' }}
+      SOCIAL_AUTO_PUBLISH: ${{ vars.SOCIAL_AUTO_PUBLISH || 'true' }}
+      SOCIAL_GENERATE_IMAGES: ${{ vars.SOCIAL_GENERATE_IMAGES || 'true' }}
+      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v20.0' }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
+          cache: 'npm'
 
-      - name: Generate Free Social Drafts (Manual Images)
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for branded PNG graphics & PDF reports
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate AI Social Posts, Images & Auto-Publish
         env:
-          SOCIAL_AUTO_PUBLISH: 'false'
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVDIA_API_KEY }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
+          SOCIAL_DEFAULT_IMAGE_URL: ${{ secrets.SOCIAL_DEFAULT_IMAGE_URL }}
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
         run: npm run social:daily
 
-      - name: Commit daily social-media drafts to repo
+      - name: Commit daily social-media drafts & images to repo
         if: always()
         run: |
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
-          for path in social-media docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-posts; do
+          for path in social-media docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-report.pdf docs/social-reports; do
             if [ -e "$path" ]; then
               git add -A -- "$path"
             fi
@@ -47,7 +69,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore(social): update daily LinkedIn/IG/FB posts"
+          git commit -m "chore(social): update daily LinkedIn/IG/FB posts & AI images"
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase origin/main
@@ -63,25 +85,25 @@ jobs:
 
       - name: Upload Daily Social Posts Artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: social-daily-posts-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
           path: |
             docs/social-daily-posts.md
             docs/social-daily-posts.json
-            docs/social-daily-posts/
+            docs/social-daily-report.pdf
+            docs/social-reports/
             social-media/
 
       - name: Report failure on WhatsApp
-        if: failure() && env.SOCIAL_FREE_MODE != 'true'
+        if: failure()
         env:
-          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
           META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-          META_GRAPH_VERSION: 'v20.0'
           ALERT_TITLE: 'Social Media Workflow (12h) Failed'
-          ALERT_DETAILS: 'Generating two LinkedIn, Instagram, and Facebook posts or images failed.'
+          ALERT_DETAILS: 'Generating LinkedIn, Instagram, and Facebook AI posts or images failed.'
           ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         run: node scripts/notify-whatsapp.mjs

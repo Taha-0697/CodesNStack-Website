@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
+import { renderHtmlPdf, markdownToSimpleHtml, closeBrandMediaBrowser } from '../lib/brand-media.mjs';
 
 const root = process.cwd();
 const reportPath = path.join(root, 'docs', 'seo-daily-report.md');
@@ -42,6 +44,12 @@ async function fetchWithTimeout(url, init, timeoutMs = 15000) {
 
 async function generateWithAi() {
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
+  const nvidiaKey = (
+    process.env.NVIDIA_API_KEY ||
+    process.env.NVDIA_API_KEY ||
+    process.env.OPENCODE_API_KEY_NVDIA ||
+    ''
+  ).trim();
   const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
 
@@ -61,6 +69,28 @@ async function generateWithAi() {
         const json = await res.json();
         const text = json?.choices?.[0]?.message?.content?.trim();
         if (text) return { provider: 'openai', text };
+      }
+    } catch {
+      // Fall through to next provider
+    }
+  }
+
+  if (nvidiaKey) {
+    try {
+      const res = await fetchWithTimeout('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${nvidiaKey}` },
+        body: JSON.stringify({
+          model: process.env.NVIDIA_CHAT_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+          messages: [{ role: 'user', content: SEO_PROMPT }],
+          temperature: 0.4,
+          max_tokens: 600,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const text = json?.choices?.[0]?.message?.content?.trim();
+        if (text) return { provider: 'nvidia', text };
       }
     } catch {
       // Fall through to next provider
@@ -129,6 +159,24 @@ fs.mkdirSync(reportsDir, { recursive: true });
 fs.writeFileSync(path.join(reportsDir, `${reportKey}.md`), output, 'utf8');
 fs.writeFileSync(reportPath, output, 'utf8');
 console.log(`Saved AI SEO report to docs/seo-reports/${reportKey}.md (provider: ${result.provider})`);
+
+// Also generate a real branded A4 PDF report (no tokens required)
+try {
+  const pdfArchivePath = path.join(reportsDir, `${reportKey}.pdf`);
+  const pdfLatestPath = path.join(root, 'docs', 'seo-daily-report.pdf');
+  await renderHtmlPdf({
+    title: `Technical & AI SEO Report (${today})`,
+    subtitle: `Run: ${reportKey} • AI Provider: ${result.provider} • Pages Audited: ${sitePages.length}`,
+    htmlBody: `<div class="section">${markdownToSimpleHtml(result.text)}</div>`,
+    outPath: pdfArchivePath,
+  });
+  fs.copyFileSync(pdfArchivePath, pdfLatestPath);
+  console.log(`Saved AI SEO PDF report to docs/seo-daily-report.pdf & docs/seo-reports/${reportKey}.pdf`);
+} catch (err) {
+  console.warn('[seo-ai-daily] PDF report skipped:', err?.message || err);
+} finally {
+  await closeBrandMediaBrowser();
+}
 
 // Optional: Push concise SEO report summary to WhatsApp Cloud API for Approve / Changes workflow
 const waToken = (process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();

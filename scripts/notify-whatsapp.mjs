@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 /**
  * Reusable WhatsApp Cloud API alert sender for GitHub Actions workflows.
  * Uses WHATSAPP_ACCESS_TOKEN (or falls back to META_SYSTEM_USER_TOKEN),
