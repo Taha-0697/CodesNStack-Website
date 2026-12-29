@@ -26,6 +26,11 @@ interface BrochureFlyerItem {
   title: { en: string; ar: string };
   subtitle: { en: string; ar: string };
   points: { en: string[]; ar: string[] };
+  eyebrow?: { en: string; ar: string };
+  highlights?: { en: string[]; ar: string[] };
+  roadmap?: Array<{ n: string; t: { en: string; ar: string }; d: { en: string; ar: string } }>;
+  tags?: string[];
+  hashtags?: string[];
   category?: string;
   displayOrder?: number;
 }
@@ -138,11 +143,44 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
     .toLowerCase();
 
   const dynamicTerms = extractDynamicTerms(flyer);
+  const customTags = Array.isArray(flyer.tags) && flyer.tags.length > 0 ? flyer.tags : null;
+  const customHighlights =
+    flyer.highlights?.[language]?.length ? flyer.highlights[language] : null;
+  const customRoadmap =
+    Array.isArray(flyer.roadmap) && flyer.roadmap.length > 0
+      ? flyer.roadmap.map((r) => ({ n: r.n, t: r.t[language], d: r.d[language] }))
+      : null;
+
+  const finalize = (defaults: {
+    eyebrow: string;
+    deliverablesHeading: string;
+    whyHeading: string;
+    highlights: string[];
+    roadmap: Array<{ n: string; t: string; d: string }>;
+    tags: string[];
+    extraTag: string;
+  }) => {
+    const tags = customTags || defaults.tags;
+    return {
+      eyebrow: flyer.eyebrow?.[language] || defaults.eyebrow,
+      deliverablesHeading: defaults.deliverablesHeading,
+      whyHeading: defaults.whyHeading,
+      highlights: customHighlights || defaults.highlights,
+      roadmap: customRoadmap || defaults.roadmap,
+      tags,
+      hashtags:
+        Array.isArray(flyer.hashtags) && flyer.hashtags.length > 0
+          ? flyer.hashtags
+          : Array.from(new Set([...tags.slice(0, 5).map(toHashtag), defaults.extraTag, '#CodesNStack'])).filter(Boolean),
+    };
+  };
 
   if (key.includes('erp') || key.includes('odoo') || key.includes('saas') || key.includes('inventory')) {
     const tags = Array.from(new Set([...dynamicTerms, 'Custom ERP', 'Odoo ERP', '.NET Core MVC', 'React.js', 'Next.js', 'PostgreSQL', 'RBAC Security'])).slice(0, 8);
-    return {
+    return finalize({
       eyebrow: language === 'ar' ? 'استشارة أنظمة ERP ومنصات SaaS' : 'ENTERPRISE ERP & SAAS CONSULTATION',
+      deliverablesHeading: language === 'ar' ? 'مخرجات نظام ERP والمنصة' : 'ERP & SaaS Scope Included',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack لأنظمة ERP؟' : 'Why Choose Us for ERP & SaaS',
       highlights: language === 'ar'
         ? ['تكامل المخزون والمالية والموارد البشرية', 'تخصيص كامل لوحدات Odoo و .NET Core', 'تقارير فورية وصلاحيات متعددة الفروع', 'ملكية كاملة للبيانات والكود المصدري']
         : ['Unified inventory, finance & HR workflows', 'Custom Odoo & .NET Core module builds', 'Real-time multi-branch analytics & RBAC', 'Full source code & business IP ownership'],
@@ -152,14 +190,16 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '03', t: language === 'ar' ? 'تدريب وإطلاق' : 'Rollout & Support', d: language === 'ar' ? 'دعم فني وتطوير مستمر للفرق' : 'Team onboarding & ongoing care' },
       ],
       tags,
-      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#DigitalTransformation', '#CodesNStack'])).filter(Boolean),
-    };
+      extraTag: '#DigitalTransformation',
+    });
   }
 
   if (key.includes('mobile') || key.includes('android') || key.includes('ios') || key.includes('flutter') || key.includes('kotlin') || key.includes('swift')) {
     const tags = Array.from(new Set([...dynamicTerms, 'Android Kotlin', 'iOS Swift', 'Flutter', 'React.js', 'Next.js', 'PHP / Laravel', 'REST APIs'])).slice(0, 8);
-    return {
+    return finalize({
       eyebrow: language === 'ar' ? 'تطوير تطبيقات الويب والجوال' : 'WEB & MOBILE PRODUCT ENGINEERING',
+      deliverablesHeading: language === 'ar' ? 'مخرجات التطبيق والويب' : 'App & Web Deliverables',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack لتطبيقاتك؟' : 'Why Build Your App With Us',
       highlights: language === 'ar'
         ? ['تطبيقات أصيلة لـ Android و iOS و Flutter', 'أداء سريع وتصميم واجهات عالية التحويل', 'ربط كامل مع بوابات الدفع والإشعارات', 'رفع وإدارة التطبيقات على المتاجر الرسمية']
         : ['Native Kotlin, Swift & cross-platform Flutter', 'High-converting UI/UX & responsive web apps', 'Secure payments, push alerts & offline sync', 'App Store & Play Store launch management'],
@@ -169,14 +209,16 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '03', t: language === 'ar' ? 'نشر وتطوير' : 'Store Launch', d: language === 'ar' ? 'نشر ومتابعة أداء وتحسينات مستمرة' : 'Release monitoring & feature growth' },
       ],
       tags,
-      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#MobileApps', '#CodesNStack'])).filter(Boolean),
-    };
+      extraTag: '#MobileApps',
+    });
   }
 
   if (key.includes('ai') || key.includes('llm') || key.includes('cloud') || key.includes('bot') || key.includes('n8n') || key.includes('server')) {
     const tags = Array.from(new Set([...dynamicTerms, 'AI Chatbots', 'LLM Integrations', 'RAG Search', 'n8n Automation', 'AWS / Azure', 'CI/CD', 'OWASP Security'])).slice(0, 8);
-    return {
+    return finalize({
       eyebrow: language === 'ar' ? 'الذكاء الاصطناعي والأتمتة والسحابة' : 'AI AUTOMATION & CLOUD OPERATIONS',
+      deliverablesHeading: language === 'ar' ? 'حلول الأتمتة والبنية السحابية' : 'AI & Cloud Capabilities',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack للذكاء الاصطناعي؟' : 'Why Automate & Scale With Us',
       highlights: language === 'ar'
         ? ['مساعدون أذكياء وربط نماذج LLM المتقدمة', 'أتمتة n8n للـ CRM و WhatsApp والبريد', 'إدارة السيرفرات وخطوط CI/CD المؤمنة', 'حماية البيانات ومراقبة الأداء على مدار الساعة']
         : ['Custom AI chatbots, RAG & LLM agents', 'n8n automation for CRM, email & WhatsApp', 'Cloud architecture, CI/CD & server care', 'Zero-trust security & 24/7 monitoring'],
@@ -186,13 +228,15 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '03', t: language === 'ar' ? 'مراقبة وتحسين' : 'Optimize & Scale', d: language === 'ar' ? 'تحسين التكلفة والاستجابة والأداء' : 'Tune latency, prompts & cloud cost' },
       ],
       tags,
-      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#CloudDevOps', '#CodesNStack'])).filter(Boolean),
-    };
+      extraTag: '#CloudDevOps',
+    });
   }
 
   const tags = Array.from(new Set([...dynamicTerms, 'Shopify', 'WordPress', 'WooCommerce', 'Technical SEO', 'JSON-LD Schema', 'Stripe / PayPal', 'Speed Tuning'])).slice(0, 8);
-  return {
+  return finalize({
     eyebrow: language === 'ar' ? 'المتاجر الإلكترونية والمنصات السريعة' : 'E-COMMERCE, CMS & GROWTH PLATFORMS',
+    deliverablesHeading: language === 'ar' ? 'مخرجات المتجر والمنصة' : 'E-Commerce & CMS Scope',
+    whyHeading: language === 'ar' ? 'لماذا CodesNStack لمتجرك؟' : 'Why Grow Your Store With Us',
     highlights: language === 'ar'
       ? ['متاجر Shopify و WordPress محسّنة للمبيعات', 'تحسين سرعة الصفحات ومعايير Core Web Vitals', 'ربط بوابات الدفع والشحن وتحليلات الأداء', 'تهيئة SEO تقني للظهور في الصفحة الأولى']
       : ['Custom Shopify & WordPress high-speed builds', 'Core Web Vitals & mobile checkout tuning', 'Payment gateways, shipping & CRM sync', 'Technical SEO & structured schema setup'],
@@ -202,8 +246,8 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
       { n: '03', t: language === 'ar' ? 'نمو وتحويلات' : 'Scale Revenue', d: language === 'ar' ? 'تحسين التحويلات ودعم فني مستمر' : 'CRO tuning & ongoing site care' },
     ],
     tags,
-    hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#EcommerceGrowth', '#CodesNStack'])).filter(Boolean),
-  };
+    extraTag: '#EcommerceGrowth',
+  });
 }
 
 export const BrochureFlyersSection: React.FC<BrochureFlyersSectionProps> = ({
@@ -530,7 +574,7 @@ export const BrochureFlyersSection: React.FC<BrochureFlyersSectionProps> = ({
                   <div className="relative z-10 mx-7 mt-5 grid grid-cols-12 gap-4">
                     <div className="col-span-7 rounded-2xl border border-slate-200 p-5" style={{ background: t.soft, borderLeft: `6px solid ${t.border}` }}>
                       <h3 className="text-[11px] font-mono font-extrabold uppercase tracking-[0.16em] text-slate-900 mb-3">
-                        {language === 'ar' ? 'أبرز الحلول والخدمات المقدمة' : 'Key Solutions & Deliverables'}
+                        {meta.deliverablesHeading}
                       </h3>
                       <ul className="space-y-2.5 text-[13px] text-slate-800">
                         {(flyer.points?.[language] || flyer.points?.en || []).map((pt) => (
@@ -545,7 +589,7 @@ export const BrochureFlyersSection: React.FC<BrochureFlyersSectionProps> = ({
                     <div className="col-span-5 rounded-2xl bg-slate-900 text-white p-5 flex flex-col justify-between">
                       <div>
                         <h3 className="text-[11px] font-mono font-extrabold uppercase tracking-[0.16em] text-cyan-300 mb-3">
-                          {language === 'ar' ? 'لماذا CodesNStack؟' : 'Why CodesNStack'}
+                          {meta.whyHeading}
                         </h3>
                         <ul className="space-y-2 text-[12px] text-slate-200">
                           {meta.highlights.map((h, hIdx) => {
