@@ -1,16 +1,16 @@
 {
   "date": "2026-12-29",
-  "slot": "am",
-  "runKey": "20261229T051030102Z-52454219836",
+  "slot": "pm",
+  "runKey": "20261229T192052112Z-52595155785",
   "platform": "linkedin",
-  "pillar": ".NET Core MVC, Microservices & Enterprise REST/GraphQL APIs",
-  "theme": "POWERFUL APIs FOR MODERN BUSINESS",
+  "pillar": "PHP / Laravel Custom Portals, CRMs, LMS & Multi-Vendor Marketplaces",
+  "theme": "BUILDING CUSTOM SOFTWARE WITH LARAVEL",
   "keyDataPoints": [
-    "Enterprise-grade APIs in 3-6 weeks",
-    "Scalable microservices architecture",
-    "95% reduced integration time"
+    "Rapid deployment in 4-6 weeks",
+    "Seamless integration with existing systems",
+    "Scalable architecture for 10,000+ users"
   ],
-  "visualBrief": "A sleek, dark-mode 3D isometric design featuring interconnected nodes and servers to depict robust API infrastructure.",
+  "visualBrief": "A sleek isometric graphic showcasing a multi-vendor marketplace structure with interconnected components and modules.",
   "provider": "openrouter",
   "freeMode": false,
   "status": "skipped",
@@ -18,7 +18,7 @@
     "status": "skipped",
     "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
   },
-  "image": "social-media/linkedin/2026-12-29/codesnstack-linkedin-20261229T051030102Z-52454219836.png",
+  "image": "social-media/linkedin/2026-12-29/codesnstack-linkedin-20261229T192052112Z-52595155785.png",
   "imageSource": "branded-render:png",
-  "caption": "Are your enterprise applications struggling with integration? With our tailored REST and GraphQL APIs built on .NET Core, we enable seamless communication between services. Here’s what you can expect:  \n- **Fast Development**: Get enterprise-grade APIs in just 3-6 weeks!  \n- **Scalable Solutions**: We create microservices that adapt to your business needs.  \n- **Efficiency Boost**: Experience a 95% reduction in integration time!  \nReady to elevate your systems? Book a consultation with us today!  \n#APISolutions #SoftwareDevelopment #Microservices #CodesNStack"
+  "caption": "Is your organization struggling to keep pace with evolving market demands? Custom software development is the key to agility, and our Laravel solutions ensure a seamless experience for both your team and your clients. Here are three critical advantages of leveraging Laravel for your next project:\n1. **Speedy Development**: Our process can deliver robust custom portals in as little as 6 weeks.\n2. **Scalability**: Designed to support thousands of concurrent users effortlessly.\n3. **Integration Flexibility**: Tailored to fit your existing systems, reducing the hassle of transitions.\nReady to elevate your operations? Let's discuss how CodesNStack can tailor a solution just for you. \n#CustomSoftware #LaravelDev #BusinessGrowth #TechSolutions"
 }
