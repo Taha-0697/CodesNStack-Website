@@ -1,6 +1,27 @@
 import crypto from 'node:crypto';
 import { createInquiryRecord } from './_lib/inquiriesController.js';
 import prisma from './_lib/prisma.js';
+import metaWebhookHandler from './_lib/metaWebhookHandler.js';
+import googleWebhookHandler from './_lib/googleWebhookHandler.js';
+import aiWebhookHandler from './_lib/aiWebhookHandler.js';
+import whatsappWebhookHandler from './_lib/whatsappWebhookHandler.js';
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+function readRawBody(req: any): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer | string) => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');
@@ -11,7 +32,7 @@ function safeEqual(a: string, b: string): boolean {
 
 function isAuthorized(req: any): boolean {
   const secret = (process.env.WEBHOOK_SECRET || process.env.N8N_WEBHOOK_SECRET || '').trim();
-  if (!secret) return true; // Open until WEBHOOK_SECRET / N8N_WEBHOOK_SECRET is configured
+  if (!secret) return true;
   const headerSecret = String(req.headers?.['x-webhook-secret'] || '').trim();
   const authHeader = String(req.headers?.authorization || '').trim();
   const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
@@ -19,10 +40,34 @@ function isAuthorized(req: any): boolean {
 }
 
 /**
- * Universal Inbound Webhook for n8n, Zapier, Make, CRMs, Meta, GitHub, and custom apps.
- * Endpoint: https://codesnstack.com/api/webhook
+ * Consolidated Webhook Router (1 Vercel Serverless Function serving all 5 webhook URLs):
+ *   - /api/meta-webhook     -> ?provider=meta
+ *   - /api/whatsapp-webhook -> ?provider=whatsapp
+ *   - /api/google-webhook   -> ?provider=google
+ *   - /api/ai-webhook       -> ?provider=ai
+ *   - /api/webhook          -> universal webhook
  */
 export default async function handler(req: any, res: any) {
+  const provider = String(req.query?.provider || '').trim().toLowerCase();
+
+  // Preserve exact raw bytes for HMAC-SHA256 verification on Meta / WhatsApp
+  if (provider === 'meta') return metaWebhookHandler(req, res);
+  if (provider === 'whatsapp') return whatsappWebhookHandler(req, res);
+
+  // Parse JSON body once for Google, AI, and Universal webhooks
+  if (req.method === 'POST' && req.body === undefined) {
+    try {
+      const raw = await readRawBody(req);
+      req.body = JSON.parse(raw || '{}');
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON payload' });
+    }
+  }
+
+  if (provider === 'google') return googleWebhookHandler(req, res);
+  if (provider === 'ai') return aiWebhookHandler(req, res);
+
+  // Universal webhook handler
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Webhook-Secret');
@@ -31,7 +76,6 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (req.method === 'GET') {
-    // Also support Meta hub.challenge handshake if pointed here
     const mode = String(req.query?.['hub.mode'] || '').trim();
     const token = String(req.query?.['hub.verify_token'] || '').trim();
     const challenge = String(req.query?.['hub.challenge'] || '').trim();
@@ -46,11 +90,13 @@ export default async function handler(req: any, res: any) {
 
     return res.status(200).json({
       ok: true,
-      service: 'CodesNStack Universal Webhook',
+      service: 'CodesNStack Universal Webhook Hub',
       endpoints: {
         universal: 'https://codesnstack.com/api/webhook',
         meta: 'https://codesnstack.com/api/meta-webhook',
         whatsapp: 'https://codesnstack.com/api/whatsapp-webhook',
+        google: 'https://codesnstack.com/api/google-webhook',
+        ai: 'https://codesnstack.com/api/ai-webhook',
       },
       events: ['ping', 'lead', 'inquiry', 'chat', 'custom'],
       secretProtected: Boolean((process.env.WEBHOOK_SECRET || process.env.N8N_WEBHOOK_SECRET || '').trim()),
@@ -125,7 +171,6 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ ok: true, event, sessionId: id });
   }
 
-  // Forward custom events to n8n when configured
   const n8nUrl = (process.env.N8N_WEBHOOK_URL || '').trim();
   if (n8nUrl) {
     try {

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import prisma from './_lib/prisma.js';
+import prisma from './prisma.js';
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');

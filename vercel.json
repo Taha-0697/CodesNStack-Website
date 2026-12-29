@@ -93,6 +93,22 @@
   ],
   "rewrites": [
     {
+      "source": "/api/meta-webhook",
+      "destination": "/api/webhook?provider=meta"
+    },
+    {
+      "source": "/api/whatsapp-webhook",
+      "destination": "/api/webhook?provider=whatsapp"
+    },
+    {
+      "source": "/api/google-webhook",
+      "destination": "/api/webhook?provider=google"
+    },
+    {
+      "source": "/api/ai-webhook",
+      "destination": "/api/webhook?provider=ai"
+    },
+    {
       "source": "/api/auth/(.*)",
       "destination": "/api/auth?path=$1"
     },

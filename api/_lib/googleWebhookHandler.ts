@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import { createInquiryRecord } from './_lib/inquiriesController.js';
-import prisma from './_lib/prisma.js';
+import { createInquiryRecord } from './inquiriesController.js';
+import prisma from './prisma.js';
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');

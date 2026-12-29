@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
-import prisma from './_lib/prisma.js';
-import { sendWhatsAppMessage } from './_lib/whatsapp.js';
+import { withCodesNStackAiPersona } from '../../lib/ai-marketing-persona.mjs';
+import prisma from './prisma.js';
+import { sendWhatsAppMessage } from './whatsapp.js';
 
 interface StoredMessage {
   id: string;

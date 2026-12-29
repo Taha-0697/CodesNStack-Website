@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import prisma from './_lib/prisma.js';
+import prisma from './prisma.js';
 
 export const config = {
   api: {
