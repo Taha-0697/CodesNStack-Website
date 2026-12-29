@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-29",
+  "provider": "rotated-fallback",
+  "brochures": [
+    {
+      "id": "brochure-2026-12-29-1",
+      "iconKey": "layers",
+      "accent": "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30",
+      "badgeEn": "Brochure 01",
+      "badgeAr": "كتيب ٠1",
+      "titleEn": "Android (Kotlin), iOS (Swift) & Flutter Mobile Apps",
+      "titleAr": "استشارات وحلول برمجية متكاملة",
+      "subtitleEn": "Scalable digital engineering built for business growth.",
+      "subtitleAr": "هندسة رقمية قابلة للتوسع لنمو أعمالك.",
+      "pointsEnJson": "[\"Architecture discovery & clear roadmap\",\"Weekly shippable milestones & QA checks\",\"Post-launch optimization & cloud support\"]",
+      "pointsArJson": "[\"تحليل معماري وخارطة طريق واضحة\",\"إنجازات أسبوعية قابلة للاختبار وضمان الجودة\",\"تحسين مستمر ودعم سحابي بعد الإطلاق\"]",
+      "category": "daily-1",
+      "displayOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-29-2",
+      "iconKey": "smartphone",
+      "accent": "from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border-emerald-400/30",
+      "badgeEn": "Brochure 02",
+      "badgeAr": "كتيب ٠2",
+      "titleEn": "AI Chatbots, LLM Agents & n8n Workflow Automation",
+      "titleAr": "استشارات وحلول برمجية متكاملة",
+      "subtitleEn": "Scalable digital engineering built for business growth.",
+      "subtitleAr": "هندسة رقمية قابلة للتوسع لنمو أعمالك.",
+      "pointsEnJson": "[\"Architecture discovery & clear roadmap\",\"Weekly shippable milestones & QA checks\",\"Post-launch optimization & cloud support\"]",
+      "pointsArJson": "[\"تحليل معماري وخارطة طريق واضحة\",\"إنجازات أسبوعية قابلة للاختبار وضمان الجودة\",\"تحسين مستمر ودعم سحابي بعد الإطلاق\"]",
+      "category": "daily-2",
+      "displayOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-29-3",
+      "iconKey": "bot",
+      "accent": "from-violet-500/15 via-purple-500/10 to-indigo-500/15 border-violet-400/30",
+      "badgeEn": "Brochure 03",
+      "badgeAr": "كتيب ٠3",
+      "titleEn": "WordPress, Shopify & WooCommerce Growth Acceleration",
+      "titleAr": "استشارات وحلول برمجية متكاملة",
+      "subtitleEn": "Scalable digital engineering built for business growth.",
+      "subtitleAr": "هندسة رقمية قابلة للتوسع لنمو أعمالك.",
+      "pointsEnJson": "[\"Architecture discovery & clear roadmap\",\"Weekly shippable milestones & QA checks\",\"Post-launch optimization & cloud support\"]",
+      "pointsArJson": "[\"تحليل معماري وخارطة طريق واضحة\",\"إنجازات أسبوعية قابلة للاختبار وضمان الجودة\",\"تحسين مستمر ودعم سحابي بعد الإطلاق\"]",
+      "category": "daily-3",
+      "displayOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-29-4",
+      "iconKey": "globe",
+      "accent": "from-amber-500/15 via-orange-500/10 to-rose-500/15 border-amber-400/30",
+      "badgeEn": "Brochure 04",
+      "badgeAr": "كتيب ٠4",
+      "titleEn": "Cloud Architecture, DevOps, CI/CD & Server Security",
+      "titleAr": "استشارات وحلول برمجية متكاملة",
+      "subtitleEn": "Scalable digital engineering built for business growth.",
+      "subtitleAr": "هندسة رقمية قابلة للتوسع لنمو أعمالك.",
+      "pointsEnJson": "[\"Architecture discovery & clear roadmap\",\"Weekly shippable milestones & QA checks\",\"Post-launch optimization & cloud support\"]",
+      "pointsArJson": "[\"تحليل معماري وخارطة طريق واضحة\",\"إنجازات أسبوعية قابلة للاختبار وضمان الجودة\",\"تحسين مستمر ودعم سحابي بعد الإطلاق\"]",
+      "category": "daily-4",
+      "displayOrder": 4,
+      "isActive": true
+    }
+  ]
+}
