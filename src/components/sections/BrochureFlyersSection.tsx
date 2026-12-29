@@ -53,10 +53,94 @@ function renderFlyerIcon(iconKey: string, className = 'w-5 h-5') {
   }
 }
 
-function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
-  const key = `${flyer.category || ''} ${flyer.iconKey || ''} ${flyer.title?.en || ''}`.toLowerCase();
+function extractDynamicTerms(flyer: BrochureFlyerItem): string[] {
+  const haystack = [
+    flyer.title?.en || '',
+    flyer.subtitle?.en || '',
+    ...(flyer.points?.en || []),
+    flyer.category || '',
+  ].join(' ');
 
-  if (key.includes('erp') || key.includes('odoo') || key.includes('saas')) {
+  const knownTerms = [
+    'Custom ERP',
+    'Odoo',
+    'Odoo ERP',
+    '.NET Core',
+    'MVC',
+    'React.js',
+    'Next.js',
+    'JavaScript',
+    'PHP',
+    'Laravel',
+    'Android',
+    'Kotlin',
+    'iOS',
+    'Swift',
+    'Flutter',
+    'WordPress',
+    'Shopify',
+    'WooCommerce',
+    'SaaS',
+    'AI Chatbots',
+    'LLMs',
+    'LLM',
+    'RAG',
+    'n8n',
+    'CI/CD',
+    'DevOps',
+    'Cloud',
+    'PostgreSQL',
+    'MSSQL',
+    'APIs',
+    'UX',
+    'SEO',
+    'RBAC',
+    'Security',
+    'Playwright',
+    'Automation',
+  ];
+
+  const found: string[] = [];
+  for (const term of knownTerms) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`(^|[^a-zA-Z0-9])${escaped}([^a-zA-Z0-9]|$)`, 'i').test(haystack)) {
+      found.push(term);
+    }
+  }
+  return Array.from(new Set(found));
+}
+
+function toHashtag(label: string): string {
+  const cleaned = label.replace(/[^a-zA-Z0-9]+/g, '');
+  return cleaned ? `#${cleaned}` : '';
+}
+
+function getFlyerThemeIndex(flyer: BrochureFlyerItem, fallbackIdx: number): number {
+  if (typeof flyer.displayOrder === 'number' && flyer.displayOrder > 0) {
+    return (flyer.displayOrder - 1) % 4;
+  }
+  const hash = Array.from(String(flyer.id || fallbackIdx)).reduce(
+    (sum, ch) => sum + ch.charCodeAt(0),
+    0
+  );
+  return hash % 4;
+}
+
+function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
+  const key = [
+    flyer.category || '',
+    flyer.iconKey || '',
+    flyer.title?.en || '',
+    flyer.subtitle?.en || '',
+    ...(flyer.points?.en || []),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  const dynamicTerms = extractDynamicTerms(flyer);
+
+  if (key.includes('erp') || key.includes('odoo') || key.includes('saas') || key.includes('inventory')) {
+    const tags = Array.from(new Set([...dynamicTerms, 'Custom ERP', 'Odoo ERP', '.NET Core MVC', 'React.js', 'Next.js', 'PostgreSQL', 'RBAC Security'])).slice(0, 8);
     return {
       eyebrow: language === 'ar' ? 'استشارة أنظمة ERP ومنصات SaaS' : 'ENTERPRISE ERP & SAAS CONSULTATION',
       highlights: language === 'ar'
@@ -67,11 +151,13 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '02', t: language === 'ar' ? 'تخصيص وبناء' : 'ERP Build & Sync', d: language === 'ar' ? 'تكامل APIs وترحيل البيانات بأمان' : 'API links & zero-loss data migration' },
         { n: '03', t: language === 'ar' ? 'تدريب وإطلاق' : 'Rollout & Support', d: language === 'ar' ? 'دعم فني وتطوير مستمر للفرق' : 'Team onboarding & ongoing care' },
       ],
-      tags: ['Custom ERP', 'Odoo ERP', '.NET Core MVC', 'React.js', 'Next.js', 'PostgreSQL', 'MSSQL', 'RBAC Security'],
+      tags,
+      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#DigitalTransformation', '#CodesNStack'])).filter(Boolean),
     };
   }
 
-  if (key.includes('mobile') || key.includes('android') || key.includes('ios') || key.includes('flutter') || key.includes('web app')) {
+  if (key.includes('mobile') || key.includes('android') || key.includes('ios') || key.includes('flutter') || key.includes('kotlin') || key.includes('swift')) {
+    const tags = Array.from(new Set([...dynamicTerms, 'Android Kotlin', 'iOS Swift', 'Flutter', 'React.js', 'Next.js', 'PHP / Laravel', 'REST APIs'])).slice(0, 8);
     return {
       eyebrow: language === 'ar' ? 'تطوير تطبيقات الويب والجوال' : 'WEB & MOBILE PRODUCT ENGINEERING',
       highlights: language === 'ar'
@@ -82,11 +168,13 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '02', t: language === 'ar' ? 'برمجة أسبوعية' : 'Sprint Builds', d: language === 'ar' ? 'نسخ تجريبية أسبوعية مع اختبار QA' : 'Weekly test builds & Playwright QA' },
         { n: '03', t: language === 'ar' ? 'نشر وتطوير' : 'Store Launch', d: language === 'ar' ? 'نشر ومتابعة أداء وتحسينات مستمرة' : 'Release monitoring & feature growth' },
       ],
-      tags: ['Android Kotlin', 'iOS Swift', 'Flutter', 'React.js', 'Next.js', 'PHP / Laravel', 'REST APIs', 'Playwright QA'],
+      tags,
+      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#MobileApps', '#CodesNStack'])).filter(Boolean),
     };
   }
 
-  if (key.includes('ai') || key.includes('llm') || key.includes('cloud') || key.includes('bot') || key.includes('automation')) {
+  if (key.includes('ai') || key.includes('llm') || key.includes('cloud') || key.includes('bot') || key.includes('n8n') || key.includes('server')) {
+    const tags = Array.from(new Set([...dynamicTerms, 'AI Chatbots', 'LLM Integrations', 'RAG Search', 'n8n Automation', 'AWS / Azure', 'CI/CD', 'OWASP Security'])).slice(0, 8);
     return {
       eyebrow: language === 'ar' ? 'الذكاء الاصطناعي والأتمتة والسحابة' : 'AI AUTOMATION & CLOUD OPERATIONS',
       highlights: language === 'ar'
@@ -97,10 +185,12 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
         { n: '02', t: language === 'ar' ? 'دمج النماذج' : 'AI & Cloud Build', d: language === 'ar' ? 'ربط APIs واختبار الدقة والأمان' : 'Connect LLMs, tools & guardrails' },
         { n: '03', t: language === 'ar' ? 'مراقبة وتحسين' : 'Optimize & Scale', d: language === 'ar' ? 'تحسين التكلفة والاستجابة والأداء' : 'Tune latency, prompts & cloud cost' },
       ],
-      tags: ['AI Chatbots', 'LLM Integrations', 'RAG Search', 'n8n Workflows', 'AWS / Azure', 'Vercel', 'CI/CD', 'OWASP Security'],
+      tags,
+      hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#CloudDevOps', '#CodesNStack'])).filter(Boolean),
     };
   }
 
+  const tags = Array.from(new Set([...dynamicTerms, 'Shopify', 'WordPress', 'WooCommerce', 'Technical SEO', 'JSON-LD Schema', 'Stripe / PayPal', 'Speed Tuning'])).slice(0, 8);
   return {
     eyebrow: language === 'ar' ? 'المتاجر الإلكترونية والمنصات السريعة' : 'E-COMMERCE, CMS & GROWTH PLATFORMS',
     highlights: language === 'ar'
@@ -111,7 +201,8 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
       { n: '02', t: language === 'ar' ? 'بناء وتخصيص' : 'Theme & Setup', d: language === 'ar' ? 'تخصيص التصميم وربط الدفع والشحن' : 'Custom theme, payments & tracking' },
       { n: '03', t: language === 'ar' ? 'نمو وتحويلات' : 'Scale Revenue', d: language === 'ar' ? 'تحسين التحويلات ودعم فني مستمر' : 'CRO tuning & ongoing site care' },
     ],
-    tags: ['Shopify', 'WordPress', 'WooCommerce', 'Technical SEO', 'JSON-LD Schema', 'Stripe / PayPal', 'Analytics', 'Speed Tuning'],
+    tags,
+    hashtags: Array.from(new Set([...tags.slice(0, 5).map(toHashtag), '#EcommerceGrowth', '#CodesNStack'])).filter(Boolean),
   };
 }
 
@@ -370,7 +461,7 @@ export const BrochureFlyersSection: React.FC<BrochureFlyersSectionProps> = ({
                 { grad: 'from-violet-700 via-purple-600 to-pink-500', c1: '#7C3AED', c2: '#EC4899', soft: '#F5F3FF', border: '#8B5CF6' },
                 { grad: 'from-amber-600 via-orange-500 to-rose-500', c1: '#D97706', c2: '#F43F5E', soft: '#FFFBEB', border: '#F59E0B' },
               ];
-              const t = themes[idx % themes.length];
+              const t = themes[getFlyerThemeIndex(flyer, idx)];
               const meta = getFlyerPrintMeta(flyer, language);
               return (
                 <div
@@ -496,6 +587,11 @@ export const BrochureFlyersSection: React.FC<BrochureFlyersSectionProps> = ({
                         <span key={cap} className="text-[9.5px] font-mono font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                           {cap}
                         </span>
+                      ))}
+                    </div>
+                    <div className="mt-2 pt-2 border-t border-slate-200/80 flex flex-wrap gap-2 text-[9.5px] font-mono font-bold text-indigo-700">
+                      {meta.hashtags.map((tag) => (
+                        <span key={tag}>{tag}</span>
                       ))}
                     </div>
                   </div>
