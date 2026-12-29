@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-29",
+  "slot": "am",
+  "runKey": "20261229T002950712Z-52417190748",
+  "platform": "instagram",
+  "pillar": ".NET Core MVC, Microservices & Enterprise REST/GraphQL APIs",
+  "theme": "MASTER MICROSERVICES WITH .NET CORE",
+  "keyDataPoints": [
+    "Build scalable APIs in less than 4 weeks",
+    "Achieve 99.9% uptime with our microservices",
+    "Reduce development time by 30% with efficient architecture"
+  ],
+  "visualBrief": "Isometric graphic of interconnected microservices architecture against a dark background.",
+  "provider": "openrouter",
+  "freeMode": false,
+  "status": "skipped",
+  "publishDetail": {
+    "status": "skipped",
+    "reason": "Missing token or public SOCIAL_DEFAULT_IMAGE_URL"
+  },
+  "image": "social-media/instagram/2026-12-29/codesnstack-instagram-20261229T002950712Z-52417190748.png",
+  "imageSource": "branded-render:png",
+  "caption": "Tired of slow API responses? 🔄\nWith CodesNStack, your journey to efficient microservices starts here! 🚀\n\n✔️ Build scalable APIs in 4 weeks\n✔️ 99.9% uptime guaranteed\n✔️ Save 30% on development time \n\nReady to enhance your tech stack? Link in bio! \n\n#Microservices #DotNetCore #SoftwareServices #APIs #TechInnovation #CodesNStack"
+}

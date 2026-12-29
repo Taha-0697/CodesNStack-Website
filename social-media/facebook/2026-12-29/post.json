@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-29",
+  "slot": "am",
+  "runKey": "20261229T002950712Z-52417190748",
+  "platform": "facebook",
+  "pillar": ".NET Core MVC, Microservices & Enterprise REST/GraphQL APIs",
+  "theme": "MASTER MICROSERVICES WITH .NET CORE",
+  "keyDataPoints": [
+    "Build scalable APIs in less than 4 weeks",
+    "Achieve 99.9% uptime with our microservices",
+    "Reduce development time by 30% with efficient architecture"
+  ],
+  "visualBrief": "Isometric graphic of interconnected microservices architecture against a dark background.",
+  "provider": "openrouter",
+  "freeMode": false,
+  "status": "skipped",
+  "publishDetail": {
+    "status": "skipped",
+    "reason": "Missing FACEBOOK_PAGE_ID or token"
+  },
+  "image": "social-media/facebook/2026-12-29/codesnstack-facebook-20261229T002950712Z-52417190748.png",
+  "imageSource": "branded-render:png",
+  "caption": "Is your business struggling with slow API integrations? CodesNStack specializes in .NET Core MVC for agile microservices that enhance performance and scalability. 🌐 \n\nWe focus on delivering projects that matter:\n- Build robust APIs in less than 4 weeks.\n- Ensure 99.9% uptime for your applications.\n- Reduce development time significantly. \n\nLet’s elevate your software services together. Book a free consultation today! \n\n#Microservices #SoftwareDevelopment #DotNetCore #TechSolutions"
+}

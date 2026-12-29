@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-29",
+  "slot": "am",
+  "runKey": "20261229T002950712Z-52417190748",
+  "platform": "linkedin",
+  "pillar": ".NET Core MVC, Microservices & Enterprise REST/GraphQL APIs",
+  "theme": "MASTER MICROSERVICES WITH .NET CORE",
+  "keyDataPoints": [
+    "Build scalable APIs in less than 4 weeks",
+    "Achieve 99.9% uptime with our microservices",
+    "Reduce development time by 30% with efficient architecture"
+  ],
+  "visualBrief": "Isometric graphic of interconnected microservices architecture against a dark background.",
+  "provider": "openrouter",
+  "freeMode": false,
+  "status": "skipped",
+  "publishDetail": {
+    "status": "skipped",
+    "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
+  },
+  "image": "social-media/linkedin/2026-12-29/codesnstack-linkedin-20261229T002950712Z-52417190748.png",
+  "imageSource": "branded-render:png",
+  "caption": "Are your APIs stretching your development team thin? At CodesNStack, we leverage .NET Core MVC to build robust microservices that transform your architecture and streamline your software delivery. \n\nKey Takeaways:\n- Achieve API scalability and resilience with our microservices approach.\n- Experience reduced deployment times, enhancing productivity and efficiency.\n- Enjoy 99.9% uptime to keep your services running smoothly. \n\nBook a consultation today to elevate your software services! \n\n#Microservices #DotNetCore #APIs #SoftwareDevelopment #TechSolutions"
+}
