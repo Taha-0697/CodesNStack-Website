@@ -1042,7 +1042,7 @@ ${transcript || 'Customer started a new chat.'}`;
         ok: true,
         messageId: info.messageId,
         savedToSent: sentSync.saved,
-        sentFolder: sentSync.folder || null,
+        sentFolder: 'folder' in sentSync ? sentSync.folder || null : null,
         inquiryId,
       });
     }
