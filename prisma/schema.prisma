@@ -241,3 +241,22 @@ model StorySlide {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+model BrochureFlyer {
+  id           String   @id
+  iconKey      String   @default("layers")
+  accent       String
+  badgeEn      String
+  badgeAr      String
+  titleEn      String
+  titleAr      String
+  subtitleEn   String
+  subtitleAr   String
+  pointsEnJson String
+  pointsArJson String
+  category     String   @default("consultation")
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

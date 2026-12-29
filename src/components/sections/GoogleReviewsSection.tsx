@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useData } from '../../context/DataContext';
+import { ReviewsGridSkeleton } from '../common/Skeleton';
 import type { Review } from '../../types';
 import {
   translateToArabicCached,
@@ -25,7 +26,7 @@ import { FacebookIcon, InstagramIcon, LinkedInIcon } from '../common/SocialIcons
 
 export const GoogleReviewsSection: React.FC = () => {
   const { language, t } = useLanguage();
-  const { reviews, googleSettings } = useData();
+  const { reviews, googleSettings, isLoadingReviews } = useData();
 
   // Filter Bar State
   const [filterType, setFilterType] = useState<'all' | 'video' | 'google' | 'facebook' | 'instagram' | 'linkedin' | 'dotnet' | 'odoo'>('all');
@@ -439,7 +440,9 @@ export const GoogleReviewsSection: React.FC = () => {
         </div>
 
         {/* Split 2-Column Asymmetric Layout (40% Left, 60% Right) */}
-        {filteredReviews.length === 0 ? (
+        {isLoadingReviews ? (
+          <ReviewsGridSkeleton />
+        ) : filteredReviews.length === 0 ? (
           <div className="glass-panel rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-lg mx-auto bg-white dark:bg-dark-900/60 shadow-xs">
             <MessageSquareQuote className="w-10 h-10 mx-auto mb-3 text-slate-400" />
             <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">

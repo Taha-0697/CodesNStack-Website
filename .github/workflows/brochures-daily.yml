@@ -1,0 +1,76 @@
+name: AI Brochures & Flyers (12h — 4 New Flyers + Neon DB + PDF)
+
+concurrency:
+  group: daily-ai-brochures
+  cancel-in-progress: false
+
+on:
+  schedule:
+    # Runs every 12 hours at 00:00 and 12:00 UTC
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  brochures-daily:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies & generate Prisma Client
+        run: |
+          npm ci
+          npx prisma generate
+
+      - name: Install Chromium for printable PDF brochures
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate 4 daily AI brochures, PDF & sync to Neon DB
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: node scripts/brochures-ai-daily.mjs
+
+      - name: Commit daily brochure PDF & JSON archive
+        run: |
+          git config user.name "codesnstack-bot"
+          git config user.email "contact@codesnstack.com"
+          git add docs/brochures/ docs/brochures-daily.pdf
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "chore(brochures): generate 4 daily consultation brochures & PDF"
+          git pull --rebase origin main
+          git push
+
+      - name: Upload Brochure PDF artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: brochures-daily-${{ github.run_id }}
+          path: |
+            docs/brochures-daily.pdf
+            docs/brochures/
+
+      - name: Report failure on WhatsApp
+        if: failure()
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+          META_GRAPH_VERSION: 'v20.0'
+          ALERT_TITLE: 'AI Brochures (12h) Failed'
+          ALERT_DETAILS: 'Generating or syncing the 4 consultation brochures every 12 hours failed.'
+          ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        run: node scripts/notify-whatsapp.mjs

@@ -3,6 +3,7 @@ import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import { createInquiryRecord } from './_lib/inquiriesController.js';
 import { prisma } from './_lib/prisma.js';
 import { sendWhatsAppMessage } from './_lib/whatsapp.js';
+import { appendToHostingerSent, buildRawMimeMessage } from './_lib/imapSent.js';
 
 export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Senior Client Concierge for CodesNStack — a top-tier, elite full-service software house backed by a world-class development team and dedicated customer care.
 
@@ -448,10 +449,18 @@ function formatMessageMarkdownHtml(text: string): string {
 function buildFormattedEmailHtml(
   visitorName: string,
   messages: ChatMessage[],
-  fallbackText: string
+  fallbackText: string,
+  emailMessage?: string,
+  includeHistory = true
 ): string {
+  const customNoteHtml = emailMessage
+    ? `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #4f46e5;border-radius:10px;padding:14px 16px;margin:0 0 18px;font-size:14px;color:#0f172a;line-height:1.6;">
+        ${formatMessageMarkdownHtml(emailMessage)}
+      </div>`
+    : '';
+
   const rows =
-    messages.length > 0
+    includeHistory && messages.length > 0
       ? messages
           .map((m) => {
             const isVisitor = m.sender === 'visitor';
@@ -464,7 +473,16 @@ function buildFormattedEmailHtml(
             </div>`;
           })
           .join('')
-      : `<div style="font-size:13px;color:#0f172a;">${formatMessageMarkdownHtml(fallbackText)}</div>`;
+      : !emailMessage
+        ? `<div style="font-size:13px;color:#0f172a;">${formatMessageMarkdownHtml(fallbackText)}</div>`
+        : '';
+
+  const referenceBlock = rows
+    ? `<div style="margin-top:18px;padding-top:14px;border-top:1px dashed #cbd5e1;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;margin-bottom:8px;">Chat History (For Reference)</div>
+        ${rows}
+      </div>`
+    : '';
 
   return `<!doctype html>
 <html>
@@ -472,12 +490,12 @@ function buildFormattedEmailHtml(
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(135deg,#1d4ed8,#0284c7);padding:20px 24px;color:#ffffff;">
       <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">CodesNStack</div>
-      <div style="font-size:12px;opacity:0.9;margin-top:2px;">Live Chat Transcript &amp; Follow-Up</div>
+      <div style="font-size:12px;opacity:0.9;margin-top:2px;">Follow-Up &amp; Consultation Reference</div>
     </div>
     <div style="padding:24px;">
       <p style="margin:0 0 12px;font-size:14px;">Hello <strong>${escapeHtml(visitorName || 'there')}</strong>,</p>
-      <p style="margin:0 0 16px;font-size:13px;color:#475569;">Thank you for chatting with CodesNStack. Below is the complete transcript of our conversation for your reference:</p>
-      ${rows}
+      ${customNoteHtml || '<p style="margin:0 0 16px;font-size:13px;color:#475569;">Thank you for chatting with CodesNStack. Please find our conversation below for your reference:</p>'}
+      ${referenceBlock}
       <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#475569;line-height:1.6;">
         <strong style="color:#0f172a;">CodesNStack Team</strong><br/>
         Email: <a href="mailto:contact@codesnstack.com" style="color:#1d4ed8;">contact@codesnstack.com</a><br/>
@@ -937,12 +955,15 @@ ${transcript || 'Customer started a new chat.'}`;
     if (body.action === 'send_email') {
       const to = String(body.to || '').trim();
       const subject = String(body.subject || 'CodesNStack — Following up on your Live Chat').trim();
+      const emailMessage = String(body.emailMessage || '').trim();
+      const includeHistory = body.includeHistory !== false;
+      const addToLeads = body.addToLeads !== false;
       const text = String(body.text || '').trim();
       if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
         return res.status(400).json({ error: 'Valid recipient email is required' });
       }
-      if (!text) {
-        return res.status(400).json({ error: 'Email body is required' });
+      if (!text && !emailMessage) {
+        return res.status(400).json({ error: 'Email message is required' });
       }
 
       const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
@@ -965,26 +986,72 @@ ${transcript || 'Customer started a new chat.'}`;
       });
 
       const visitorName = String(body.visitorName || 'there').trim();
+      const visitorPhone = String(body.visitorPhone || '').trim();
       const messages: ChatMessage[] = Array.isArray(body.messages) ? body.messages : [];
-      const html = buildFormattedEmailHtml(visitorName, messages, text);
+      const plainBody = emailMessage
+        ? includeHistory && text
+          ? `${emailMessage}\n\n--- Chat History (For Reference) ---\n${text}`
+          : emailMessage
+        : text;
+      const html = buildFormattedEmailHtml(visitorName, messages, plainBody, emailMessage, includeHistory);
 
+      // Send without BCC'ing inbox; save directly to Hostinger IMAP Sent folder
       const info = await transporter.sendMail({
         from,
         to,
-        bcc: user, // Keep a copy inside contact@codesnstack.com Hostinger mailbox
         replyTo: user,
         subject,
-        text,
+        text: plainBody,
         html,
       });
 
-      return res.status(200).json({ ok: true, messageId: info.messageId });
+      const rawMime = buildRawMimeMessage({
+        from,
+        to,
+        replyTo: user,
+        subject,
+        messageId: info.messageId,
+        text: plainBody,
+        html,
+      });
+      const sentSync = await appendToHostingerSent(rawMime).catch((err) => ({
+        saved: false,
+        error: err?.message || 'IMAP append failed',
+      }));
+
+      let inquiryId: string | null = null;
+      if (addToLeads) {
+        try {
+          const saved = await createInquiryRecord({
+            fullName: visitorName,
+            phone: visitorPhone,
+            email: to,
+            company: 'Live Chat Lead',
+            serviceInterest: subject,
+            message: plainBody.slice(0, 4000),
+            source: 'live_chat_email',
+            status: 'contacted',
+          });
+          inquiryId = saved?.id || null;
+        } catch (err) {
+          console.warn('[chat] Deferred inquiry creation warning:', (err as any)?.message || err);
+        }
+      }
+
+      return res.status(200).json({
+        ok: true,
+        messageId: info.messageId,
+        savedToSent: sentSync.saved,
+        sentFolder: sentSync.folder || null,
+        inquiryId,
+      });
     }
 
-    if (body.action === 'register_lead') {
+    if (body.action === 'send_to_leads') {
       const fullName = String(body.name || '').trim();
       const phone = String(body.phone || '').trim();
       const email = String(body.email || '').trim();
+      const note = String(body.note || '').trim();
       if (!fullName || !email) {
         return res.status(400).json({ error: 'Name and email are required' });
       }
@@ -992,17 +1059,27 @@ ${transcript || 'Customer started a new chat.'}`;
         fullName,
         phone,
         email,
-        company: 'Live Chat Visitor',
+        company: 'Live Chat Lead',
         serviceInterest: 'Live Chat Inquiry',
-        message: 'Visitor started a live chat session on CodesNStack.',
+        message: note || 'Lead explicitly sent from Live Chat dashboard.',
         source: 'live_chat',
         status: 'new',
       });
+      return res.status(200).json({ ok: true, inquiryId: saved.id });
+    }
+
+    if (body.action === 'register_lead') {
+      const fullName = String(body.name || '').trim();
+      const email = String(body.email || '').trim();
+      if (!fullName || !email) {
+        return res.status(400).json({ error: 'Name and email are required' });
+      }
+      // Keep live chats inside ChatLead only — DO NOT add to Inquiries until explicitly emailed or sent to Leads.
       if (body.session && typeof body.session.id === 'string') {
         upsertServerSession(body.session);
         await persistChatLead(body.session);
       }
-      return res.status(200).json({ ok: true, inquiryId: saved.id });
+      return res.status(200).json({ ok: true, deferredToLeads: true });
     }
 
     const language = body.language === 'ar' ? 'ar' : 'en';

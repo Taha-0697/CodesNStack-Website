@@ -48,7 +48,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on Facebook"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600/10 border border-blue-500/30 text-blue-700 dark:text-blue-400 hover:bg-blue-600 hover:text-white text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
                 <FacebookIcon className="w-3.5 h-3.5" />
                 <span>Facebook</span>
@@ -58,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on Instagram"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500 text-slate-700 dark:text-slate-300 hover:text-pink-600 dark:hover:text-pink-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-600/10 border border-pink-500/30 text-pink-700 dark:text-pink-400 hover:bg-pink-600 hover:text-white text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
                 <InstagramIcon className="w-3.5 h-3.5" />
                 <span>Instagram</span>
@@ -68,7 +68,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="CodesNStack on LinkedIn"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600/10 border border-sky-500/30 text-sky-700 dark:text-sky-400 hover:bg-sky-600 hover:text-white text-[11px] font-semibold transition-all hover:-translate-y-0.5"
               >
                 <LinkedInIcon className="w-3.5 h-3.5" />
                 <span>LinkedIn</span>

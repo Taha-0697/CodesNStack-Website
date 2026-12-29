@@ -293,3 +293,40 @@ html.dark .section-surface-1 {
 html.dark .section-surface-2 {
   background-color: #0A0F1E;
 }
+
+/* ─── Scoped In-Page Flyer Print Isolation (Zero Extra Blank Pages) ─── */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.brochure-printing > *:not(#brochure-print-portal) {
+    display: none !important;
+  }
+  body.brochure-printing > #brochure-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  #brochure-print-portal .flyer-print-page {
+    page-break-after: always;
+    break-after: page;
+  }
+  #brochure-print-portal .flyer-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}

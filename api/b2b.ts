@@ -130,6 +130,117 @@ export default async function handler(req: any, res: any) {
     }
   }
 
+  // --- BROCHURE FLYERS ---
+  if (resource === "brochures") {
+    if (req.method === "GET") {
+      try {
+        const brochureModel = (prisma as any).brochureFlyer;
+        const rows = brochureModel?.findMany
+          ? await brochureModel.findMany({
+              where: { isActive: true },
+              orderBy: { displayOrder: "asc" },
+              take: 12,
+            })
+          : await prisma.$queryRaw<any[]>`
+              SELECT "id", "iconKey", "accent", "badgeEn", "badgeAr",
+                     "titleEn", "titleAr", "subtitleEn", "subtitleAr",
+                     "pointsEnJson", "pointsArJson", "category", "displayOrder"
+              FROM "BrochureFlyer"
+              WHERE "isActive" = true
+              ORDER BY "displayOrder" ASC
+              LIMIT 12
+            `;
+        const formatted = rows.map((r: any) => {
+          let pointsEn: string[] = [];
+          let pointsAr: string[] = [];
+          try {
+            pointsEn = JSON.parse(r.pointsEnJson || "[]");
+          } catch {
+            pointsEn = [];
+          }
+          try {
+            pointsAr = JSON.parse(r.pointsArJson || "[]");
+          } catch {
+            pointsAr = [];
+          }
+          return {
+            id: r.id,
+            iconKey: r.iconKey || "layers",
+            accent: r.accent,
+            badge: { en: r.badgeEn, ar: r.badgeAr },
+            title: { en: r.titleEn, ar: r.titleAr },
+            subtitle: { en: r.subtitleEn, ar: r.subtitleAr },
+            points: {
+              en: Array.isArray(pointsEn) ? pointsEn : [],
+              ar: Array.isArray(pointsAr) ? pointsAr : [],
+            },
+            category: r.category || "consultation",
+            displayOrder: r.displayOrder,
+          };
+        });
+        return sendJson(res, 200, formatted);
+      } catch (err: any) {
+        return sendJson(res, 500, {
+          error: "Failed to fetch brochure flyers",
+          details: err?.message || String(err),
+        });
+      }
+    }
+    if (req.method === "POST" || req.method === "PUT") {
+      if (!requireAuth(req, res, WRITE_ROLES)) return;
+      try {
+        const body = parseBody(req);
+        const id = String(resourceId || body.id || "").trim();
+        if (!id) return sendJson(res, 400, { error: "Brochure id is required" });
+        const data = {
+          iconKey: String(body.iconKey || "layers"),
+          accent: String(
+            body.accent ||
+              "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30"
+          ),
+          badgeEn: String(body.badge?.en ?? body.badgeEn ?? ""),
+          badgeAr: String(body.badge?.ar ?? body.badgeAr ?? ""),
+          titleEn: String(body.title?.en ?? body.titleEn ?? ""),
+          titleAr: String(body.title?.ar ?? body.titleAr ?? ""),
+          subtitleEn: String(body.subtitle?.en ?? body.subtitleEn ?? ""),
+          subtitleAr: String(body.subtitle?.ar ?? body.subtitleAr ?? ""),
+          pointsEnJson:
+            typeof body.pointsEnJson === "string"
+              ? body.pointsEnJson
+              : JSON.stringify(body.points?.en || []),
+          pointsArJson:
+            typeof body.pointsArJson === "string"
+              ? body.pointsArJson
+              : JSON.stringify(body.points?.ar || []),
+          category: String(body.category || "consultation"),
+          displayOrder: Number(body.displayOrder) || 0,
+          isActive: body.isActive !== false,
+        };
+        const saved = await (prisma as any).brochureFlyer.upsert({
+          where: { id },
+          update: data,
+          create: { id, ...data },
+        });
+        return sendJson(res, 200, saved);
+      } catch (err: any) {
+        return sendJson(res, 400, {
+          error: err?.message || "Failed to save brochure flyer",
+        });
+      }
+    }
+    if (resourceId && req.method === "DELETE") {
+      if (!requireAuth(req, res, WRITE_ROLES)) return;
+      try {
+        await (prisma as any).brochureFlyer.delete({ where: { id: resourceId } });
+        return sendJson(res, 200, { ok: true });
+      } catch (err: any) {
+        return sendJson(res, 400, {
+          error: err?.message || "Failed to delete brochure flyer",
+        });
+      }
+    }
+  }
+
   // --- LOGOS ---
   if (resource === "logos") {
     if (!resourceId && req.method === "GET") {

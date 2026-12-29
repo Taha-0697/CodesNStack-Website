@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useData } from '../../context/DataContext';
+import { ProjectCardSkeleton } from '../common/Skeleton';
 import type { Project, ServiceCategory } from '../../types';
 import {
   B2B_SECTIONS_EVENT,
@@ -34,7 +35,7 @@ interface PortfolioProps {
 
 export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
   const { language, t } = useLanguage();
-  const { projects } = useData();
+  const { projects, isLoadingProjects } = useData();
   const [, setB2bSyncTick] = useState(0);
 
   useEffect(() => {
@@ -208,7 +209,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
         </div>
 
         {/* Projects Grid or Empty State */}
-        {filteredProjects.length === 0 ? (
+        {isLoadingProjects ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <ProjectCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredProjects.length === 0 ? (
           <div className="glass-panel rounded-2xl border border-slate-200/90 dark:border-slate-800 p-12 text-center max-w-xl mx-auto bg-white dark:bg-slate-900/80 shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-500/30 flex items-center justify-center mx-auto mb-4 text-indigo-600 dark:text-sky-400">
               <FolderGit2 className="w-6 h-6" />
@@ -218,8 +225,8 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {language === 'ar'
-                ? 'لم يتم تسجيل أي مشاريع بعد في قاعدة البيانات. يمكنك إضافة مشاريع جديدة بسهولة عبر لوحة التحكم.'
-                : 'No client deliverables are currently registered in the database. New projects can be added directly via the CodesNStack Command Center.'}
+                ? 'سيتم نشر أحدث دراسات الحالة والمشاريع قريباً.'
+                : 'New client case studies and featured deliverables are being updated. Check back shortly.'}
             </p>
           </div>
         ) : (

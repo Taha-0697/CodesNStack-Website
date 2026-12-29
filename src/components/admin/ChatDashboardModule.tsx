@@ -98,15 +98,36 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
   const [chatwootToken, setChatwootToken] = useState<string>(() => getChatwootConfig().websiteToken);
   const [chatwootSaved, setChatwootSaved] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [sendingLead, setSendingLead] = useState(false);
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailSubject, setEmailSubject] = useState('CodesNStack — Following up on your Live Chat');
+  const [emailMessage, setEmailMessage] = useState('');
+  const [emailIncludeHistory, setEmailIncludeHistory] = useState(true);
+  const [emailAddToLeads, setEmailAddToLeads] = useState(true);
   const [aiSuggestions, setAiSuggestions] = useState<string[]>(DEFAULT_ESTIMATED_REPLIES);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [typingMap, setTypingMap] = useState<Record<string, { who: 'visitor' | 'agent'; name: string }>>({});
   const [sendingReply, setSendingReply] = useState(false);
   const lastAgentTypingRef = useRef<number>(0);
 
+  const openHostingerEmailModal = (session: ChatSession) => {
+    if (!session.visitorEmail) return;
+    setEmailSubject('CodesNStack — Following up on your Live Chat');
+    setEmailMessage(
+      `Thank you for reaching out regarding your project. Before we prepare your official proposal and timeline, could you please confirm your preferred budget range and target launch date?`
+    );
+    setEmailIncludeHistory(true);
+    setEmailAddToLeads(true);
+    setEmailModalOpen(true);
+  };
+
   const handleSendHostingerEmail = async (session: ChatSession) => {
     if (!session.visitorEmail) return;
+    if (!emailMessage.trim()) {
+      setEmailStatus('Please enter the email message / final question before sending.');
+      return;
+    }
     setSendingEmail(true);
     setEmailStatus(null);
     try {
@@ -117,14 +138,21 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
           action: 'send_email',
           to: session.visitorEmail,
           visitorName: session.visitorName,
+          visitorPhone: session.visitorPhone || '',
           messages: session.messages,
-          subject: 'CodesNStack — Following up on your Live Chat',
+          subject: emailSubject.trim() || 'CodesNStack — Following up on your Live Chat',
+          emailMessage: emailMessage.trim(),
+          includeHistory: emailIncludeHistory,
+          addToLeads: emailAddToLeads,
           text: buildChatTranscriptBody(session),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setEmailStatus(`Sent from contact@codesnstack.com to ${session.visitorEmail}`);
+        const sentNote = data.savedToSent ? ` (saved in ${data.sentFolder || 'Sent'})` : '';
+        const leadNote = data.inquiryId ? ' • Added to Enquiries' : '';
+        setEmailStatus(`Sent from contact@codesnstack.com to ${session.visitorEmail}${sentNote}${leadNote}`);
+        setEmailModalOpen(false);
       } else {
         setEmailStatus(data.error || 'Failed to send email via Hostinger SMTP.');
       }
@@ -132,6 +160,36 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
       setEmailStatus('Network error while sending email.');
     } finally {
       setSendingEmail(false);
+      setTimeout(() => setEmailStatus(null), 6000);
+    }
+  };
+
+  const handleSendToLeads = async (session: ChatSession) => {
+    if (!session.visitorEmail) return;
+    setSendingLead(true);
+    setEmailStatus(null);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_to_leads',
+          name: session.visitorName,
+          email: session.visitorEmail,
+          phone: session.visitorPhone || '',
+          note: buildChatTranscriptBody(session).slice(0, 3500),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setEmailStatus(`Added ${session.visitorName} to Enquiries / Leads.`);
+      } else {
+        setEmailStatus(data.error || 'Failed to add lead to Enquiries.');
+      }
+    } catch {
+      setEmailStatus('Network error while adding lead.');
+    } finally {
+      setSendingLead(false);
       setTimeout(() => setEmailStatus(null), 5000);
     }
   };
@@ -668,25 +726,23 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
                       <button
                         type="button"
                         disabled={sendingEmail}
-                        onClick={() => void handleSendHostingerEmail(activeSession)}
+                        onClick={() => openHostingerEmailModal(activeSession)}
                         className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                        title="Send full chat history directly from contact@codesnstack.com (Hostinger SMTP)"
+                        title="Compose closing question & send chat reference from contact@codesnstack.com (saved in Hostinger Sent Items)"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         <span>{sendingEmail ? 'Sending...' : 'Send via Hostinger'}</span>
                       </button>
-                      {/* <a
-                        href={`mailto:${activeSession.visitorEmail}?subject=${encodeURIComponent(
-                          'CodesNStack — Following up on your Live Chat'
-                        )}&body=${encodeURIComponent(
-                          buildChatTranscriptBody(activeSession).slice(0, 1800)
-                        )}`}
-                        className="btn-secondary-outline px-2.5 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1"
-                        title="Open email draft with full chat history"
+                      <button
+                        type="button"
+                        disabled={sendingLead}
+                        onClick={() => void handleSendToLeads(activeSession)}
+                        className="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                        title="Explicitly add this live chat contact into Enquiries / Leads"
                       >
-                        <ExternalLink className="w-3 h-3 text-indigo-500" />
-                        <span>Mail App</span>
-                      </a> */}
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>{sendingLead ? 'Adding...' : 'Add to Leads'}</span>
+                      </button>
                     </>
                   )}
                   <button
@@ -836,6 +892,99 @@ export const ChatDashboardModule: React.FC<ChatDashboardModuleProps> = ({
           )}
         </div>
       </div>
+
+      {/* Pre-Send Hostinger Email Composer Modal */}
+      {emailModalOpen && activeSession && activeSession.visitorEmail && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Send Email via Hostinger (contact@codesnstack.com)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  To: <strong>{activeSession.visitorName}</strong> &lt;{activeSession.visitorEmail}&gt; • Saved in Sent Items (not Inbox)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-sm font-bold px-2 py-1 cursor-pointer"
+                aria-label="Close email modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  Email Subject
+                </label>
+                <input
+                  type="text"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  Why are we emailing / Last question for the customer?
+                </label>
+                <textarea
+                  rows={4}
+                  value={emailMessage}
+                  onChange={(e) => setEmailMessage(e.target.value)}
+                  placeholder="Write your main follow-up message or final question for the customer..."
+                  className="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailIncludeHistory}
+                    onChange={(e) => setEmailIncludeHistory(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Include live chat transcript below as reference</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailAddToLeads}
+                    onChange={(e) => setEmailAddToLeads(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Also add this contact to Enquiries / Leads</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setEmailModalOpen(false)}
+                className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={sendingEmail || !emailMessage.trim()}
+                onClick={() => void handleSendHostingerEmail(activeSession)}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>{sendingEmail ? 'Sending...' : 'Send Email Now'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

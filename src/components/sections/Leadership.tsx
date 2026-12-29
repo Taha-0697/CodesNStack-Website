@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { LeadershipCardSkeleton } from '../common/Skeleton';
 import type { TeamMember } from '../../types';
 import { 
   Users2, 
   ShieldCheck, 
-  ExternalLink,
-  Loader2
+  ExternalLink
 } from 'lucide-react';
 
 export const Leadership: React.FC = () => {
@@ -59,9 +59,10 @@ export const Leadership: React.FC = () => {
 
         {/* Leadership Grid */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="w-8 h-8 text-indigo-500 dark:text-sky-400 animate-spin" />
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading team from database…</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[0, 1, 2, 3].map((i) => (
+              <LeadershipCardSkeleton key={i} />
+            ))}
           </div>
         ) : teamMembers.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">

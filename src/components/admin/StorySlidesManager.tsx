@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { StorySlideListSkeleton } from '../common/Skeleton';
 import { Film, Plus, Save, Trash2, RefreshCw, Edit3, X } from 'lucide-react';
 
 interface StoryStep {
@@ -174,7 +175,7 @@ export const StorySlidesManager: React.FC = () => {
       {/* List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
-          <div className="text-xs text-slate-500">Loading slides from DB...</div>
+          <StorySlideListSkeleton />
         ) : slides.length === 0 ? (
           <div className="text-xs text-slate-500">No story slides found in database.</div>
         ) : (

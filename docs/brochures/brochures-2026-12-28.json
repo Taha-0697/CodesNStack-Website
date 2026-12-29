@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-28",
+  "provider": "openrouter",
+  "brochures": [
+    {
+      "id": "brochure-2026-12-28-1",
+      "iconKey": "layers",
+      "accent": "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30",
+      "badgeEn": "Brochure 01",
+      "badgeAr": "كتيب ٠١",
+      "titleEn": "High-Converting Web Apps Development",
+      "titleAr": "تطوير تطبيقات الويب ذات التحويل العالي",
+      "subtitleEn": "Boost engagement with Next.js and Laravel",
+      "subtitleAr": "زيادة التفاعل مع Next.js و Laravel",
+      "pointsEnJson": "[\"Tailored user experiences\",\"Optimized performance for conversions\",\"Seamless integration with your stack\"]",
+      "pointsArJson": "[\"تجارب مستخدم مخصصة\",\"أداء مُحسن للتحويلات\",\"تكامل سلس مع نظامك\"]",
+      "category": "web-apps",
+      "displayOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-28-2",
+      "iconKey": "smartphone",
+      "accent": "from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border-emerald-400/30",
+      "badgeEn": "Brochure 02",
+      "badgeAr": "كتيب ٠٢",
+      "titleEn": "Innovative Mobile App Solutions",
+      "titleAr": "حلول تطبيقات موبايل مبتكرة",
+      "subtitleEn": "Develop apps for Android and iOS",
+      "subtitleAr": "تطوير التطبيقات لنظامي Android و iOS",
+      "pointsEnJson": "[\"Cross-platform functionality with Flutter\",\"Engaging UI/UX designs\",\"Scalable architecture for growth\"]",
+      "pointsArJson": "[\"وظائف متعددة المنصات مع Flutter\",\"تصاميم واجهة مستخدم وتجربة مستخدم جذابة\",\"بنية قابلة للتوسع للنمو\"]",
+      "category": "mobile-apps",
+      "displayOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-28-3",
+      "iconKey": "bot",
+      "accent": "from-violet-500/15 via-purple-500/10 to-indigo-500/15 border-violet-400/30",
+      "badgeEn": "Brochure 03",
+      "badgeAr": "كتيب ٠٣",
+      "titleEn": "AI Chatbots and Automation",
+      "titleAr": "الدردشة الآلية والأتمتة الذكية",
+      "subtitleEn": "Streamline operations with intelligent solutions",
+      "subtitleAr": "تبسيط العمليات بحلول ذكية",
+      "pointsEnJson": "[\"Custom AI chatbots for your business\",\"LLM agents for enhanced user support\",\"Automated workflows with n8n\"]",
+      "pointsArJson": "[\"دردشة آلية مخصصة لعملك\",\"وكلاء LLM لدعم المستخدمين المحسن\",\"عمليات مؤتمتة مع n8n\"]",
+      "category": "ai-automation",
+      "displayOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-28-4",
+      "iconKey": "globe",
+      "accent": "from-amber-500/15 via-orange-500/10 to-rose-500/15 border-amber-400/30",
+      "badgeEn": "Brochure 04",
+      "badgeAr": "كتيب ٠٤",
+      "titleEn": "E-commerce Growth Acceleration",
+      "titleAr": "تسريع نمو التجارة الإلكترونية",
+      "subtitleEn": "Optimize WordPress and Shopify stores",
+      "subtitleAr": "تحسين متاجر WordPress و Shopify",
+      "pointsEnJson": "[\"Enhanced SEO for better visibility\",\"Custom solutions for WooCommerce\",\"Data-driven strategies for growth\"]",
+      "pointsArJson": "[\"تحسين محركات البحث لرؤية أفضل\",\"حلول مخصصة لـ WooCommerce\",\"استراتيجيات قائمة على البيانات للنمو\"]",
+      "category": "ecommerce",
+      "displayOrder": 4,
+      "isActive": true
+    }
+  ]
+}
