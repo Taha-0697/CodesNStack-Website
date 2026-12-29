@@ -132,15 +132,11 @@ function getFlyerThemeIndex(flyer: BrochureFlyerItem, fallbackIdx: number): numb
 }
 
 function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
-  const key = [
-    flyer.category || '',
-    flyer.iconKey || '',
-    flyer.title?.en || '',
-    flyer.subtitle?.en || '',
-    ...(flyer.points?.en || []),
-  ]
-    .join(' ')
-    .toLowerCase();
+  // Match primarily on title + meaningful category so generic words in points (e.g. "cloud") never hijack another flyer
+  const titleKey = String(flyer.title?.en || '').toLowerCase();
+  const cat = String(flyer.category || '').toLowerCase();
+  const meaningfulCat = /^daily-\d+$/.test(cat) ? '' : cat;
+  const key = `${titleKey} ${meaningfulCat}`.trim();
 
   const dynamicTerms = extractDynamicTerms(flyer);
   const customTags = Array.isArray(flyer.tags) && flyer.tags.length > 0 ? flyer.tags : null;
@@ -195,58 +191,96 @@ function getFlyerPrintMeta(flyer: BrochureFlyerItem, language: 'en' | 'ar') {
   }
 
   if (key.includes('mobile') || key.includes('android') || key.includes('ios') || key.includes('flutter') || key.includes('kotlin') || key.includes('swift')) {
-    const tags = Array.from(new Set([...dynamicTerms, 'Android Kotlin', 'iOS Swift', 'Flutter', 'React.js', 'Next.js', 'PHP / Laravel', 'REST APIs'])).slice(0, 8);
+    const tags = Array.from(new Set([...dynamicTerms, 'Android Kotlin', 'iOS Swift', 'Flutter', 'REST APIs', 'Push Alerts', 'Offline Sync', 'App Store QA'])).slice(0, 8);
     return finalize({
-      eyebrow: language === 'ar' ? 'تطوير تطبيقات الويب والجوال' : 'WEB & MOBILE PRODUCT ENGINEERING',
-      deliverablesHeading: language === 'ar' ? 'مخرجات التطبيق والويب' : 'App & Web Deliverables',
+      eyebrow: language === 'ar' ? 'تطوير تطبيقات الويب والجوال' : 'MOBILE APP PRODUCT ENGINEERING',
+      deliverablesHeading: language === 'ar' ? 'مخرجات تطبيقات الجوال' : 'Mobile App Deliverables',
       whyHeading: language === 'ar' ? 'لماذا CodesNStack لتطبيقاتك؟' : 'Why Build Your App With Us',
       highlights: language === 'ar'
         ? ['تطبيقات أصيلة لـ Android و iOS و Flutter', 'أداء سريع وتصميم واجهات عالية التحويل', 'ربط كامل مع بوابات الدفع والإشعارات', 'رفع وإدارة التطبيقات على المتاجر الرسمية']
-        : ['Native Kotlin, Swift & cross-platform Flutter', 'High-converting UI/UX & responsive web apps', 'Secure payments, push alerts & offline sync', 'App Store & Play Store launch management'],
+        : ['Native Kotlin, Swift & cross-platform Flutter', 'Smooth 60fps UX & responsive screen flows', 'Payments, push alerts & offline sync', 'App Store & Play Store launch handling'],
       roadmap: [
         { n: '01', t: language === 'ar' ? 'تصميم النماذج' : 'UX & Prototype', d: language === 'ar' ? 'مخططات تفاعلية وتجربة مستخدم واضحة' : 'Interactive Figma flows & screens' },
-        { n: '02', t: language === 'ar' ? 'برمجة أسبوعية' : 'Sprint Builds', d: language === 'ar' ? 'نسخ تجريبية أسبوعية مع اختبار QA' : 'Weekly test builds & Playwright QA' },
-        { n: '03', t: language === 'ar' ? 'نشر وتطوير' : 'Store Launch', d: language === 'ar' ? 'نشر ومتابعة أداء وتحسينات مستمرة' : 'Release monitoring & feature growth' },
+        { n: '02', t: language === 'ar' ? 'برمجة أسبوعية' : 'Sprint Builds', d: language === 'ar' ? 'نسخ تجريبية أسبوعية مع اختبار QA' : 'Weekly test builds & device QA' },
+        { n: '03', t: language === 'ar' ? 'نشر وتطوير' : 'Store Launch', d: language === 'ar' ? 'نشر ومتابعة أداء وتحسينات مستمرة' : 'Store approval & release growth' },
       ],
       tags,
       extraTag: '#MobileApps',
     });
   }
 
-  if (key.includes('ai') || key.includes('llm') || key.includes('cloud') || key.includes('bot') || key.includes('n8n') || key.includes('server')) {
-    const tags = Array.from(new Set([...dynamicTerms, 'AI Chatbots', 'LLM Integrations', 'RAG Search', 'n8n Automation', 'AWS / Azure', 'CI/CD', 'OWASP Security'])).slice(0, 8);
+  if (key.includes('wordpress') || key.includes('shopify') || key.includes('woocommerce') || key.includes('e-commerce') || key.includes('ecommerce') || key.includes('cms')) {
+    const tags = Array.from(new Set([...dynamicTerms, 'Shopify', 'WordPress', 'WooCommerce', 'Technical SEO', 'JSON-LD Schema', 'Stripe / PayPal', 'Speed Tuning'])).slice(0, 8);
     return finalize({
-      eyebrow: language === 'ar' ? 'الذكاء الاصطناعي والأتمتة والسحابة' : 'AI AUTOMATION & CLOUD OPERATIONS',
-      deliverablesHeading: language === 'ar' ? 'حلول الأتمتة والبنية السحابية' : 'AI & Cloud Capabilities',
-      whyHeading: language === 'ar' ? 'لماذا CodesNStack للذكاء الاصطناعي؟' : 'Why Automate & Scale With Us',
+      eyebrow: language === 'ar' ? 'المتاجر الإلكترونية والمنصات السريعة' : 'E-COMMERCE, CMS & GROWTH ACCELERATION',
+      deliverablesHeading: language === 'ar' ? 'مخرجات المتجر والمنصة' : 'E-Commerce & CMS Scope',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack لمتجرك؟' : 'Why Grow Your Store With Us',
       highlights: language === 'ar'
-        ? ['مساعدون أذكياء وربط نماذج LLM المتقدمة', 'أتمتة n8n للـ CRM و WhatsApp والبريد', 'إدارة السيرفرات وخطوط CI/CD المؤمنة', 'حماية البيانات ومراقبة الأداء على مدار الساعة']
-        : ['Custom AI chatbots, RAG & LLM agents', 'n8n automation for CRM, email & WhatsApp', 'Cloud architecture, CI/CD & server care', 'Zero-trust security & 24/7 monitoring'],
+        ? ['متاجر Shopify و WordPress محسّنة للمبيعات', 'تحسين سرعة الصفحات ومعايير Core Web Vitals', 'ربط بوابات الدفع والشحن وتحليلات الأداء', 'تهيئة SEO تقني للظهور في الصفحة الأولى']
+        : ['Custom Shopify & WordPress high-speed builds', 'Core Web Vitals & checkout friction fixes', 'Payment gateways, shipping & CRM sync', 'Technical SEO & structured schema setup'],
       roadmap: [
-        { n: '01', t: language === 'ar' ? 'دراسة الأتمتة' : 'Use-Case Map', d: language === 'ar' ? 'تحديد العمليات القابلة للأتمتة والعائد' : 'Identify high-ROI AI & cloud wins' },
-        { n: '02', t: language === 'ar' ? 'دمج النماذج' : 'AI & Cloud Build', d: language === 'ar' ? 'ربط APIs واختبار الدقة والأمان' : 'Connect LLMs, tools & guardrails' },
-        { n: '03', t: language === 'ar' ? 'مراقبة وتحسين' : 'Optimize & Scale', d: language === 'ar' ? 'تحسين التكلفة والاستجابة والأداء' : 'Tune latency, prompts & cloud cost' },
+        { n: '01', t: language === 'ar' ? 'مراجعة المتجر' : 'Store Audit', d: language === 'ar' ? 'تحليل السرعة وتجربة الشراء والـ SEO' : 'Audit speed, checkout & SEO' },
+        { n: '02', t: language === 'ar' ? 'بناء وتخصيص' : 'Theme & Setup', d: language === 'ar' ? 'تخصيص التصميم وربط الدفع والشحن' : 'Custom theme, payments & tracking' },
+        { n: '03', t: language === 'ar' ? 'نمو وتحويلات' : 'Scale Revenue', d: language === 'ar' ? 'تحسين التحويلات ودعم فني مستمر' : 'CRO tuning & ongoing site care' },
+      ],
+      tags,
+      extraTag: '#EcommerceGrowth',
+    });
+  }
+
+  if (key.includes('devops') || key.includes('ci/cd') || key.includes('server') || key.includes('security') || key.includes('owasp') || (key.includes('cloud') && !key.includes('chatbot') && !key.includes('llm'))) {
+    const tags = Array.from(new Set([...dynamicTerms, 'AWS / Azure', 'Vercel', 'CI/CD', 'Docker', 'Zero-Trust', 'OWASP Audits', 'Backups', 'Monitoring'])).slice(0, 8);
+    return finalize({
+      eyebrow: language === 'ar' ? 'البنية السحابية والأمان و DevOps' : 'CLOUD ARCHITECTURE, DEVOPS & SECURITY',
+      deliverablesHeading: language === 'ar' ? 'مخرجات السحابة والأمان' : 'Cloud & Security Deliverables',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack لبنيتك السحابية؟' : 'Why Trust Us With Your Infra',
+      highlights: language === 'ar'
+        ? ['خطوط نشر CI/CD آمنة ودون توقف', 'مراجعة ثغرات OWASP وصلاحيات RBAC', 'مراقبة أداء الخوادم والنسخ الاحتياطي التلقائي', 'تحسين تكاليف الاستضافة السحابية']
+        : ['Zero-downtime CI/CD deployment pipelines', 'OWASP security reviews & strict RBAC', '24/7 uptime monitoring & auto backups', 'Cloud cost & latency optimization'],
+      roadmap: [
+        { n: '01', t: language === 'ar' ? 'تدقيق البنية' : 'Infra Audit', d: language === 'ar' ? 'فحص الأمان والأداء والتكاليف' : 'Security, SLA & cost baseline' },
+        { n: '02', t: language === 'ar' ? 'تحصين وأتمتة' : 'Harden & CI/CD', d: language === 'ar' ? 'إعداد الخوادم والنشر الآلي الآمن' : 'Pipelines, WAF & encrypted secrets' },
+        { n: '03', t: language === 'ar' ? 'مراقبة مستمرة' : 'Monitor & Scale', d: language === 'ar' ? 'تنبيهات فورية وخطط تعافي' : 'Alerts, scaling & DR readiness' },
       ],
       tags,
       extraTag: '#CloudDevOps',
     });
   }
 
-  const tags = Array.from(new Set([...dynamicTerms, 'Shopify', 'WordPress', 'WooCommerce', 'Technical SEO', 'JSON-LD Schema', 'Stripe / PayPal', 'Speed Tuning'])).slice(0, 8);
+  if (key.includes('ai') || key.includes('llm') || key.includes('chatbot') || key.includes('n8n') || key.includes('rag') || key.includes('automation')) {
+    const tags = Array.from(new Set([...dynamicTerms, 'AI Chatbots', 'LLM Agents', 'RAG Search', 'n8n Automation', 'WhatsApp API', 'CRM Sync', 'Guardrails'])).slice(0, 8);
+    return finalize({
+      eyebrow: language === 'ar' ? 'الذكاء الاصطناعي وأتمتة الأعمال' : 'AI AGENTS & WORKFLOW AUTOMATION',
+      deliverablesHeading: language === 'ar' ? 'مخرجات الذكاء الاصطناعي والأتمتة' : 'AI & Automation Capabilities',
+      whyHeading: language === 'ar' ? 'لماذا CodesNStack للأتمتة الذكية؟' : 'Why Automate With CodesNStack',
+      highlights: language === 'ar'
+        ? ['مساعدون أذكياء لخدمة العملاء وتأهيل المبيعات', 'أتمتة n8n للـ CRM و WhatsApp والبريد', 'بحث معرفي RAG مرتبط ببيانات شركتك', 'ضوابط أمان دقيقة وتحويل فوري لفريقك']
+        : ['24/7 AI chatbots & lead qualification', 'n8n automation for CRM, email & WhatsApp', 'Private RAG knowledge-base integration', 'Safe guardrails with human handoff'],
+      roadmap: [
+        { n: '01', t: language === 'ar' ? 'دراسة الأتمتة' : 'Use-Case Map', d: language === 'ar' ? 'تحديد العمليات ذات العائد الأعلى' : 'Pinpoint high-ROI automation wins' },
+        { n: '02', t: language === 'ar' ? 'دمج النماذج' : 'Agent & n8n Build', d: language === 'ar' ? 'ربط الأدوات واختبار دقة الردود' : 'Connect LLMs, APIs & guardrails' },
+        { n: '03', t: language === 'ar' ? 'تحسين مستمر' : 'Tune & Scale', d: language === 'ar' ? 'تحليل الأداء وخفض زمن الاستجابة' : 'Monitor accuracy, latency & cost' },
+      ],
+      tags,
+      extraTag: '#AIAutomation',
+    });
+  }
+
+  const tags = Array.from(new Set([...dynamicTerms, 'React.js', 'Next.js', '.NET Core', 'PHP / Laravel', 'UI/UX', 'REST APIs', 'Technical SEO'])).slice(0, 8);
   return finalize({
-    eyebrow: language === 'ar' ? 'المتاجر الإلكترونية والمنصات السريعة' : 'E-COMMERCE, CMS & GROWTH PLATFORMS',
-    deliverablesHeading: language === 'ar' ? 'مخرجات المتجر والمنصة' : 'E-Commerce & CMS Scope',
-    whyHeading: language === 'ar' ? 'لماذا CodesNStack لمتجرك؟' : 'Why Grow Your Store With Us',
+    eyebrow: language === 'ar' ? 'هندسة منصات الويب والمنتجات الرقمية' : 'CUSTOM WEB & DIGITAL PRODUCT ENGINEERING',
+    deliverablesHeading: language === 'ar' ? 'مخرجات المشروع الأساسية' : 'Project Scope & Deliverables',
+    whyHeading: language === 'ar' ? 'لماذا CodesNStack لمشروعك؟' : 'Why Partner With CodesNStack',
     highlights: language === 'ar'
-      ? ['متاجر Shopify و WordPress محسّنة للمبيعات', 'تحسين سرعة الصفحات ومعايير Core Web Vitals', 'ربط بوابات الدفع والشحن وتحليلات الأداء', 'تهيئة SEO تقني للظهور في الصفحة الأولى']
-      : ['Custom Shopify & WordPress high-speed builds', 'Core Web Vitals & mobile checkout tuning', 'Payment gateways, shipping & CRM sync', 'Technical SEO & structured schema setup'],
+      ? ['تصميم واجهات سريعة ومتجاوبة بالكامل', 'هندسة نظيفة وقابلة للتوسع المستقبلي', 'تهيئة SEO تقني وأداء عالٍ على الجوال', 'اختبارات جودة شاملة قبل كل إطلاق']
+      : ['Fast, responsive & accessible UI/UX', 'Clean, maintainable scalable architecture', 'Technical SEO & Core Web Vitals baked in', 'Automated QA testing before every release'],
     roadmap: [
-      { n: '01', t: language === 'ar' ? 'مراجعة المتجر' : 'Growth Audit', d: language === 'ar' ? 'تحليل السرعة وتجربة الشراء والـ SEO' : 'Audit speed, UX & SEO visibility' },
-      { n: '02', t: language === 'ar' ? 'بناء وتخصيص' : 'Theme & Setup', d: language === 'ar' ? 'تخصيص التصميم وربط الدفع والشحن' : 'Custom theme, payments & tracking' },
-      { n: '03', t: language === 'ar' ? 'نمو وتحويلات' : 'Scale Revenue', d: language === 'ar' ? 'تحسين التحويلات ودعم فني مستمر' : 'CRO tuning & ongoing site care' },
+      { n: '01', t: language === 'ar' ? 'تخطيط ومعمارية' : 'Discovery & UX', d: language === 'ar' ? 'تحديد الأهداف وخارطة التنفيذ' : 'Goals, wireframes & clear scope' },
+      { n: '02', t: language === 'ar' ? 'تطوير أسبوعي' : 'Agile Delivery', d: language === 'ar' ? 'عروض أسبوعية واختبارات جودة' : 'Weekly demos & automated QA' },
+      { n: '03', t: language === 'ar' ? 'إطلاق ودعم' : 'Launch & Growth', d: language === 'ar' ? 'مراقبة الأداء وتحسين التحويلات' : 'Monitoring, SEO & feature scale' },
     ],
     tags,
-    extraTag: '#EcommerceGrowth',
+    extraTag: '#WebEngineering',
   });
 }
 

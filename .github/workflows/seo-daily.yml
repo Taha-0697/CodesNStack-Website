@@ -57,13 +57,30 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Run Playwright E2E tests
-        run: npx playwright test tests/app.spec.js --project=chromium
+      - name: Run Playwright E2E, SEO & Content Hygiene tests
+        run: npx playwright test tests/app.spec.js tests/seo-and-content.spec.js --project=chromium
 
-      - name: Verify live sitemap & robots.txt
+      - name: Verify live sitemap, robots.txt & run daily indexing check
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
           curl -sfI https://codesnstack.com/sitemap.xml | head -n 5
           curl -sfI https://codesnstack.com/robots.txt | head -n 5
+          npm run seo:index
+
+      - name: Email SEO & Indexing PDF report via Hostinger
+        if: always()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack SEO & Indexing Report'
+          REPORT_BODY: 'Attached are the latest Technical & AI SEO PDF report and sitemap indexing health check.'
+          REPORT_ATTACHMENTS: 'docs/seo-daily-report.pdf,docs/seo-indexing-status.json'
+        run: node scripts/send-report-email.mjs
 
       - name: Report failure on WhatsApp
         if: failure()

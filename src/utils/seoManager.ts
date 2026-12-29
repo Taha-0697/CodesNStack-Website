@@ -3,6 +3,7 @@ import type { AppView } from '../components/layout/Navbar';
 export interface RouteSeoMeta {
   title: string;
   description: string;
+  keywords: string;
   canonicalPath: string;
   robots?: string;
 }
@@ -14,65 +15,86 @@ export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
     title: 'CodesNStack | Global Digital Engineering — Custom ERPs, Apps, WordPress, Shopify & Odoo',
     description:
       'Digital engineering partner for USA, UK, Germany, UAE, Oman & Pakistan. Custom ERPs, web and mobile apps, WordPress, Shopify & Odoo.',
+    keywords:
+      'CodesNStack, custom ERP development, Odoo ERP partner, web app development, mobile app development, iOS Android Flutter, Shopify WordPress agency, AI chatbot integration, USA, UK, Germany, UAE, Oman, Pakistan',
     canonicalPath: '/',
   },
   'case-studies': {
     title: 'Case Studies | CodesNStack Enterprise Engineering Portfolio',
     description:
       'Explore enterprise ERP, cloud migration, logistics, fintech, and AI delivery case studies built by CodesNStack.',
+    keywords:
+      'ERP case studies, enterprise software portfolio, Odoo implementation examples, cloud migration case study, AI automation projects, CodesNStack',
     canonicalPath: '/case-studies',
   },
   'project-case-study': {
     title: 'Project Case Study | CodesNStack',
     description:
       'Deep-dive architecture breakdown, tech stack, and measurable business outcomes from a CodesNStack delivery.',
+    keywords:
+      'software architecture case study, system design breakdown, enterprise delivery, CodesNStack portfolio',
     canonicalPath: '/case-studies',
   },
   'service-custom-dotnet-erp': {
     title: 'Custom Web & .NET ERP Development | CodesNStack',
     description:
       'Bespoke multi-entity ERP platforms built with .NET Core, React, Next.js, and PostgreSQL/MSSQL for GCC enterprises.',
+    keywords:
+      'custom ERP development, .NET Core ERP, enterprise ERP GCC, UAE Oman ERP solutions, multi-branch ERP software, React Next.js ERP',
     canonicalPath: '/services/custom-web-erp',
   },
   'service-odoo-enterprise': {
     title: 'Odoo Enterprise Implementation & Customization | CodesNStack',
     description:
       'End-to-end Odoo ERP customization, accounting/ZATCA localization, migrations, and API integrations.',
+    keywords:
+      'Odoo ERP implementation, Odoo customization, Odoo partner UAE Oman, Odoo ZATCA accounting, Odoo migration services, Odoo API integration',
     canonicalPath: '/services/odoo-enterprise',
   },
   'service-web-apps': {
     title: 'Custom Web Applications & SaaS Portals | CodesNStack',
     description:
       'High-performance enterprise web applications, B2B portals, and SaaS platforms engineered for reliability.',
+    keywords:
+      'custom web app development, SaaS platform engineering, React Next.js development, PHP Laravel web apps, B2B client portals, USA UK Germany',
     canonicalPath: '/services/custom-web-apps',
   },
   'service-mobile-apps': {
     title: 'Custom iOS & Android Mobile App Development | CodesNStack',
     description:
       'Native Swift, Kotlin, and cross-platform Flutter mobile apps integrated with enterprise backends.',
+    keywords:
+      'mobile app development, Android Kotlin apps, iOS Swift apps, Flutter cross-platform development, enterprise mobile apps UAE Oman USA UK',
     canonicalPath: '/services/mobile-apps',
   },
   'service-ai-and-agents': {
     title: 'AI Integrations & Autonomous Business Agents | CodesNStack',
     description:
       'Enterprise LLM workflows, document intelligence, n8n automation, and predictive analytics agents.',
+    keywords:
+      'AI chatbot integration, LLM business agents, RAG knowledge base, n8n workflow automation, WhatsApp AI assistant, enterprise AI solutions',
     canonicalPath: '/services/ai-integrations',
   },
   'service-cloud-devops': {
     title: 'Cloud Architecture & 24/7 DevOps Operations | CodesNStack',
     description:
       'AWS, Azure, Kubernetes, Terraform, zero-trust security, and 24/7 Linux server administration.',
+    keywords:
+      'cloud architecture AWS Azure, DevOps CI/CD services, server management, zero-trust security, OWASP audits, Vercel hosting optimization',
     canonicalPath: '/services/cloud-devops',
   },
   'service-erp-modernization': {
     title: 'Legacy ERP Modernization & Cloud Migration | CodesNStack',
     description:
       'Zero-downtime modernization of legacy ERP and monolithic databases into cloud-native architectures.',
+    keywords:
+      'legacy ERP modernization, zero-downtime cloud migration, database migration PostgreSQL MSSQL, monolithic to microservices, ERP upgrade',
     canonicalPath: '/services/erp-modernization',
   },
   admin: {
     title: 'Command Center | CodesNStack',
     description: 'Internal CodesNStack administration and automation portal.',
+    keywords: 'CodesNStack admin',
     canonicalPath: '/admin',
     robots: 'noindex, nofollow',
   },
@@ -109,6 +131,7 @@ export function applyRouteSeo(view: AppView, language: 'en' | 'ar'): void {
   document.title = meta.title;
   upsertMeta('name', 'title', meta.title);
   upsertMeta('name', 'description', meta.description);
+  upsertMeta('name', 'keywords', meta.keywords);
   upsertMeta('name', 'robots', meta.robots || 'index, follow');
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);

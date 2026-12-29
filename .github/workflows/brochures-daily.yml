@@ -62,6 +62,20 @@ jobs:
             docs/brochures-daily.pdf
             docs/brochures/
 
+      - name: Email Brochures PDF report via Hostinger
+        if: always()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack Consultation Brochures & Flyers Report'
+          REPORT_BODY: 'Attached is the latest printable A4 brochure pack containing 4 refreshed consultation flyers.'
+          REPORT_ATTACHMENTS: 'docs/brochures-daily.pdf'
+        run: node scripts/send-report-email.mjs
+
       - name: Report failure on WhatsApp
         if: failure()
         env:

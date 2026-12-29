@@ -96,6 +96,20 @@ jobs:
             docs/social-reports/
             social-media/
 
+      - name: Email Social Campaign PDF report via Hostinger
+        if: always()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack Social Media Campaign Report'
+          REPORT_BODY: 'Attached is the latest LinkedIn, Instagram & Facebook campaign PDF report with branded graphics.'
+          REPORT_ATTACHMENTS: 'docs/social-daily-report.pdf'
+        run: node scripts/send-report-email.mjs
+
       - name: Report failure on WhatsApp
         if: failure()
         env:

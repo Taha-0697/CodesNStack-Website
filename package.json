@@ -18,6 +18,7 @@
     "test:e2e:all": "playwright test",
     "seo:audit": "node scripts/seo-audit.mjs",
     "seo:ai": "node scripts/seo-ai-daily.mjs",
+    "seo:index": "node scripts/seo-index-daily.mjs",
     "social:daily": "node scripts/social-daily.mjs"
   },
   "dependencies": {

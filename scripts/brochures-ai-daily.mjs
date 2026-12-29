@@ -210,30 +210,91 @@ Return STRICT JSON (no markdown fences) with this exact shape:
     }
   }
 
+  const FALLBACK_BY_THEME = {
+    'Custom ERP & Multi-Branch Operations Modernization': {
+      iconKey: 'layers', category: 'custom-erp',
+      subtitle: { en: 'Tailored ERP workflows that unify finance, HR & inventory.', ar: 'أنظمة ERP مخصصة توحد المالية والموارد البشرية والمخزون.' },
+      points: {
+        en: ['Multi-branch inventory, billing & real-time dashboards', '.NET Core, React, Next.js & SQL Server/PostgreSQL', 'Strict RBAC permissions with full IP ownership'],
+        ar: ['إدارة المخزون والفوترة وتقارير فورية متعددة الفروع', 'بناء بـ .NET Core و React و Next.js وقواعد بيانات قوية', 'صلاحيات RBAC دقيقة وملكية كاملة للكود والبيانات'],
+      },
+    },
+    'Odoo ERP Implementation, Localization & AI Copilots': {
+      iconKey: 'database', category: 'odoo-erp',
+      subtitle: { en: 'End-to-end Odoo rollouts tailored to GCC & global operations.', ar: 'تنفيذ وتخصيص Odoo ERP متوافق مع متطلبات الأسواق الخليجية والعالمية.' },
+      points: {
+        en: ['Custom Odoo modules, accounting & ZATCA/VAT localization', 'API bridges connecting POS, e-commerce & warehouse apps', 'Zero-loss migration, training & ongoing optimization'],
+        ar: ['تطوير وحدات Odoo مخصصة والمحاسبة والضريبة المحلية', 'ربط نقاط البيع والمتاجر والمستودعات عبر APIs', 'ترحيل آمن للبيانات وتدريب ودعم فني مستمر'],
+      },
+    },
+    'High-Converting Next.js, React & Laravel Web Apps': {
+      iconKey: 'code', category: 'web-apps',
+      subtitle: { en: 'Fast, SEO-ready web platforms engineered for conversion.', ar: 'منصات ويب سريعة ومهيأة لمحركات البحث لرفع التحويلات.' },
+      points: {
+        en: ['React.js, Next.js, TypeScript & PHP/Laravel backends', 'Responsive UI/UX targeting Core Web Vitals LCP < 2.5s', 'Automated Playwright QA & clean REST/GraphQL APIs'],
+        ar: ['تطوير بـ React و Next.js و Laravel بأعلى معايير الأداء', 'تصميم متجاوب وسرعة تحميل عالية لتحسين التحويل', 'اختبارات جودة آلية وواجهات API منظمة'],
+      },
+    },
+    'Android (Kotlin), iOS (Swift) & Flutter Mobile Apps': {
+      iconKey: 'smartphone', category: 'mobile-apps',
+      subtitle: { en: 'Native Kotlin, Swift & Flutter apps built for speed and retention.', ar: 'تطبيقات أصيلة بـ Kotlin و Swift و Flutter سريعة وجذابة للمستخدمين.' },
+      points: {
+        en: ['Android (Kotlin), iOS (Swift) & cross-platform Flutter', 'Offline sync, push notifications & secure payments', 'App Store & Google Play publishing with ongoing care'],
+        ar: ['تطوير Android و iOS و Flutter بأداء عالٍ', 'مزامنة دون اتصال وإشعارات فورية ودفع آمن', 'نشر وإدارة التطبيقات على المتاجر الرسمية'],
+      },
+    },
+    'AI Chatbots, LLM Agents & n8n Workflow Automation': {
+      iconKey: 'bot', category: 'ai-automation',
+      subtitle: { en: '24/7 AI assistants & n8n workflows that qualify leads automatically.', ar: 'مساعدون أذكياء وأتمتة n8n لتأهيل العملاء على مدار الساعة.' },
+      points: {
+        en: ['Custom AI chatbots, RAG knowledge bases & LLM agents', 'n8n pipelines syncing CRM, WhatsApp, email & billing', 'Strict safety guardrails with instant human handoff'],
+        ar: ['روبوتات محادثة ذكية وبحث معرفي RAG ووكلاء LLM', 'ربط n8n مع CRM و WhatsApp والبريد والفوترة', 'ضوابط أمان دقيقة مع تحويل فوري للفريق البشري'],
+      },
+    },
+    'WordPress, Shopify & WooCommerce Growth Acceleration': {
+      iconKey: 'globe', category: 'ecommerce-cms',
+      subtitle: { en: 'High-converting Shopify, WordPress & WooCommerce stores tuned for SEO.', ar: 'متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.' },
+      points: {
+        en: ['Custom Shopify & WordPress themes built for speed', 'Streamlined checkout, Stripe/PayPal & shipping sync', 'Technical SEO, JSON-LD schema & Core Web Vitals'],
+        ar: ['تصاميم Shopify و WordPress مخصصة وسريعة', 'تحسين الدفع والشحن وتكامل Stripe و PayPal', 'تهيئة SEO تقني ومخططات JSON-LD وسرعة الأداء'],
+      },
+    },
+    'Cloud Architecture, DevOps, CI/CD & Server Security': {
+      iconKey: 'shield', category: 'cloud-devops',
+      subtitle: { en: 'Resilient cloud infrastructure, CI/CD automation & zero-trust security.', ar: 'بنية سحابية مستقرة وأتمتة CI/CD وأمان متقدم للخوادم.' },
+      points: {
+        en: ['AWS, Azure & Vercel deployments with zero downtime', 'Automated CI/CD pipelines, backups & uptime alerts', 'OWASP audits, strict RBAC & managed Linux servers'],
+        ar: ['استضافة AWS و Azure و Vercel دون انقطاع', 'خطوط نشر CI/CD آلية ونسخ احتياطي ومراقبة', 'مراجعات OWASP وصلاحيات RBAC وإدارة الخوادم'],
+      },
+    },
+    'SaaS MVP Builds, UI/UX Redesigns & Dedicated Engineering': {
+      iconKey: 'layers', category: 'saas-mvp',
+      subtitle: { en: 'Ship validated SaaS MVPs faster with senior engineering teams.', ar: 'إطلاق سريع لمنصات SaaS وتصاميم UI/UX احترافية مع فرق خبيرة.' },
+      points: {
+        en: ['Multi-tenant SaaS architecture with Stripe billing', 'Interactive Figma prototypes & design systems', 'Weekly demos with flexible dedicated engineers'],
+        ar: ['معمارية SaaS متعددة المستأجرين مع فوترة Stripe', 'نماذج Figma تفاعلية ونظام تصميم متكامل', 'عروض أسبوعية مع مهندسين مخصصين حسب الحاجة'],
+      },
+    },
+  };
+
   return {
     provider: 'rotated-fallback',
-    items: picked.map((theme, idx) => ({
-      iconKey: ICON_KEYS[idx % ICON_KEYS.length],
-      category: `daily-${idx + 1}`,
-      badge: { en: `Brochure 0${idx + 1}`, ar: `كتيب ٠${idx + 1}` },
-      title: { en: theme, ar: 'استشارات وحلول برمجية متكاملة' },
-      subtitle: {
-        en: 'Scalable digital engineering built for business growth.',
-        ar: 'هندسة رقمية قابلة للتوسع لنمو أعمالك.',
-      },
-      points: {
-        en: [
-          'Architecture discovery & clear roadmap',
-          'Weekly shippable milestones & QA checks',
-          'Post-launch optimization & cloud support',
-        ],
-        ar: [
-          'تحليل معماري وخارطة طريق واضحة',
-          'إنجازات أسبوعية قابلة للاختبار وضمان الجودة',
-          'تحسين مستمر ودعم سحابي بعد الإطلاق',
-        ],
-      },
-    })),
+    items: picked.map((theme, idx) => {
+      const spec = FALLBACK_BY_THEME[theme] || {
+        iconKey: ICON_KEYS[idx % ICON_KEYS.length],
+        category: 'consultation',
+        subtitle: { en: 'Tailored software architecture for measurable growth.', ar: 'هندسة برمجيات مخصصة لنمو أعمالك.' },
+        points: { en: ['Discovery & scope definition', 'Agile delivery & QA', 'Launch & ongoing support'], ar: ['تحليل المتطلبات', 'تطوير واختبار جودة', 'إطلاق ودعم مستمر'] },
+      };
+      return {
+        iconKey: spec.iconKey,
+        category: spec.category,
+        badge: { en: `Service Focus`, ar: `خدمة مميزة` },
+        title: { en: theme, ar: spec.subtitle.ar },
+        subtitle: spec.subtitle,
+        points: spec.points,
+      };
+    }),
   };
 }
 
