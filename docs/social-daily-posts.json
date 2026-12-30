@@ -1,49 +1,34 @@
 {
   "date": "2026-12-30",
-  "slot": "am",
-  "runKey": "20261230T035929508Z-52675221670",
+  "slot": "pm",
+  "runKey": "20261230T185041638Z-52816951003",
   "freeMode": false,
-  "provider": "openrouter",
-  "pillar": "WordPress, WooCommerce & Speed/Security Optimization for SMEs",
-  "theme": "OPTIMIZE WORDPRESS FOR BUSINESS GROWTH",
+  "provider": "template-rotated",
+  "pillar": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth",
   "keyDataPoints": [
-    "Increase site speed by 50% in 2 weeks",
-    "Achieve 99% uptime with robust security",
-    "Reduce bounce rates by 30% with optimized UX"
+    "Typical MVP scope: 4–8 weeks with weekly shippable demos",
+    "Core Web Vitals target: LCP < 2.5s for stronger search & conversion",
+    "Automation focus: connecting ERPs, CRMs & AI to cut repetitive admin work"
   ],
-  "visualBrief": "Dark-mode 3D isometric graphic illustrating a secure, fast-loading WordPress dashboard with analytics and security shields.",
-  "graphic": {
-    "pitchTag": "BOOST YOUR WORDPRESS PERFORMANCE",
-    "highlightMetric": "2 WKS",
-    "highlightLabel": "TO SPEED UP",
-    "ctaByPlatform": {
-      "linkedin": "SCHEDULE A CONSULTATION",
-      "instagram": "CHECK OUT OUR SERVICES",
-      "facebook": "BOOK A FREE CONSULTATION"
-    },
-    "badgeByPlatform": {
-      "linkedin": "WORDPRESS OPTIMIZATION",
-      "instagram": "WORDPRESS PERFORMANCE",
-      "facebook": "WORDPRESS SECURITY"
-    }
-  },
-  "linkedin": "Is your WordPress site slowing your business down? A poorly optimized website can significantly impact your customer engagement and conversion rates. At CodesNStack, we specialize in speed and security optimizations tailored for SMEs. Here are three key takeaways for you:\n\n- **Boost loading speed** by up to 50% in just 2 weeks.\n- **Achieve 99% uptime** with our robust security practices.\n- **Reduce bounce rates** by 30% through enhanced user experience.\n\nReady to transform your WordPress site into a high-performing business tool? Let’s connect for a consultation. \n#WordPressOptimization #WebPerformance #CyberSecurity #TechSolutions #CodesNStack",
-  "instagram": "🚀 Is your WordPress site dragging you down? \nOptimize for speed and security with CodesNStack! \n\n🌟 Boost site speed by 50% in just 2 weeks. \n🔒 Achieve 99% uptime with our security measures. \n📉 Reduce bounce rates by 30% with better UX.\n\nLink in bio to learn more & get started!\n#WordPress #WebOptimization #BusinessGrowth #TechSolutions #CodesNStack #SME #PerformanceBoost",
-  "facebook": "Is your WordPress website not performing as it should? Slow loading times and security vulnerabilities can hold your business back. At CodesNStack, we offer tailored WordPress optimization services to help small and medium enterprises thrive. \n\n- Improve your website speed by 50% in just 2 weeks.\n- Ensure 99% uptime with our advanced security measures.\n- Lower bounce rates by 30% through effective user experience enhancements.\n\nDon’t let your website hinder your growth! Book a free consultation with us today! \n#WordPressOptimization #BusinessSolutions #TechServices",
+  "visualBrief": "Minimalist dark Obsidian Navy #060913 isometric 3D glass layers with glowing Indigo #4F46E5, Cyan #06B6D4, and Emerald #10B981 accents, representing modular enterprise software architecture.",
+  "theme": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)",
+  "linkedin": "Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's spotlight: **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.\n\nKey benchmarks our architects plan around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & mobile-first UX\n• Ops integration: connecting ERPs, CRMs, WhatsApp & AI workflows\n\nCodesNStack supports both end-to-end delivery and flexible consulting across SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #DigitalTransformation #B2BTech",
+  "instagram": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth—built with architecture, not guesswork.\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress",
+  "facebook": "Ready to upgrade how your business operates? Let's talk about **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.\n\nPractical standards that matter:\n• Shippable milestones every week (typical MVPs in 4–8 weeks)\n• Mobile-first speed & technical SEO built in\n• Full-service & flexible engineering support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions",
   "mediaResults": {
     "linkedin": {
       "generated": true,
-      "file": "codesnstack-linkedin-20261230T035929508Z-52675221670.png",
+      "file": "codesnstack-linkedin-20261230T185041638Z-52816951003.png",
       "source": "branded-render:png"
     },
     "instagram": {
       "generated": true,
-      "file": "codesnstack-instagram-20261230T035929508Z-52675221670.png",
+      "file": "codesnstack-instagram-20261230T185041638Z-52816951003.png",
       "source": "branded-render:png"
     },
     "facebook": {
       "generated": true,
-      "file": "codesnstack-facebook-20261230T035929508Z-52675221670.png",
+      "file": "codesnstack-facebook-20261230T185041638Z-52816951003.png",
       "source": "branded-render:png"
     }
   },
