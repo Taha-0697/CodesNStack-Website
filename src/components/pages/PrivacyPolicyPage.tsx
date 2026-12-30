@@ -112,7 +112,10 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onBack }) 
               <span>6. Contact Our Privacy Team</span>
             </h2>
             <p>
-              <strong>CodesNStack</strong> — Muscat, Oman (Serving USA, UK, Germany, UAE, Oman & Pakistan)
+              <strong>CodesNStack</strong> — Operated by{' '}
+              <strong>Combined Works Trading Limited Liability Company (LLC)</strong>
+              <br />
+              Registered Jurisdiction: Sultanate of Oman (Serving USA, UK, Germany, UAE, Oman &amp; Pakistan)
               <br />
               Email:{' '}
               <a href="mailto:contact@codesnstack.com" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">

@@ -226,7 +226,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom Credits & Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 dark:text-slate-500">
           <div>
-            © {new Date().getFullYear()} CodesNStack. {language === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+            © {new Date().getFullYear()} CodesNStack.{' '}
+            {language === 'ar'
+              ? 'مُشغَّل بواسطة Combined Works Trading LLC (شركة ذات مسؤولية محدودة). جميع الحقوق محفوظة.'
+              : 'Operated by Combined Works Trading Limited Liability Company (LLC). All rights reserved.'}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <button

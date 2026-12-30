@@ -108,6 +108,11 @@ export const TermsPage: React.FC<TermsPageProps> = ({ onBack }) => {
               <span>6. Contact Information</span>
             </h2>
             <p>
+              <strong>CodesNStack</strong> — Operated by{' '}
+              <strong>Combined Works Trading Limited Liability Company (LLC)</strong>
+              <br />
+              Registered Jurisdiction: Sultanate of Oman
+              <br />
               Questions about these Terms &amp; Conditions may be sent to:
               <br />
               Email:{' '}

@@ -32,7 +32,7 @@ export const DataDeletionPage: React.FC<DataDeletionPageProps> = ({ onBack }) =>
             Data Deletion Request — CodesNStack
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
-            In accordance with Meta Platform Policies (WhatsApp Business, Facebook, and Instagram integrations) and applicable privacy regulations, you may request permanent deletion of your personal data held by CodesNStack at any time.
+            In accordance with Meta Platform Policies (WhatsApp Business, Facebook, and Instagram integrations) and applicable privacy regulations, you may request permanent deletion of your personal data held by CodesNStack (operated by Combined Works Trading Limited Liability Company (LLC), Sultanate of Oman) at any time.
           </p>
         </div>
 
