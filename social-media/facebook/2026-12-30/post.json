@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-30",
+  "slot": "am",
+  "runKey": "20261230T035929508Z-52675221670",
+  "platform": "facebook",
+  "pillar": "WordPress, WooCommerce & Speed/Security Optimization for SMEs",
+  "theme": "OPTIMIZE WORDPRESS FOR BUSINESS GROWTH",
+  "keyDataPoints": [
+    "Increase site speed by 50% in 2 weeks",
+    "Achieve 99% uptime with robust security",
+    "Reduce bounce rates by 30% with optimized UX"
+  ],
+  "visualBrief": "Dark-mode 3D isometric graphic illustrating a secure, fast-loading WordPress dashboard with analytics and security shields.",
+  "provider": "openrouter",
+  "freeMode": false,
+  "status": "skipped",
+  "publishDetail": {
+    "status": "skipped",
+    "reason": "Missing FACEBOOK_PAGE_ID or token"
+  },
+  "image": "social-media/facebook/2026-12-30/codesnstack-facebook-20261230T035929508Z-52675221670.png",
+  "imageSource": "branded-render:png",
+  "caption": "Is your WordPress website not performing as it should? Slow loading times and security vulnerabilities can hold your business back. At CodesNStack, we offer tailored WordPress optimization services to help small and medium enterprises thrive. \n\n- Improve your website speed by 50% in just 2 weeks.\n- Ensure 99% uptime with our advanced security measures.\n- Lower bounce rates by 30% through effective user experience enhancements.\n\nDon’t let your website hinder your growth! Book a free consultation with us today! \n#WordPressOptimization #BusinessSolutions #TechServices"
+}

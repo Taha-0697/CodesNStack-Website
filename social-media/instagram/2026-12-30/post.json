@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-30",
+  "slot": "am",
+  "runKey": "20261230T035929508Z-52675221670",
+  "platform": "instagram",
+  "pillar": "WordPress, WooCommerce & Speed/Security Optimization for SMEs",
+  "theme": "OPTIMIZE WORDPRESS FOR BUSINESS GROWTH",
+  "keyDataPoints": [
+    "Increase site speed by 50% in 2 weeks",
+    "Achieve 99% uptime with robust security",
+    "Reduce bounce rates by 30% with optimized UX"
+  ],
+  "visualBrief": "Dark-mode 3D isometric graphic illustrating a secure, fast-loading WordPress dashboard with analytics and security shields.",
+  "provider": "openrouter",
+  "freeMode": false,
+  "status": "skipped",
+  "publishDetail": {
+    "status": "skipped",
+    "reason": "Missing token or public SOCIAL_DEFAULT_IMAGE_URL"
+  },
+  "image": "social-media/instagram/2026-12-30/codesnstack-instagram-20261230T035929508Z-52675221670.png",
+  "imageSource": "branded-render:png",
+  "caption": "🚀 Is your WordPress site dragging you down? \nOptimize for speed and security with CodesNStack! \n\n🌟 Boost site speed by 50% in just 2 weeks. \n🔒 Achieve 99% uptime with our security measures. \n📉 Reduce bounce rates by 30% with better UX.\n\nLink in bio to learn more & get started!\n#WordPress #WebOptimization #BusinessGrowth #TechSolutions #CodesNStack #SME #PerformanceBoost"
+}
