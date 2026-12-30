@@ -486,7 +486,24 @@ async function generatePlatformImage(platform, theme, visualBrief, outPath, fall
   return { generated: false, file: null, source: 'none' };
 }
 
-async function publishToFacebook(message) {
+function cleanSocialCopy(raw) {
+  return String(raw || '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function buildPublicGithubImageUrl(platform, date, fileName) {
+  const repo = (process.env.GITHUB_REPOSITORY || 'Taha-0697/CodesNStack-Website').trim();
+  const branch = (process.env.GITHUB_REF_NAME || 'main').trim();
+  if (!fileName) return '';
+  return `https://raw.githubusercontent.com/${repo}/${branch}/social-media/${platform}/${date}/${fileName}`;
+}
+
+async function publishToFacebook(message, imagePath = '') {
   const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
   const token = (
     process.env.FACEBOOK_PAGE_ACCESS_TOKEN ||
@@ -497,6 +514,28 @@ async function publishToFacebook(message) {
   if (!pageId || !token) return { status: 'skipped', reason: 'Missing FACEBOOK_PAGE_ID or token' };
 
   try {
+    // Upload actual generated image as a native Facebook Photo post with caption
+    if (imagePath && fs.existsSync(imagePath)) {
+      const form = new FormData();
+      const buf = fs.readFileSync(imagePath);
+      const ext = path.extname(imagePath).toLowerCase() === '.jpg' ? 'image/jpeg' : 'image/png';
+      form.append('source', new Blob([buf], { type: ext }), path.basename(imagePath));
+      form.append('caption', message);
+      form.append('access_token', token);
+      const photoRes = await fetchWithTimeout(
+        `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(pageId)}/photos`,
+        { method: 'POST', body: form },
+        30000
+      );
+      const photoJson = await photoRes.json().catch(() => ({}));
+      if (photoRes.ok && (photoJson.post_id || photoJson.id)) {
+        return { status: 'published', id: photoJson.post_id || photoJson.id, type: 'photo' };
+      }
+      console.warn(
+        `[social-daily] Facebook photo upload failed (${photoRes.status}): ${photoJson?.error?.message || 'unknown'} — falling back to text feed`
+      );
+    }
+
     const res = await fetchWithTimeout(
       `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(pageId)}/feed`,
       {
@@ -507,13 +546,13 @@ async function publishToFacebook(message) {
     );
     const json = await res.json().catch(() => ({}));
     if (!res.ok) return { status: 'failed', reason: json?.error?.message || `HTTP ${res.status}` };
-    return { status: 'published', id: json.id };
+    return { status: 'published', id: json.id, type: 'text' };
   } catch (err) {
     return { status: 'failed', reason: err?.message || 'Network error' };
   }
 }
 
-async function publishToInstagram(caption) {
+async function publishToInstagram(caption, publicImageUrl = '') {
   const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
   let igId = (process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || '').trim();
   const token = (
@@ -522,11 +561,12 @@ async function publishToInstagram(caption) {
     process.env.META_SYSTEM_USER_TOKEN ||
     ''
   ).trim();
-  const imageUrl = (process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
+  const imageUrl = String(publicImageUrl || process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
   const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
 
-  if (!token || !imageUrl) {
-    return { status: 'skipped', reason: 'Missing token or public SOCIAL_DEFAULT_IMAGE_URL' };
+  if (!token) return { status: 'skipped', reason: 'Missing Instagram/Meta access token' };
+  if (!imageUrl) {
+    return { status: 'skipped', reason: 'No public image URL available for Instagram post' };
   }
 
   try {
@@ -564,7 +604,7 @@ async function publishToInstagram(caption) {
     );
     const pub = await pubRes.json().catch(() => ({}));
     if (!pubRes.ok) return { status: 'failed', reason: pub?.error?.message || `HTTP ${pubRes.status}` };
-    return { status: 'published', id: pub.id };
+    return { status: 'published', id: pub.id, imageUrl };
   } catch (err) {
     return { status: 'failed', reason: err?.message || 'Network error' };
   }
@@ -607,29 +647,53 @@ async function publishToLinkedIn(text) {
 }
 
 // === MAIN EXECUTION ===
+const publishOnly = process.argv.includes('--publish-from-latest');
+const noPublish = process.argv.includes('--no-publish');
+
+if (publishOnly) {
+  if (!fs.existsSync(jsonPath)) {
+    console.warn('[social-daily] --publish-from-latest skipped: docs/social-daily-posts.json missing.');
+    process.exit(0);
+  }
+  const latest = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  const pubDate = latest.date || today;
+  const fbFile = latest.mediaResults?.facebook?.file || '';
+  const igFile = latest.mediaResults?.instagram?.file || '';
+  const fbImagePath = fbFile ? path.join(socialMediaDir, 'facebook', pubDate, fbFile) : '';
+  const igPublicUrl = igFile ? buildPublicGithubImageUrl('instagram', pubDate, igFile) : '';
+
+  const publishResults = freeMode
+    ? {
+        facebook: { status: 'draft_only' },
+        instagram: { status: 'draft_only' },
+        linkedin: { status: 'draft_only' },
+      }
+    : {
+        facebook: await publishToFacebook(cleanSocialCopy(latest.facebook), fbImagePath),
+        instagram: await publishToInstagram(cleanSocialCopy(latest.instagram), igPublicUrl),
+        linkedin: await publishToLinkedIn(cleanSocialCopy(latest.linkedin)),
+      };
+
+  latest.publishResults = publishResults;
+  fs.writeFileSync(jsonPath, JSON.stringify(latest, null, 2), 'utf8');
+  console.log(`[social-daily] Publish-from-latest=${JSON.stringify(publishResults)}`);
+  process.exit(0);
+}
+
 console.log(
-  `[social-daily] Starting ${today} (${slot.toUpperCase()} UTC) | freeMode=${freeMode} | autoPublish=${shouldPublish} | runKey=${runKey}`
+  `[social-daily] Starting ${today} (${slot.toUpperCase()} UTC) | freeMode=${freeMode} | autoPublish=${shouldPublish && !noPublish} | runKey=${runKey}`
 );
 
 const posts = await generateDailyPosts();
 const currentKeyDataPoints = Array.isArray(posts.keyDataPoints) ? posts.keyDataPoints : [];
 const currentGraphic = posts.graphic && typeof posts.graphic === 'object' ? posts.graphic : {};
-posts.linkedin = PROMPT_LINK_FIX(posts.linkedin);
-posts.instagram = PROMPT_LINK_FIX(posts.instagram);
-posts.facebook = PROMPT_LINK_FIX(posts.facebook);
-const publishResults = shouldPublish
-  ? {
-      facebook: await publishToFacebook(posts.facebook),
-      instagram: await publishToInstagram(posts.instagram),
-      linkedin: await publishToLinkedIn(posts.linkedin),
-    }
-  : {
-      facebook: { status: 'draft_only' },
-      instagram: { status: 'draft_only' },
-      linkedin: { status: 'draft_only' },
-    };
+posts.linkedin = cleanSocialCopy(PROMPT_LINK_FIX(posts.linkedin));
+posts.instagram = cleanSocialCopy(PROMPT_LINK_FIX(posts.instagram));
+posts.facebook = cleanSocialCopy(PROMPT_LINK_FIX(posts.facebook));
 
+// 1. Generate images FIRST so Facebook can upload the actual PNG and Instagram gets the exact file reference
 const mediaResults = {};
+const mediaPaths = {};
 for (const platform of ['linkedin', 'instagram', 'facebook']) {
   const pDir = path.join(socialMediaDir, platform);
   const dateDir = path.join(pDir, today);
@@ -645,6 +709,32 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
     fallbackImg
   );
   mediaResults[platform] = imgInfo;
+  mediaPaths[platform] = imgInfo.file ? path.join(dateDir, imgInfo.file) : fallbackImg;
+}
+
+// 2. Publish (unless deferred to --publish-from-latest after git push)
+const doPublishNow = shouldPublish && !noPublish;
+const publishResults = doPublishNow
+  ? {
+      facebook: await publishToFacebook(posts.facebook, mediaPaths.facebook),
+      instagram: await publishToInstagram(
+        posts.instagram,
+        mediaResults.instagram?.file
+          ? buildPublicGithubImageUrl('instagram', today, mediaResults.instagram.file)
+          : ''
+      ),
+      linkedin: await publishToLinkedIn(posts.linkedin),
+    }
+  : {
+      facebook: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      instagram: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      linkedin: { status: noPublish ? 'pending_publish' : 'draft_only' },
+    };
+
+for (const platform of ['linkedin', 'instagram', 'facebook']) {
+  const pDir = path.join(socialMediaDir, platform);
+  const dateDir = path.join(pDir, today);
+  const imgInfo = mediaResults[platform];
 
   const relImagePath = imgInfo.file
     ? `social-media/${platform}/${today}/${imgInfo.file}`
@@ -798,7 +888,12 @@ if (waToken && waPhoneId && waAdmin) {
         }),
       }
     );
-    console.log(`[social-daily] WhatsApp notification: HTTP ${waRes.status}`);
+    const waBody = await waRes.text().catch(() => '');
+    if (waRes.ok) {
+      console.log(`[social-daily] WhatsApp notification sent: HTTP ${waRes.status}`);
+    } else {
+      console.warn(`[social-daily] WhatsApp notification failed: HTTP ${waRes.status} — ${waBody.slice(0, 300)}`);
+    }
   } catch (err) {
     console.warn('[social-daily] WhatsApp notification skipped:', err?.message || err);
   }

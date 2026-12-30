@@ -36,24 +36,16 @@ jobs:
       - name: Install Chromium for branded PNG graphics & PDF reports
         run: npx playwright install --with-deps chromium
 
-      - name: Generate AI Social Posts, Images & Auto-Publish
+      - name: Generate AI Social Posts & 3D Branded Images
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVDIA_API_KEY }}
-          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
-          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
-          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
-          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
-          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-          LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
-          SOCIAL_DEFAULT_IMAGE_URL: ${{ secrets.SOCIAL_DEFAULT_IMAGE_URL }}
           WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-        run: npm run social:daily
+        run: node scripts/social-daily.mjs --no-publish
 
       - name: Commit daily social-media drafts & images to repo
         if: always()
@@ -82,6 +74,30 @@ jobs:
             fi
             echo "Push raced with another main update; retrying."
           done
+
+      - name: Auto-publish freshly committed images to Facebook, Instagram & LinkedIn
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
+          SOCIAL_DEFAULT_IMAGE_URL: ${{ secrets.SOCIAL_DEFAULT_IMAGE_URL }}
+        run: node scripts/social-daily.mjs --publish-from-latest
+
+      - name: Save publish results back to repo
+        if: always()
+        run: |
+          git add -A -- docs/social-daily-posts.json || true
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "chore(social): record publish statuses"
+          git fetch origin main && git rebase origin/main && git push origin HEAD:main || true
 
       - name: Upload Daily Social Posts Artifact
         if: always()
