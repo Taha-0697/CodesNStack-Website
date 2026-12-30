@@ -1,24 +1,24 @@
 {
   "date": "2026-12-30",
-  "slot": "am",
-  "runKey": "20261230T035929508Z-52675221670",
+  "slot": "pm",
+  "runKey": "20261230T185041638Z-52816951003",
   "platform": "instagram",
-  "pillar": "WordPress, WooCommerce & Speed/Security Optimization for SMEs",
-  "theme": "OPTIMIZE WORDPRESS FOR BUSINESS GROWTH",
+  "pillar": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth",
+  "theme": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)",
   "keyDataPoints": [
-    "Increase site speed by 50% in 2 weeks",
-    "Achieve 99% uptime with robust security",
-    "Reduce bounce rates by 30% with optimized UX"
+    "Typical MVP scope: 4–8 weeks with weekly shippable demos",
+    "Core Web Vitals target: LCP < 2.5s for stronger search & conversion",
+    "Automation focus: connecting ERPs, CRMs & AI to cut repetitive admin work"
   ],
-  "visualBrief": "Dark-mode 3D isometric graphic illustrating a secure, fast-loading WordPress dashboard with analytics and security shields.",
-  "provider": "openrouter",
+  "visualBrief": "Minimalist dark Obsidian Navy #060913 isometric 3D glass layers with glowing Indigo #4F46E5, Cyan #06B6D4, and Emerald #10B981 accents, representing modular enterprise software architecture.",
+  "provider": "template-rotated",
   "freeMode": false,
   "status": "skipped",
   "publishDetail": {
     "status": "skipped",
     "reason": "Missing token or public SOCIAL_DEFAULT_IMAGE_URL"
   },
-  "image": "social-media/instagram/2026-12-30/codesnstack-instagram-20261230T035929508Z-52675221670.png",
+  "image": "social-media/instagram/2026-12-30/codesnstack-instagram-20261230T185041638Z-52816951003.png",
   "imageSource": "branded-render:png",
-  "caption": "🚀 Is your WordPress site dragging you down? \nOptimize for speed and security with CodesNStack! \n\n🌟 Boost site speed by 50% in just 2 weeks. \n🔒 Achieve 99% uptime with our security measures. \n📉 Reduce bounce rates by 30% with better UX.\n\nLink in bio to learn more & get started!\n#WordPress #WebOptimization #BusinessGrowth #TechSolutions #CodesNStack #SME #PerformanceBoost"
+  "caption": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth—built with architecture, not guesswork.\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress"
 }
