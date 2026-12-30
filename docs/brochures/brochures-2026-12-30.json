@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-30",
+  "provider": "rotated-fallback",
+  "brochures": [
+    {
+      "id": "brochure-2026-12-30-1",
+      "iconKey": "bot",
+      "accent": "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "AI Chatbots, LLM Agents & n8n Workflow Automation",
+      "titleAr": "مساعدون أذكياء وأتمتة n8n لتأهيل العملاء على مدار الساعة.",
+      "subtitleEn": "24/7 AI assistants & n8n workflows that qualify leads automatically.",
+      "subtitleAr": "مساعدون أذكياء وأتمتة n8n لتأهيل العملاء على مدار الساعة.",
+      "pointsEnJson": "[\"Custom AI chatbots, RAG knowledge bases & LLM agents\",\"n8n pipelines syncing CRM, WhatsApp, email & billing\",\"Strict safety guardrails with instant human handoff\"]",
+      "pointsArJson": "[\"روبوتات محادثة ذكية وبحث معرفي RAG ووكلاء LLM\",\"ربط n8n مع CRM و WhatsApp والبريد والفوترة\",\"ضوابط أمان دقيقة مع تحويل فوري للفريق البشري\"]",
+      "category": "ai-automation",
+      "displayOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-30-2",
+      "iconKey": "globe",
+      "accent": "from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border-emerald-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "WordPress, Shopify & WooCommerce Growth Acceleration",
+      "titleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "subtitleEn": "High-converting Shopify, WordPress & WooCommerce stores tuned for SEO.",
+      "subtitleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "pointsEnJson": "[\"Custom Shopify & WordPress themes built for speed\",\"Streamlined checkout, Stripe/PayPal & shipping sync\",\"Technical SEO, JSON-LD schema & Core Web Vitals\"]",
+      "pointsArJson": "[\"تصاميم Shopify و WordPress مخصصة وسريعة\",\"تحسين الدفع والشحن وتكامل Stripe و PayPal\",\"تهيئة SEO تقني ومخططات JSON-LD وسرعة الأداء\"]",
+      "category": "ecommerce-cms",
+      "displayOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-30-3",
+      "iconKey": "shield",
+      "accent": "from-violet-500/15 via-purple-500/10 to-indigo-500/15 border-violet-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "Cloud Architecture, DevOps, CI/CD & Server Security",
+      "titleAr": "بنية سحابية مستقرة وأتمتة CI/CD وأمان متقدم للخوادم.",
+      "subtitleEn": "Resilient cloud infrastructure, CI/CD automation & zero-trust security.",
+      "subtitleAr": "بنية سحابية مستقرة وأتمتة CI/CD وأمان متقدم للخوادم.",
+      "pointsEnJson": "[\"AWS, Azure & Vercel deployments with zero downtime\",\"Automated CI/CD pipelines, backups & uptime alerts\",\"OWASP audits, strict RBAC & managed Linux servers\"]",
+      "pointsArJson": "[\"استضافة AWS و Azure و Vercel دون انقطاع\",\"خطوط نشر CI/CD آلية ونسخ احتياطي ومراقبة\",\"مراجعات OWASP وصلاحيات RBAC وإدارة الخوادم\"]",
+      "category": "cloud-devops",
+      "displayOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-30-4",
+      "iconKey": "layers",
+      "accent": "from-amber-500/15 via-orange-500/10 to-rose-500/15 border-amber-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "SaaS MVP Builds, UI/UX Redesigns & Dedicated Engineering",
+      "titleAr": "إطلاق سريع لمنصات SaaS وتصاميم UI/UX احترافية مع فرق خبيرة.",
+      "subtitleEn": "Ship validated SaaS MVPs faster with senior engineering teams.",
+      "subtitleAr": "إطلاق سريع لمنصات SaaS وتصاميم UI/UX احترافية مع فرق خبيرة.",
+      "pointsEnJson": "[\"Multi-tenant SaaS architecture with Stripe billing\",\"Interactive Figma prototypes & design systems\",\"Weekly demos with flexible dedicated engineers\"]",
+      "pointsArJson": "[\"معمارية SaaS متعددة المستأجرين مع فوترة Stripe\",\"نماذج Figma تفاعلية ونظام تصميم متكامل\",\"عروض أسبوعية مع مهندسين مخصصين حسب الحاجة\"]",
+      "category": "saas-mvp",
+      "displayOrder": 4,
+      "isActive": true
+    }
+  ]
+}
