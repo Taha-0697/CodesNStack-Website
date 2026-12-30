@@ -228,10 +228,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div>
             © {new Date().getFullYear()} CodesNStack. {language === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
           </div>
-          <div className="flex items-center gap-6">
-            <span>USA • UK • Germany • UAE • Oman • Pakistan</span>
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <button
+              type="button"
+              onClick={() => handleSubpageClick('privacy-policy')}
+              className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer font-semibold"
+            >
+              {language === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSubpageClick('terms')}
+              className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors cursor-pointer font-semibold"
+            >
+              {language === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}
+            </button>
             <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-            <span className="font-mono text-emerald-600 dark:text-emerald-400">End-to-End Delivery • Dedicated Support</span>
+            <span>USA • UK • Germany • UAE • Oman • Pakistan</span>
           </div>
         </div>
 

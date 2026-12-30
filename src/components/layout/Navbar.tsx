@@ -35,7 +35,10 @@ export type AppView =
   | 'service-mobile-apps'
   | 'service-ai-and-agents'
   | 'service-cloud-devops'
-  | 'service-erp-modernization';
+  | 'service-erp-modernization'
+  | 'privacy-policy'
+  | 'terms'
+  | 'data-deletion';
 
 interface NavbarProps {
   currentView: AppView;

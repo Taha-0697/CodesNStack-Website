@@ -91,6 +91,30 @@ export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
       'legacy ERP modernization, zero-downtime cloud migration, database migration PostgreSQL MSSQL, monolithic to microservices, ERP upgrade',
     canonicalPath: '/services/erp-modernization',
   },
+  'privacy-policy': {
+    title: 'Privacy Policy | CodesNStack',
+    description:
+      'Privacy Policy and data deletion instructions for CodesNStack software engineering, live chat, email, WhatsApp Business, and Meta integrations.',
+    keywords:
+      'CodesNStack privacy policy, data protection, GDPR, WhatsApp Business privacy, data deletion request',
+    canonicalPath: '/privacy-policy',
+  },
+  terms: {
+    title: 'Terms & Conditions | CodesNStack',
+    description:
+      'Terms & Conditions governing CodesNStack software engineering, custom ERP, Odoo, web/mobile apps, AI automation, and consulting engagements.',
+    keywords:
+      'CodesNStack terms and conditions, software development terms, IP ownership, service agreement',
+    canonicalPath: '/terms-and-conditions',
+  },
+  'data-deletion': {
+    title: 'User Data Deletion | CodesNStack',
+    description:
+      'Instructions to request permanent deletion of user data collected by CodesNStack and its Meta/WhatsApp integrations.',
+    keywords: 'CodesNStack data deletion, Meta data deletion request',
+    canonicalPath: '/data-deletion',
+    robots: 'noindex, nofollow',
+  },
   admin: {
     title: 'Command Center | CodesNStack',
     description: 'Internal CodesNStack administration and automation portal.',

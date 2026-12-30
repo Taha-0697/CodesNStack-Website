@@ -13,6 +13,8 @@ const INDEXABLE_ROUTES = [
   { path: '/services/ai-integrations', canonical: `${BASE_ORIGIN}/services/ai-integrations`, label: 'AI Integrations' },
   { path: '/services/cloud-devops', canonical: `${BASE_ORIGIN}/services/cloud-devops`, label: 'Cloud & DevOps' },
   { path: '/services/erp-modernization', canonical: `${BASE_ORIGIN}/services/erp-modernization`, label: 'ERP Modernization' },
+  { path: '/privacy-policy', canonical: `${BASE_ORIGIN}/privacy-policy`, label: 'Privacy Policy' },
+  { path: '/terms-and-conditions', canonical: `${BASE_ORIGIN}/terms-and-conditions`, label: 'Terms & Conditions' },
 ];
 
 const FORBIDDEN_PUBLIC_COPY = [

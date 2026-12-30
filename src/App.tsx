@@ -21,6 +21,9 @@ const CustomMobileAppsPage = React.lazy(() => import('./components/pages/CustomM
 const AiAndAgentsPage = React.lazy(() => import('./components/pages/AiAndAgentsPage').then(m => ({ default: m.AiAndAgentsPage })));
 const CloudDevOpsPage = React.lazy(() => import('./components/pages/CloudDevOpsPage').then(m => ({ default: m.CloudDevOpsPage })));
 const ErpModernizationPage = React.lazy(() => import('./components/pages/ErpModernizationPage').then(m => ({ default: m.ErpModernizationPage })));
+const PrivacyPolicyPage = React.lazy(() => import('./components/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
+const TermsPage = React.lazy(() => import('./components/pages/TermsPage').then(m => ({ default: m.TermsPage })));
+const DataDeletionPage = React.lazy(() => import('./components/pages/DataDeletionPage').then(m => ({ default: m.DataDeletionPage })));
 const CaseStudiesPage = React.lazy(() => import('./components/pages/CaseStudiesPage').then(m => ({ default: m.CaseStudiesPage })));
 const ProjectCaseStudyPage = React.lazy(() => import('./components/pages/ProjectCaseStudyPage').then(m => ({ default: m.ProjectCaseStudyPage })));
 import { TrustedByMarquee } from './components/sections/TrustedByMarquee';
@@ -124,6 +127,24 @@ const MainApp: React.FC = () => {
         hash === '#services/erp-modernization'
       ) {
         setCurrentView('service-erp-modernization');
+      } else if (
+        path === '/privacy-policy' ||
+        path === '/privacy' ||
+        hash === '#privacy-policy'
+      ) {
+        setCurrentView('privacy-policy');
+      } else if (
+        path === '/terms-and-conditions' ||
+        path === '/terms' ||
+        hash === '#terms-and-conditions'
+      ) {
+        setCurrentView('terms');
+      } else if (
+        path === '/data-deletion' ||
+        path === '/user-data-deletion' ||
+        hash === '#data-deletion'
+      ) {
+        setCurrentView('data-deletion');
       } else {
         setCurrentView('website');
       }
@@ -217,6 +238,27 @@ const MainApp: React.FC = () => {
         window.location.hash = '#services/erp-modernization';
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'privacy-policy') {
+      try {
+        history.pushState(null, '', '/privacy-policy');
+      } catch {
+        window.location.hash = '#privacy-policy';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'terms') {
+      try {
+        history.pushState(null, '', '/terms-and-conditions');
+      } catch {
+        window.location.hash = '#terms-and-conditions';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'data-deletion') {
+      try {
+        history.pushState(null, '', '/data-deletion');
+      } catch {
+        window.location.hash = '#data-deletion';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (view === 'admin') {
       try {
         history.pushState(null, '', '/admin');
@@ -306,6 +348,24 @@ const MainApp: React.FC = () => {
 
           <ErrorBoundary fallbackTitle="Page Content Error" fallbackMessage="An issue occurred rendering this view.">
             <main>
+              {currentView === 'privacy-policy' && (
+                <Suspense fallback={<PageLoader />}>
+                  <PrivacyPolicyPage onBack={() => handleNavigate('website')} />
+                </Suspense>
+              )}
+
+              {currentView === 'terms' && (
+                <Suspense fallback={<PageLoader />}>
+                  <TermsPage onBack={() => handleNavigate('website')} />
+                </Suspense>
+              )}
+
+              {currentView === 'data-deletion' && (
+                <Suspense fallback={<PageLoader />}>
+                  <DataDeletionPage onBack={() => handleNavigate('website')} />
+                </Suspense>
+              )}
+
               {currentView === 'website' && (
                 <>
                   <Hero
