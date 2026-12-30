@@ -43,24 +43,24 @@ const IMAGE_SPECS = {
 };
 
 const CONTENT_PILLARS = [
-  'Custom ERP vs. Off-the-Shelf SaaS ROI (manufacturing, logistics, retail)',
-  'Odoo ERP Implementation, Custom Modules & Inventory Automation',
-  'Mobile App Engineering (Android Kotlin, iOS Swift & Cross-Platform Flutter)',
-  'AI Chatbots, LLM Integrations, RAG Knowledge Bases & 24/7 Lead Qualification',
-  'n8n & Business Workflow Automation (CRM, WhatsApp, Email, Billing Sync)',
-  'Next.js & React.js High-Speed Web Apps Built for SEO & Conversion',
-  '.NET Core MVC, Microservices & Enterprise REST/GraphQL APIs',
-  'PHP / Laravel Custom Portals, CRMs, LMS & Multi-Vendor Marketplaces',
-  'WordPress, WooCommerce & Speed/Security Optimization for SMEs',
-  'Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth',
-  'Cloud Architecture, AWS/Azure/Vercel DevOps, CI/CD & Server Management',
-  'UI/UX Design Systems, Figma Prototypes & High-Converting Landing Pages',
-  'Database Architecture, PostgreSQL/MSSQL Tuning & Zero-Downtime Migrations',
-  'Technical SEO, Core Web Vitals, Schema/JSON-LD & Analytics Setup',
-  'Application Security Hardening, OWASP Audits, RBAC & Backup Strategy',
-  'MVP Prototyping, Dedicated Freelance Teams & Fractional CTO Advisory',
-  'Third-Party Integrations (Stripe, PayPal, WhatsApp API, Meta, HubSpot, ERPs)',
-  'Automated QA, Unit Testing & Playwright E2E Reliability Engineering',
+  'Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo',
+  'How Odoo ERP Unifies Inventory, POS, Invoicing & HR Without Per-Seat SaaS Bloat',
+  'Building High-Retention Mobile Apps (Flutter, Kotlin & Swift) That Turn First-Time Users into Repeat Buyers',
+  'Turning Website Traffic into Qualified Leads 24/7 with RAG-Powered AI Chatbots & WhatsApp Agents',
+  'Eliminating 10+ Hours of Weekly Copy-Paste Work Using n8n, CRM, Email & WhatsApp Automation',
+  'Why Slow Websites Lose Ready-to-Buy Customers — Next.js & Core Web Vitals Architecture',
+  'Modernizing Legacy Desktop & Monolith Software into Scalable .NET Core APIs & Cloud Web Portals',
+  'Custom Client Portals, LMS & Multi-Vendor Marketplaces Built with Laravel & React',
+  'Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits',
+  'Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders',
+  'Zero-Downtime Cloud Migrations, CI/CD Pipelines & Managed DevOps for Growing SaaS Teams',
+  'UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems',
+  'Database Performance Tuning (PostgreSQL & MSSQL) — Fixing Slow Queries Before Scaling Infrastructure',
+  'Technical SEO, Schema Markup & Google Indexing Strategy That Brings High-Intent B2B Leads',
+  'OWASP Security Hardening, RBAC & Automated Backups — Protecting Customer Data & Reputation',
+  'Launching a Production-Ready MVP in Weeks — Dedicated Engineering Teams & Fractional CTO Guidance',
+  'Unifying Disconnected Tools via API Integrations (Stripe, WhatsApp Cloud API, Meta, HubSpot & ERPs)',
+  'Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing',
 ];
 
 const FULL_SERVICES_CATALOG = [
@@ -142,6 +142,7 @@ Full Services & Freelancing Capabilities:
 Markets: USA, UK, Germany, UAE, Oman, and Pakistan.
 
 REQUIRED CONTENT PILLAR: ${targetPillar}
+ANGLE INSTRUCTION: Rotate between a concrete customer use case ("How a business uses this"), a technical myth-buster, a 3-step implementation blueprint, or a before-vs-after operational breakdown. Make it genuinely useful to IT decision-makers and founders—show *how* they can put CodesNStack services to work immediately.
 ${avoidBlock}
 Return STRICT JSON (no markdown fences) with this exact shape:
 {
