@@ -1,12 +1,12 @@
 # CodesNStack Daily Social Posts (2026-12-30 · PM UTC)
 
-_Theme:_ **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)**  
+_Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)**  
 _Provider:_ `template-rotated` | _Free Mode:_ `false`
 
 ## LinkedIn (skipped · image: branded-render:png)
 Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.
 
-Today's spotlight: **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.
+Today's spotlight: **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
 
 Key benchmarks our architects plan around:
 • MVP delivery: 4–8 weeks with modular milestones
@@ -20,7 +20,7 @@ Book a strategic consultation at https://codesnstack.com
 #CodesNStack #SoftwareServices #DigitalTransformation #B2BTech
 
 ## Instagram (skipped · image: branded-render:png)
-Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth—built with architecture, not guesswork.
+Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders—built with architecture, not guesswork.
 
 • 4–8 wk typical MVP sprints
 • Fast UX targeting LCP < 2.5s
@@ -31,7 +31,7 @@ Book your consultation via the link in bio or visit codesnstack.com.
 #CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress
 
 ## Facebook (skipped · image: branded-render:png)
-Ready to upgrade how your business operates? Let's talk about **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.
+Ready to upgrade how your business operates? Let's talk about **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
 
 Practical standards that matter:
 • Shippable milestones every week (typical MVPs in 4–8 weeks)

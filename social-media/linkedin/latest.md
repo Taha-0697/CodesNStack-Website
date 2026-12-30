@@ -1,16 +1,16 @@
 # CodesNStack LINKEDIN Post (2026-12-30 · PM UTC)
 
-_Theme:_ **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)**  
-_Pillar:_ Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth  
+_Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)**  
+_Pillar:_ Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `skipped`  
-_Image:_ `social-media/linkedin/2026-12-30/codesnstack-linkedin-20261230T185041638Z-52816951003.png` (`branded-render:png`)
+_Image:_ `social-media/linkedin/2026-12-30/codesnstack-linkedin-20261230T210507977Z-52839614454.png` (`branded-render:png`)
 
 ---
 
 Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.
 
-Today's spotlight: **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.
+Today's spotlight: **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
 
 Key benchmarks our architects plan around:
 • MVP delivery: 4–8 weeks with modular milestones

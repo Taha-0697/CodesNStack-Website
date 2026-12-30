@@ -1,10 +1,10 @@
 {
   "date": "2026-12-30",
   "slot": "pm",
-  "runKey": "20261230T185041638Z-52816951003",
+  "runKey": "20261230T210507977Z-52839614454",
   "platform": "facebook",
-  "pillar": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth",
-  "theme": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)",
+  "pillar": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders",
+  "theme": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)",
   "keyDataPoints": [
     "Typical MVP scope: 4–8 weeks with weekly shippable demos",
     "Core Web Vitals target: LCP < 2.5s for stronger search & conversion",
@@ -18,7 +18,7 @@
     "status": "skipped",
     "reason": "Missing FACEBOOK_PAGE_ID or token"
   },
-  "image": "social-media/facebook/2026-12-30/codesnstack-facebook-20261230T185041638Z-52816951003.png",
+  "image": "social-media/facebook/2026-12-30/codesnstack-facebook-20261230T210507977Z-52839614454.png",
   "imageSource": "branded-render:png",
-  "caption": "Ready to upgrade how your business operates? Let's talk about **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.\n\nPractical standards that matter:\n• Shippable milestones every week (typical MVPs in 4–8 weeks)\n• Mobile-first speed & technical SEO built in\n• Full-service & flexible engineering support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions"
+  "caption": "Ready to upgrade how your business operates? Let's talk about **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.\n\nPractical standards that matter:\n• Shippable milestones every week (typical MVPs in 4–8 weeks)\n• Mobile-first speed & technical SEO built in\n• Full-service & flexible engineering support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions"
 }

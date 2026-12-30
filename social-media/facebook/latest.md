@@ -1,14 +1,14 @@
 # CodesNStack FACEBOOK Post (2026-12-30 · PM UTC)
 
-_Theme:_ **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)**  
-_Pillar:_ Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth  
+_Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)**  
+_Pillar:_ Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `skipped`  
-_Image:_ `social-media/facebook/2026-12-30/codesnstack-facebook-20261230T185041638Z-52816951003.png` (`branded-render:png`)
+_Image:_ `social-media/facebook/2026-12-30/codesnstack-facebook-20261230T210507977Z-52839614454.png` (`branded-render:png`)
 
 ---
 
-Ready to upgrade how your business operates? Let's talk about **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.
+Ready to upgrade how your business operates? Let's talk about **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
 
 Practical standards that matter:
 • Shippable milestones every week (typical MVPs in 4–8 weeks)

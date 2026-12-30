@@ -1,14 +1,14 @@
 # CodesNStack INSTAGRAM Post (2026-12-30 · PM UTC)
 
-_Theme:_ **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)**  
-_Pillar:_ Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth  
+_Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)**  
+_Pillar:_ Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `skipped`  
-_Image:_ `social-media/instagram/2026-12-30/codesnstack-instagram-20261230T185041638Z-52816951003.png` (`branded-render:png`)
+_Image:_ `social-media/instagram/2026-12-30/codesnstack-instagram-20261230T210507977Z-52839614454.png` (`branded-render:png`)
 
 ---
 
-Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth—built with architecture, not guesswork.
+Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders—built with architecture, not guesswork.
 
 • 4–8 wk typical MVP sprints
 • Fast UX targeting LCP < 2.5s

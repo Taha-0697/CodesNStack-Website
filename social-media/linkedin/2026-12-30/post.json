@@ -1,10 +1,10 @@
 {
   "date": "2026-12-30",
   "slot": "pm",
-  "runKey": "20261230T185041638Z-52816951003",
+  "runKey": "20261230T210507977Z-52839614454",
   "platform": "linkedin",
-  "pillar": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth",
-  "theme": "Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth (2026-12-30 PM)",
+  "pillar": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders",
+  "theme": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)",
   "keyDataPoints": [
     "Typical MVP scope: 4–8 weeks with weekly shippable demos",
     "Core Web Vitals target: LCP < 2.5s for stronger search & conversion",
@@ -18,7 +18,7 @@
     "status": "skipped",
     "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
   },
-  "image": "social-media/linkedin/2026-12-30/codesnstack-linkedin-20261230T185041638Z-52816951003.png",
+  "image": "social-media/linkedin/2026-12-30/codesnstack-linkedin-20261230T210507977Z-52839614454.png",
   "imageSource": "branded-render:png",
-  "caption": "Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's spotlight: **Shopify & Custom E-Commerce Checkout Optimization & Revenue Growth**.\n\nKey benchmarks our architects plan around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & mobile-first UX\n• Ops integration: connecting ERPs, CRMs, WhatsApp & AI workflows\n\nCodesNStack supports both end-to-end delivery and flexible consulting across SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #DigitalTransformation #B2BTech"
+  "caption": "Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's spotlight: **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.\n\nKey benchmarks our architects plan around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & mobile-first UX\n• Ops integration: connecting ERPs, CRMs, WhatsApp & AI workflows\n\nCodesNStack supports both end-to-end delivery and flexible consulting across SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #DigitalTransformation #B2BTech"
 }
