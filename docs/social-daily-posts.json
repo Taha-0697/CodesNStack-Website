@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
   "slot": "pm",
-  "runKey": "20261230T210507977Z-52839614454",
+  "runKey": "20261230T211807827Z-52841771565",
   "freeMode": false,
   "provider": "template-rotated",
   "pillar": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders",
@@ -18,32 +18,32 @@
   "mediaResults": {
     "linkedin": {
       "generated": true,
-      "file": "codesnstack-linkedin-20261230T210507977Z-52839614454.png",
+      "file": "codesnstack-linkedin-20261230T211807827Z-52841771565.png",
       "source": "branded-render:png"
     },
     "instagram": {
       "generated": true,
-      "file": "codesnstack-instagram-20261230T210507977Z-52839614454.png",
+      "file": "codesnstack-instagram-20261230T211807827Z-52841771565.png",
       "source": "branded-render:png"
     },
     "facebook": {
       "generated": true,
-      "file": "codesnstack-facebook-20261230T210507977Z-52839614454.png",
+      "file": "codesnstack-facebook-20261230T211807827Z-52841771565.png",
       "source": "branded-render:png"
     }
   },
   "publishResults": {
     "facebook": {
-      "status": "skipped",
-      "reason": "Missing FACEBOOK_PAGE_ID or token"
+      "status": "published",
+      "id": "1534807136382932_122101622613602578"
     },
     "instagram": {
       "status": "skipped",
       "reason": "Missing token or public SOCIAL_DEFAULT_IMAGE_URL"
     },
     "linkedin": {
-      "status": "skipped",
-      "reason": "Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN"
+      "status": "failed",
+      "reason": "Invalid access token"
     }
   }
 }

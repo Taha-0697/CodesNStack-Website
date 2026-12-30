@@ -4,7 +4,7 @@ _Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront
 _Pillar:_ Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `skipped`  
-_Image:_ `social-media/instagram/2026-12-30/codesnstack-instagram-20261230T210507977Z-52839614454.png` (`branded-render:png`)
+_Image:_ `social-media/instagram/2026-12-30/codesnstack-instagram-20261230T211807827Z-52841771565.png` (`branded-render:png`)
 
 ---
 

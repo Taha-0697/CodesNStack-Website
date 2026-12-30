@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
   "slot": "pm",
-  "runKey": "20261230T210507977Z-52839614454",
+  "runKey": "20261230T211807827Z-52841771565",
   "platform": "facebook",
   "pillar": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders",
   "theme": "Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)",
@@ -13,12 +13,12 @@
   "visualBrief": "Minimalist dark Obsidian Navy #060913 isometric 3D glass layers with glowing Indigo #4F46E5, Cyan #06B6D4, and Emerald #10B981 accents, representing modular enterprise software architecture.",
   "provider": "template-rotated",
   "freeMode": false,
-  "status": "skipped",
+  "status": "published",
   "publishDetail": {
-    "status": "skipped",
-    "reason": "Missing FACEBOOK_PAGE_ID or token"
+    "status": "published",
+    "id": "1534807136382932_122101622613602578"
   },
-  "image": "social-media/facebook/2026-12-30/codesnstack-facebook-20261230T210507977Z-52839614454.png",
+  "image": "social-media/facebook/2026-12-30/codesnstack-facebook-20261230T211807827Z-52841771565.png",
   "imageSource": "branded-render:png",
   "caption": "Ready to upgrade how your business operates? Let's talk about **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.\n\nPractical standards that matter:\n• Shippable milestones every week (typical MVPs in 4–8 weeks)\n• Mobile-first speed & technical SEO built in\n• Full-service & flexible engineering support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions"
 }

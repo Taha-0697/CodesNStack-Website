@@ -3,7 +3,7 @@
 _Theme:_ **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders (2026-12-30 PM)**  
 _Provider:_ `template-rotated` | _Free Mode:_ `false`
 
-## LinkedIn (skipped · image: branded-render:png)
+## LinkedIn (failed · image: branded-render:png)
 Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.
 
 Today's spotlight: **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
@@ -30,7 +30,7 @@ Book your consultation via the link in bio or visit codesnstack.com.
 
 #CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress
 
-## Facebook (skipped · image: branded-render:png)
+## Facebook (published · image: branded-render:png)
 Ready to upgrade how your business operates? Let's talk about **Shopify Checkout Friction & ERP Inventory Sync — Turning Storefront Visits into Paid Orders**.
 
 Practical standards that matter:
