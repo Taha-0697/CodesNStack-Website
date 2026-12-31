@@ -43,10 +43,21 @@ const allPosted = pending.length === 0 && posted.length === platforms.length;
 const overdue = !allPosted && ageMinutes >= 15;
 const tag = allPosted ? '[ALL POSTED]' : overdue ? '[PENDING POSTING >15m]' : '[PENDING POSTING]';
 
+const aiAttempts = Array.isArray(data.aiAttempts) ? data.aiAttempts : [];
+const aiSummary = aiAttempts.length
+  ? aiAttempts.map((a) => `${a.provider}:${a.model} -> ${a.ok ? 'OK' : `FAIL (${a.reason})`}`)
+  : [`${data.provider || 'unknown'}`];
+
+const videoEntries = Object.entries(data.videoResults || {});
+const videoSummary = videoEntries.length
+  ? videoEntries.map(([k, v]) => `${k}: ${v?.generated ? `${v.file} (${v.source})` : v?.source || 'skipped'}`)
+  : ['(none)'];
+
 const subject = `${tag} CodesNStack Social Media Campaign Report (${data.date || new Date().toISOString().slice(0, 10)})`;
 const body = [
   `Status: ${tag}`,
   `Theme: ${data.theme || 'Daily Campaign'}`,
+  `Active AI Model: ${data.provider || 'unknown'}`,
   `Post Age: ${ageMinutes} min`,
   '',
   '--- POSTED ---',
@@ -54,6 +65,12 @@ const body = [
   '',
   '--- PENDING / FAILED ---',
   ...(pending.length ? pending : ['(none — all platforms posted!)']),
+  '',
+  '--- VIDEOS GENERATED ---',
+  ...videoSummary,
+  '',
+  '--- AI MODEL FAILOVER AUDIT ---',
+  ...aiSummary,
   '',
   'Attached: docs/social-daily-report.pdf & docs/social-daily-posts.json',
 ].join('\n');

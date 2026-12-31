@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
+import { callExpertAi } from '../lib/ai-router.mjs';
 import {
   renderBrandedSocialPng,
   renderBrandedSocialVideo,
@@ -189,114 +190,77 @@ function tryParseJson(raw) {
   }
 }
 
+async function fetchWebsiteContext() {
+  try {
+    const res = await fetchWithTimeout('https://codesnstack.com', { method: 'GET' }, 10000);
+    if (!res.ok) return '';
+    const html = await res.text();
+    const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '';
+    const desc =
+      html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() || '';
+    const keywords =
+      html.match(/<meta[^>]+name=["']keywords["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() || '';
+    return `Live Website Title: ${title}\nMeta Description: ${desc}\nKeywords: ${keywords.slice(0, 320)}`;
+  } catch {
+    return '';
+  }
+}
+
+async function fetchWorldTechTrends() {
+  try {
+    const res = await fetchWithTimeout(
+      'https://hn.algolia.com/api/v1/search?query=AI%20automation%20OR%20LLM%20OR%20ERP%20OR%20cloud%20software&tags=story&hitsPerPage=6',
+      { method: 'GET' },
+      8000
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+    return (Array.isArray(json?.hits) ? json.hits : [])
+      .map((h) => String(h?.title || '').trim())
+      .filter(Boolean)
+      .slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+let lastAiAttempts = [];
+
 async function generateDailyPosts() {
-  const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
-  const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
-  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-
   if (!freeMode) {
-    // 1. OpenAI
-    if (openaiKey) {
-      try {
-        const res = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openaiKey}` },
-          body: JSON.stringify({
-            model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-            messages: [{ role: 'user', content: SOCIAL_PROMPT }],
-            temperature: 0.85,
-            max_tokens: 1000,
-          }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
-          if (parsed) return { provider: 'openai', pillar: targetPillar, ...parsed };
-          console.warn('[social-daily] OpenAI returned non-JSON copy, falling back.');
-        } else {
-          console.warn(`[social-daily] OpenAI text HTTP ${res.status}`);
-        }
-      } catch (err) {
-        console.warn('[social-daily] OpenAI text error:', err?.message || err);
-      }
-    }
+    const [siteContext, worldTrends] = await Promise.all([
+      fetchWebsiteContext(),
+      fetchWorldTechTrends(),
+    ]);
+    const liveContextBlock = [
+      siteContext ? `\nLIVE WEBSITE SNAPSHOT (codesnstack.com):\n${siteContext}` : '',
+      worldTrends.length
+        ? `\nCURRENT WORLD TECH & AI SIGNALS (for fresh context — do NOT invent fake stats):\n- ${worldTrends.join('\n- ')}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
 
-    // 2. NVIDIA NIM
-    if (nvidiaKey) {
-      try {
-        const res = await fetchWithTimeout('https://integrate.api.nvidia.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${nvidiaKey}` },
-          body: JSON.stringify({
-            model: process.env.NVIDIA_CHAT_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b',
-            messages: [{ role: 'user', content: SOCIAL_PROMPT }],
-            temperature: 0.7,
-            max_tokens: 1400,
-            response_format: { type: 'json_object' },
-          }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
-          if (parsed) return { provider: 'nvidia', pillar: targetPillar, ...parsed };
-          console.warn('[social-daily] NVIDIA returned non-JSON copy, falling back.');
-        } else {
-          console.warn(`[social-daily] NVIDIA text HTTP ${res.status}`);
-        }
-      } catch (err) {
-        console.warn('[social-daily] NVIDIA text error:', err?.message || err);
-      }
-    }
+    const enrichedPrompt = `${SOCIAL_PROMPT}${liveContextBlock}`;
+    const routed = await callExpertAi({
+      prompt: enrichedPrompt,
+      temperature: 0.78,
+      maxTokens: 1400,
+      parseJson: tryParseJson,
+    });
+    lastAiAttempts = routed.attempts || [];
 
-    // 3. OpenRouter
-    if (openrouterKey) {
-      try {
-        const res = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openrouterKey}` },
-          body: JSON.stringify({
-            model: process.env.OPENROUTER_CHAT_MODEL || 'openai/gpt-4o-mini',
-            messages: [{ role: 'user', content: SOCIAL_PROMPT }],
-            temperature: 0.85,
-            max_tokens: 1000,
-          }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = tryParseJson(json?.choices?.[0]?.message?.content);
-          if (parsed) return { provider: 'openrouter', pillar: targetPillar, ...parsed };
-        } else {
-          console.warn(`[social-daily] OpenRouter text HTTP ${res.status}`);
-        }
-      } catch (err) {
-        console.warn('[social-daily] OpenRouter text error:', err?.message || err);
-      }
+    if (routed.ok && routed.parsed) {
+      return {
+        provider: routed.provider,
+        pillar: targetPillar,
+        aiAttempts: lastAiAttempts,
+        ...routed.parsed,
+      };
     }
-
-    // 4. Gemini
-    if (geminiKey) {
-      try {
-        const model = process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-        const res = await fetchWithTimeout(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: SOCIAL_PROMPT }] }],
-            generationConfig: { temperature: 0.85, maxOutputTokens: 1000 },
-          }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = tryParseJson(json?.candidates?.[0]?.content?.parts?.[0]?.text);
-          if (parsed) return { provider: 'gemini', pillar: targetPillar, ...parsed };
-        } else {
-          console.warn(`[social-daily] Gemini text HTTP ${res.status}`);
-        }
-      } catch (err) {
-        console.warn('[social-daily] Gemini text error:', err?.message || err);
-      }
-    }
+    console.warn(
+      `[social-daily] All AI providers exhausted (${lastAiAttempts.length} attempts): ${JSON.stringify(lastAiAttempts.slice(0, 8))}`
+    );
   }
 
   const shortTopic = targetPillar.split('(')[0].trim();
@@ -763,22 +727,31 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
   mediaPaths[platform] = imgInfo.file ? path.join(dateDir, imgInfo.file) : fallbackImg;
 }
 
-// 1b. Render animated AI/automation promo video (.webm) for Reels/LinkedIn/Website
-let videoResult = { generated: false, file: null, source: 'skipped' };
+// 1b. Render universal H.264 MP4 promo videos for every social format (with automatic .webm fallback if ffmpeg is absent)
+const VIDEO_FORMATS = [
+  { key: 'reels-9x16', label: 'IG Reels / FB Reels / TikTok / YouTube Shorts', width: 1080, height: 1920 },
+  { key: 'feed-1x1', label: 'Instagram / Facebook / LinkedIn Feed', width: 1080, height: 1080 },
+  { key: 'landscape-16x9', label: 'LinkedIn / YouTube / Website', width: 1280, height: 720 },
+];
+const videoResults = {};
 try {
   const videosDir = path.join(socialMediaDir, 'videos', today);
   fs.mkdirSync(videosDir, { recursive: true });
-  const videoOutPath = path.join(videosDir, `codesnstack-ai-automation-${runKey}.webm`);
-  videoResult = await renderBrandedSocialVideo({
-    theme: posts.theme,
-    pillar: posts.pillar || targetPillar,
-    keyDataPoints: currentKeyDataPoints,
-    date: today,
-    outPath: videoOutPath,
-  });
-  console.log(`[social-daily] Animated video: ${JSON.stringify(videoResult)}`);
+  for (const fmt of VIDEO_FORMATS) {
+    const videoOutPath = path.join(videosDir, `codesnstack-${fmt.key}-${runKey}.mp4`);
+    videoResults[fmt.key] = await renderBrandedSocialVideo({
+      theme: posts.theme,
+      pillar: posts.pillar || targetPillar,
+      keyDataPoints: currentKeyDataPoints,
+      date: today,
+      width: fmt.width,
+      height: fmt.height,
+      outPath: videoOutPath,
+    });
+  }
+  console.log(`[social-daily] Multi-format videos: ${JSON.stringify(videoResults)}`);
 } catch (err) {
-  console.warn('[social-daily] Animated video skipped:', err?.message || err);
+  console.warn('[social-daily] Multi-format videos skipped:', err?.message || err);
 }
 
 // 2. Publish (unless deferred to --publish-from-latest after git push)
@@ -858,7 +831,7 @@ ${FULL_SERVICES_CATALOG.map((s) => `- ${s}`).join('\n')}
   fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
 }
 
-const record = { date: today, slot, runKey, freeMode, ...posts, mediaResults, publishResults };
+const record = { date: today, slot, runKey, freeMode, ...posts, mediaResults, videoResults, publishResults };
 fs.mkdirSync(docsDir, { recursive: true });
 fs.writeFileSync(jsonPath, JSON.stringify(record, null, 2), 'utf8');
 fs.writeFileSync(
