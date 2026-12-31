@@ -1,14 +1,14 @@
 # CodesNStack INSTAGRAM Post (2026-12-31 · AM UTC)
 
-_Theme:_ **Custom Client Portals, LMS & Multi-Vendor Marketplaces Built with Laravel & React (2026-12-31 AM)**  
-_Pillar:_ Custom Client Portals, LMS & Multi-Vendor Marketplaces Built with Laravel & React  
+_Theme:_ **UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems (2026-12-31 AM)**  
+_Pillar:_ UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
-_Image:_ `social-media/instagram/2026-12-31/codesnstack-instagram-20261231T035711507Z-52897461877.png` (`branded-render:png`)
+_Image:_ `social-media/instagram/2026-12-31/codesnstack-instagram-20261231T040925304Z-52899004176.png` (`branded-render:png`)
 
 ---
 
-Custom Client Portals, LMS & Multi-Vendor Marketplaces Built with Laravel & React—built with architecture, not guesswork.
+UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems—built with architecture, not guesswork.
 
 • 4–8 wk typical MVP sprints
 • Fast UX targeting LCP < 2.5s
