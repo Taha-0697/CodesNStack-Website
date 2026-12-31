@@ -182,6 +182,30 @@ export const GoogleReviewsSection: React.FC = () => {
   const reviewsPerPage = 2;
   const totalPages = Math.max(1, Math.ceil(displayReviewList.length / reviewsPerPage));
 
+  const renderDecimalStars = (rawRating: number, sizeClass = 'w-4 h-4') => {
+    const rating = Math.min(5, Math.max(0, Number(rawRating) || 0));
+    return (
+      <div className="flex items-center gap-0.5" aria-label={`${rating.toFixed(1)} out of 5 stars`}>
+        {[0, 1, 2, 3, 4].map((idx) => {
+          const fillPct = Math.max(0, Math.min(100, (rating - idx) * 100));
+          return (
+            <span key={idx} className={`relative inline-block ${sizeClass} shrink-0`}>
+              <Star className={`${sizeClass} text-slate-300 dark:text-slate-600`} />
+              {fillPct > 0 && (
+                <span
+                  className="absolute inset-y-0 left-0 overflow-hidden"
+                  style={{ width: `${fillPct}%` }}
+                >
+                  <Star className={`${sizeClass} fill-amber-500 dark:fill-amber-400 text-amber-500 dark:text-amber-400`} />
+                </span>
+              )}
+            </span>
+          );
+        })}
+      </div>
+    );
+  };
+
   // Current page 2-card slice
   const startIndex = currentPage * reviewsPerPage;
   const currentTwoReviews = displayReviewList.slice(startIndex, startIndex + reviewsPerPage);
@@ -232,11 +256,7 @@ export const GoogleReviewsSection: React.FC = () => {
                   <span className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white">
                     {googleSettings.overallRating}
                   </span>
-                  <div className="flex text-amber-500 dark:text-amber-400">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-500 dark:fill-amber-400 text-amber-500 dark:text-amber-400" />
-                    ))}
-                  </div>
+                  {renderDecimalStars(Number(googleSettings.overallRating) || 0, 'w-4 h-4 sm:w-5 sm:h-5')}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span className="font-semibold text-slate-900 dark:text-white">
@@ -551,10 +571,8 @@ export const GoogleReviewsSection: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex text-amber-500 shrink-0">
-                        {[...Array(Math.min(5, Math.max(1, Math.round(Number(spotlightReview.rating) || 5))))].map((_, i) => (
-                          <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
-                        ))}
+                      <div className="shrink-0">
+                        {renderDecimalStars(Number(spotlightReview.rating) || 0, 'w-4 h-4')}
                       </div>
                     </div>
 
@@ -666,11 +684,7 @@ export const GoogleReviewsSection: React.FC = () => {
 
                         {/* Stars & Date */}
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="flex text-amber-500">
-                            {[...Array(Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5))))].map((_, i) => (
-                              <Star key={i} className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                            ))}
-                          </div>
+                          {renderDecimalStars(Number(review.rating) || 0, 'w-3.5 h-3.5')}
                           <span className="text-[11px] text-slate-400 font-mono">
                             {review.date || 'Verified'}
                           </span>
