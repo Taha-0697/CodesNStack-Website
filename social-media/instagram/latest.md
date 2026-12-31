@@ -1,14 +1,14 @@
-# CodesNStack INSTAGRAM Post (2026-12-31 · AM UTC)
+# CodesNStack INSTAGRAM Post (2026-12-31 · PM UTC)
 
-_Theme:_ **UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems (2026-12-31 AM)**  
-_Pillar:_ UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems  
+_Theme:_ **Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits (2026-12-31 PM)**  
+_Pillar:_ Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
-_Image:_ `social-media/instagram/2026-12-31/codesnstack-instagram-20261231T040925304Z-52899004176.png` (`branded-render:png`)
+_Image:_ `social-media/instagram/2026-12-31/codesnstack-instagram-20261231T185114786Z-53020085840.png` (`branded-render:png`)
 
 ---
 
-UI/UX Redesigns That Reduce Onboarding Drop-Off — From Figma Prototypes to Design Systems—built with architecture, not guesswork.
+Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits—built with architecture, not guesswork.
 
 • 4–8 wk typical MVP sprints
 • Fast UX targeting LCP < 2.5s
