@@ -20,13 +20,34 @@ const results = data.publishResults || {};
 const pending = [];
 const posted = [];
 
+function buildPostUrl(platform, result) {
+  const id = String(result?.id || '').trim();
+  if (!id) return '';
+  if (platform === 'facebook') {
+    const parts = id.split('_');
+    return parts.length === 2
+      ? `https://www.facebook.com/${parts[0]}/posts/${parts[1]}`
+      : `https://www.facebook.com/${id}`;
+  }
+  if (platform === 'linkedin') {
+    return `https://www.linkedin.com/feed/update/${id}/`;
+  }
+  if (platform === 'instagram') {
+    return String(result?.permalink || 'https://www.instagram.com/codesnstack.ai/');
+  }
+  return '';
+}
+
 for (const p of platforms) {
   const status = String(results[p]?.status || 'pending').toLowerCase();
   const reason = String(results[p]?.reason || '').trim();
   if (status === 'published') {
-    posted.push(`${p.toUpperCase()}: published (${results[p]?.id || 'ok'})`);
+    const url = buildPostUrl(p, results[p]);
+    posted.push(`${p.toUpperCase()}: published (${results[p]?.id || 'ok'})${url ? `\n  Link: ${url}` : ''}`);
   } else {
-    pending.push(`${p.toUpperCase()}: ${status}${reason ? ` — ${reason}` : ''}`);
+    pending.push(
+      `${p.toUpperCase()}: ${status}\n  Reason: ${reason || 'No error reason returned by API'}`
+    );
   }
 }
 
@@ -41,7 +62,20 @@ if (tsMatch) {
 
 const allPosted = pending.length === 0 && posted.length === platforms.length;
 const overdue = !allPosted && ageMinutes >= 15;
-const tag = allPosted ? '[ALL POSTED]' : overdue ? '[PENDING POSTING >15m]' : '[PENDING POSTING]';
+const shortMap = { facebook: 'FB', instagram: 'IG', linkedin: 'LI' };
+const postedShort = platforms
+  .filter((p) => String(results[p]?.status || '').toLowerCase() === 'published')
+  .map((p) => shortMap[p]);
+const pendingShort = platforms
+  .filter((p) => String(results[p]?.status || '').toLowerCase() !== 'published')
+  .map((p) => shortMap[p]);
+const tag = allPosted
+  ? '[ALL POSTED]'
+  : overdue
+    ? `[PENDING POSTING >15m: ${pendingShort.join(',')}]`
+    : postedShort.length > 0
+      ? `[PARTIAL: ${postedShort.join(',')} OK | ${pendingShort.join(',')} PENDING]`
+      : '[PENDING POSTING]';
 
 const aiAttempts = Array.isArray(data.aiAttempts) ? data.aiAttempts : [];
 const aiSummary = aiAttempts.length
