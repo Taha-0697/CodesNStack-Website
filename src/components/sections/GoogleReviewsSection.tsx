@@ -293,21 +293,21 @@ export const GoogleReviewsSection: React.FC = () => {
                 <span>{t('reviews.writeReview')}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               </a>
-              {googleSettings.googleMapsUrl && (
-                <a
-                  href={
-                    /^https?:\/\//i.test(googleSettings.googleMapsUrl.trim())
-                      ? googleSettings.googleMapsUrl.trim()
-                      : 'https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641'
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-4 py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-colors"
-                >
-                  <span>{language === 'ar' ? 'خرائط جوجل' : 'Google Maps'}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
+              <a
+                href={
+                  googleSettings.googleMapsUrl &&
+                  /^https?:\/\//i.test(googleSettings.googleMapsUrl.trim()) &&
+                  !/\?q=codesnstack$/i.test(googleSettings.googleMapsUrl.trim())
+                    ? googleSettings.googleMapsUrl.trim()
+                    : 'https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-4 py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-colors"
+              >
+                <span>{language === 'ar' ? 'خرائط جوجل' : 'Google Maps'}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
 
           </div>
