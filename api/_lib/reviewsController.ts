@@ -49,13 +49,12 @@ export function formatReview(r: any): FormattedReview {
   const isVisible = r.isVisible !== undefined ? Boolean(r.isVisible) : true;
   const techCategory = r.techCategory || (reviewText.toLowerCase().includes('odoo') ? 'odoo' : (reviewText.toLowerCase().includes('.net') ? 'dotnet' : 'general'));
   const isGoogleReview = r.isGoogleReview !== undefined ? Boolean(r.isGoogleReview) : true;
-  
-  // Clean avatars
-  const avatar = r.avatar || r.avatarUrl || `https://images.unsplash.com/photo-${
-    hasVideo ? '1534528741775-53994a69daeb' : '1507003211169-0a1dd7228f2d'
-  }?auto=format&fit=crop&w=200&q=80`;
 
-  const dateFormatted = r.createdAt 
+  // Clean avatars
+  const avatar = r.avatar || r.avatarUrl || `https://images.unsplash.com/photo-${hasVideo ? '1534528741775-53994a69daeb' : '1507003211169-0a1dd7228f2d'
+    }?auto=format&fit=crop&w=200&q=80`;
+
+  const dateFormatted = r.createdAt
     ? new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     : 'Recent';
 
@@ -471,9 +470,9 @@ export async function syncAllSocialReviews(params: {
   ).trim();
   const igToken = String(
     params.instagramToken ||
-      process.env.INSTAGRAM_ACCESS_TOKEN ||
-      process.env.FACEBOOK_PAGE_ACCESS_TOKEN ||
-      metaToken
+    process.env.INSTAGRAM_ACCESS_TOKEN ||
+    process.env.FACEBOOK_PAGE_ACCESS_TOKEN ||
+    metaToken
   ).trim();
 
   if (!igAccountId && fbPageId && igToken) {
