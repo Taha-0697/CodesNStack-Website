@@ -5,6 +5,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/*.test.mjs',
   outputDir: './test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
