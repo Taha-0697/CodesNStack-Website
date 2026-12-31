@@ -111,6 +111,8 @@ export const TermsPage: React.FC<TermsPageProps> = ({ onBack }) => {
               <strong>CodesNStack</strong> — Operated by{' '}
               <strong>Combined Works Trading Limited Liability Company (LLC)</strong>
               <br />
+              Registered Address: Oman Avenues Mall, 1st Floor, Sultan Qaboos Street, Al Ghubrah St, 132, Muscat, Oman
+              <br />
               Registered Jurisdiction: Sultanate of Oman
               <br />
               Questions about these Terms &amp; Conditions may be sent to:

@@ -73,7 +73,7 @@ export const CaseStudiesPage: React.FC<CaseStudiesPageProps> = ({
           </h1>
 
           <p className="text-slate-600 dark:text-slate-300 text-lg sm:text-xl max-w-3xl leading-relaxed mb-8">
-            Explore verified engineering achievements delivered by CodesNStack across bespoke .NET 9 Web ERPs, bidirectional Odoo 17 pipelines, native mobile telematics, and zero-downtime database migrations.
+            Explore verified engineering achievements delivered by CodesNStack across bespoke .NET Core Web ERPs, bidirectional Odoo Enterprise pipelines, native mobile telematics, and zero-downtime database migrations.
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -178,12 +178,6 @@ export const CaseStudiesPage: React.FC<CaseStudiesPageProps> = ({
                         </span>
                       ))}
                     </div>
-
-                    {cs.client && (
-                      <div className="absolute bottom-3 left-3 text-white text-[11px] font-mono">
-                        Client: <strong className="text-sky-300">{cs.client}</strong>
-                      </div>
-                    )}
                   </div>
 
                   {/* Body Content */}
@@ -273,10 +267,6 @@ export const CaseStudiesPage: React.FC<CaseStudiesPageProps> = ({
                   {activeModalStudy.title}
                 </h2>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-2 font-mono">
-                  <span className="flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5" /> Client: <strong className="text-slate-800 dark:text-slate-200">{activeModalStudy.client}</strong>
-                  </span>
-                  <span>•</span>
                   <span>Industry: {activeModalStudy.industry}</span>
                 </div>
               </div>

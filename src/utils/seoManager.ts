@@ -91,6 +91,38 @@ export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
       'legacy ERP modernization, zero-downtime cloud migration, database migration PostgreSQL MSSQL, monolithic to microservices, ERP upgrade',
     canonicalPath: '/services/erp-modernization',
   },
+  'service-shopify-wordpress': {
+    title: 'Shopify, WordPress & WooCommerce Development | CodesNStack',
+    description:
+      'High-converting Shopify storefronts, custom WordPress & WooCommerce websites, checkout optimization, and ERP inventory sync.',
+    keywords:
+      'Shopify development agency, WordPress development services, WooCommerce customization, e-commerce ERP sync, Stripe payment integration, USA UK Germany UAE Oman',
+    canonicalPath: '/services/shopify-wordpress-ecommerce',
+  },
+  'service-ui-ux-design': {
+    title: 'UI/UX Design, Figma Prototypes & Design Systems | CodesNStack',
+    description:
+      'Conversion-focused web and mobile UI/UX design, interactive Figma prototypes, bilingual LTR/RTL design systems, and WCAG accessibility.',
+    keywords:
+      'UI UX design services, Figma prototyping, enterprise design system, bilingual Arabic English UI, SaaS dashboard design, mobile app UX',
+    canonicalPath: '/services/ui-ux-design',
+  },
+  'service-seo-performance': {
+    title: 'Technical SEO, Core Web Vitals & Speed Optimization | CodesNStack',
+    description:
+      'Engineering-led technical SEO, Core Web Vitals (LCP, INP, CLS), JSON-LD schema, XML sitemaps, and Google Search Console indexing.',
+    keywords:
+      'technical SEO services, Core Web Vitals optimization, LCP INP CLS fixes, JSON-LD schema markup, Google indexing optimization, B2B SEO agency',
+    canonicalPath: '/services/seo-performance',
+  },
+  'service-qa-security': {
+    title: 'Automated QA, Playwright Testing & OWASP Security Audits | CodesNStack',
+    description:
+      'Automated Playwright E2E and unit testing suites, OWASP Top 10 security reviews, RBAC/API hardening, and CI/CD quality gates.',
+    keywords:
+      'Playwright E2E testing, automated QA services, OWASP security audit, web app penetration review, RBAC security hardening, CI CD quality gates',
+    canonicalPath: '/services/qa-security-audits',
+  },
   'privacy-policy': {
     title: 'Privacy Policy | CodesNStack',
     description:

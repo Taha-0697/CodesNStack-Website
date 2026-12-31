@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { useTheme } from '../../context/ThemeContext';
-import type { ServiceCategory, Project, Review, UserRole, TeamMember, AdCampaign } from '../../types';
+import { ASSIGNABLE_COMMAND_CENTER_ROLES, type ServiceCategory, type Project, type Review, type UserRole, type TeamMember, type AdCampaign } from '../../types';
 import { OmnichannelMarketingHub } from './OmnichannelMarketingHub';
+import {
+  DynamicRolesManager,
+  loadCustomRoles,
+  type CustomRoleDefinition,
+} from './DynamicRolesManager';
 import {
   Lock,
   FolderPlus,
@@ -272,6 +277,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
     targetRegion: 'GCC (UAE, Saudi Arabia)',
   });
 
+  // Dynamic Admin-defined Roles & Permissions
+  const [customRoles, setCustomRoles] = useState<CustomRoleDefinition[]>(() => loadCustomRoles());
+
   // New User Form
   const [userForm, setUserForm] = useState({
     name: '',
@@ -400,23 +408,48 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
     return isSuperOrAdmin() || currentUser.roles.includes(role);
   };
 
-  // Helper to verify if active tab is accessible
-  const isTabAuthorized = (tab: 'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee'): boolean => {
+  // Helper to verify if active tab is accessible (view-level & action-level RBAC)
+  const isTabAuthorized = (
+    tab:
+      | 'projects'
+      | 'casestudies'
+      | 'marketing'
+      | 'automation'
+      | 'chat'
+      | 'story-slides'
+      | 'reviews'
+      | 'leads'
+      | 'settings'
+      | 'team'
+      | 'logo-marquee'
+  ): boolean => {
     if (!currentUser) return false;
     if (isSuperOrAdmin()) return true;
+    // Check dynamic custom roles assigned to this user
+    const userRoleIds = Array.isArray(currentUser.roles) ? currentUser.roles : [];
+    const customViewAllowed = customRoles.some(
+      (cr) => userRoleIds.includes(cr.id as UserRole) && cr.views.includes(tab)
+    );
+    if (customViewAllowed) return true;
     switch (tab) {
       case 'projects':
         return hasRole('project_manager');
       case 'casestudies':
-        return hasRole('project_manager') || hasRole('marketing_manager');
+        return hasRole('project_manager') || hasRole('marketing_manager') || hasRole('content_editor');
+      case 'logo-marquee':
+        return hasRole('project_manager') || hasRole('marketing_manager') || hasRole('content_editor');
+      case 'story-slides':
+        return hasRole('content_editor') || hasRole('marketing_manager') || hasRole('project_manager');
       case 'marketing':
         return hasRole('marketing_manager');
+      case 'automation':
+        return hasRole('automation_manager') || hasRole('marketing_manager');
+      case 'chat':
+        return hasRole('chat_agent') || hasRole('leads_manager') || hasRole('marketing_manager') || hasRole('project_manager');
       case 'reviews':
         return hasRole('review_manager');
       case 'leads':
-        return hasRole('project_manager') || hasRole('marketing_manager');
-      case 'logo-marquee':
-        return hasRole('project_manager') || hasRole('marketing_manager');
+        return hasRole('leads_manager') || hasRole('chat_agent') || hasRole('project_manager') || hasRole('marketing_manager');
       case 'settings':
       case 'team':
         return isSuperOrAdmin();
@@ -426,10 +459,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
   };
 
   // Get primary authorized tab for redirection
-  const getPrimaryAuthorizedTab = (roles: UserRole[] = []): 'projects' | 'casestudies' | 'marketing' | 'reviews' | 'leads' | 'settings' | 'team' | 'logo-marquee' => {
+  const getPrimaryAuthorizedTab = (
+    roles: UserRole[] = []
+  ):
+    | 'projects'
+    | 'casestudies'
+    | 'marketing'
+    | 'automation'
+    | 'chat'
+    | 'story-slides'
+    | 'reviews'
+    | 'leads'
+    | 'settings'
+    | 'team'
+    | 'logo-marquee' => {
     if (roles.includes('super_admin') || roles.includes('admin')) return 'projects';
     if (roles.includes('project_manager')) return 'projects';
+    if (roles.includes('chat_agent')) return 'chat';
+    if (roles.includes('leads_manager')) return 'leads';
     if (roles.includes('marketing_manager')) return 'marketing';
+    if (roles.includes('automation_manager')) return 'automation';
+    if (roles.includes('content_editor')) return 'story-slides';
     if (roles.includes('review_manager')) return 'reviews';
     return 'projects';
   };
@@ -1403,8 +1453,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* 4b. Automation Center: Admin, Project Manager or Marketing Manager */}
-          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+          {/* 4b. Automation Center: Admin, Automation Manager or Marketing Manager */}
+          {isTabAuthorized('automation') && (
             <button
               type="button"
               onClick={() => setActiveTab('automation')}
@@ -1419,8 +1469,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* 4c. Live Chat Console: Admin, Project Manager or Marketing Manager */}
-          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+          {/* 4c. Live Chat Console: Admin, Chat Agent, Leads, Marketing or Project Manager */}
+          {isTabAuthorized('chat') && (
             <button
               type="button"
               onClick={() => setActiveTab('chat')}
@@ -1435,8 +1485,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             </button>
           )}
 
-          {/* 4d. Hero Story Slides Manager: Admin, Project Manager or Marketing Manager */}
-          {(hasRole('project_manager') || hasRole('marketing_manager')) && (
+          {/* 4d. Hero Story Slides Manager: Admin, Content Editor, Marketing or Project Manager */}
+          {isTabAuthorized('story-slides') && (
             <button
               type="button"
               onClick={() => setActiveTab('story-slides')}
@@ -1722,18 +1772,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
           />
         )}
 
-        {activeTab === 'automation' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
+        {activeTab === 'automation' && isTabAuthorized('automation') && (
           <AutomationHubModule
             inquiries={inquiries}
             adCampaigns={marketingSettings?.adCampaigns || []}
           />
         )}
 
-        {activeTab === 'chat' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
+        {activeTab === 'chat' && isTabAuthorized('chat') && (
           <ChatDashboardModule agentName={currentUser?.name || 'CodesNStack Specialist'} />
         )}
 
-        {activeTab === 'story-slides' && (hasRole('project_manager') || hasRole('marketing_manager')) && (
+        {activeTab === 'story-slides' && isTabAuthorized('story-slides') && (
           <StorySlidesManager />
         )}
 
@@ -2069,18 +2119,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             ========================================== */}
         {activeTab === 'settings' && isSuperOrAdmin() && (
           <div className="space-y-6 max-w-4xl">
-            {/* Section 1: Google Business Profile & Place Mapping */}
+            {/* Environment-Managed Google Integration & Live Sync */}
             <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5 bg-white dark:bg-slate-900 shadow-xs">
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400 mb-1">
-                    1. Business Identity &amp; Links
+                    Environment-Managed Configuration
                   </div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Google Business Profile, Maps &amp; Reviews Mapping
+                    Google Business Profile, Maps &amp; Reviews Sync
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Map your Google Business Profile, Google Maps location, and Places API to sync live client reviews.
+                    Place ID, API keys, and Maps credentials are loaded directly from server environment variables (Vercel / GitHub / .env).
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 shrink-0">
@@ -2088,175 +2138,48 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Google Business Place ID
-                    </label>
-                    <a
-                      href="https://developers.google.com/maps/documentation/places/web-service/place-id"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] text-indigo-600 dark:text-sky-400 hover:underline"
-                    >
-                      Find Place ID ↗
-                    </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                  <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 mb-1">Headquarters Location</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">
+                    Oman Avenues Mall, 1st Floor, Sultan Qaboos Street, Al Ghubrah St, 132, Muscat, Oman
                   </div>
-                  <input
-                    type="text"
-                    placeholder="e.g. ChIJN1t_tDeuEmsRUsoyG83frY4"
-                    value={googleSettings.placeId}
-                    onChange={e => updateGoogleSettings({ placeId: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                  />
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Google Business Profile Name
-                  </label>
-                  <input
-                    type="text"
-                    value={googleSettings.businessName}
-                    onChange={e => updateGoogleSettings({ businessName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Google Maps Location URL
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="https://maps.google.com/?q=..."
-                    value={googleSettings.googleMapsUrl}
-                    onChange={e => updateGoogleSettings({ googleMapsUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Google Business Profile &ldquo;Write a Review&rdquo; URL
-                    </label>
-                    {googleSettings.placeId && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateGoogleSettings({
-                            googleBusinessProfileUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(googleSettings.placeId.trim())}`,
-                          })
-                        }
-                        className="text-[11px] font-semibold text-indigo-600 dark:text-sky-400 hover:underline cursor-pointer"
-                      >
-                        Auto-Generate from Place ID
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="https://search.google.com/local/writereview?placeid=..."
-                    value={googleSettings.googleBusinessProfileUrl || ''}
-                    onChange={e => updateGoogleSettings({ googleBusinessProfileUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 2: Maps Embed, Places API & Live Sync */}
-            <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5 bg-white dark:bg-slate-900 shadow-xs">
-              <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400 mb-1">
-                  2. Embeds, API &amp; Sync Actions
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Map Display &amp; Live Reviews Synchronization
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Google Maps Embed URL <span className="font-normal text-slate-400">(optional, auto-generated if blank)</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="https://www.google.com/maps/embed?pb=..."
-                    value={googleSettings.googleMapsEmbedUrl || ''}
-                    onChange={e => updateGoogleSettings({ googleMapsEmbedUrl: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                  />
-                  <label className="mt-2.5 inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(googleSettings.showMapEmbed)}
-                      onChange={e => updateGoogleSettings({ showMapEmbed: e.target.checked })}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    <span>Show embedded Google Map on Reviews section</span>
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Google Places API Key <span className="font-normal text-slate-400">(optional if GOOGLE_PLACES_API_KEY is set on Vercel)</span>
-                  </label>
-                  <input
-                    type="password"
-                    placeholder="AIza..."
-                    value={googleSettings.googlePlacesApiKey || ''}
-                    onChange={e => updateGoogleSettings({ googlePlacesApiKey: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
-                  />
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">Managed Env Variables</div>
+                  <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">GOOGLE_PLACE_ID</div>
+                  <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">GOOGLE_PLACES_API_KEY</div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Live score: {googleSettings.overallRating}/5 ({googleSettings.totalReviewsCount} Google reviews)
-                </span>
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      setIsSyncing(true);
-                      const result = await syncGoogleBusinessProfile();
-                      setIsSyncing(false);
-                      setSyncSuccessMessage(result.message);
-                      setTimeout(() => setSyncSuccessMessage(''), 5000);
-                    }}
-                    disabled={isSyncing}
-                    className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span>{isSyncing ? 'Syncing...' : 'Sync Live Google Reviews'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateGoogleSettings({
-                        placeId: googleSettings.placeId,
-                        businessName: googleSettings.businessName,
-                        googleMapsUrl: googleSettings.googleMapsUrl,
-                        googleBusinessProfileUrl: googleSettings.googleBusinessProfileUrl,
-                        googleMapsEmbedUrl: googleSettings.googleMapsEmbedUrl,
-                        googlePlacesApiKey: googleSettings.googlePlacesApiKey,
-                        showMapEmbed: googleSettings.showMapEmbed,
-                      });
-                      setSyncSuccessMessage('Google Business Profile & Maps mapping saved.');
-                      setTimeout(() => setSyncSuccessMessage(''), 3000);
-                    }}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Save Mapping</span>
-                  </button>
-                </div>
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(googleSettings.showMapEmbed)}
+                    onChange={e => updateGoogleSettings({ showMapEmbed: e.target.checked })}
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span>Show embedded Google Map on Reviews section</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setIsSyncing(true);
+                    const result = await syncGoogleBusinessProfile();
+                    setIsSyncing(false);
+                    setSyncSuccessMessage(result.message);
+                    setTimeout(() => setSyncSuccessMessage(''), 5000);
+                  }}
+                  disabled={isSyncing}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                  <span>{isSyncing ? 'Syncing...' : 'Sync Live Google Reviews'}</span>
+                </button>
               </div>
+
               {syncSuccessMessage && (
                 <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -2265,11 +2188,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
               )}
             </div>
 
-            {/* Section 3: Factory Reset */}
+            {/* Danger Zone: Factory Reset */}
             <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">
-                  3. Danger Zone
+                  Danger Zone
                 </div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
                   Factory Reset
@@ -2298,6 +2221,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
             ========================================== */}
         {activeTab === 'team' && isSuperOrAdmin() && (
           <div className="space-y-6">
+            <DynamicRolesManager
+              customRoles={customRoles}
+              onChangeRoles={setCustomRoles}
+            />
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -2509,13 +2436,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                         Assigned Roles (Multi-Role Support):
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {(['admin', 'project_manager', 'marketing_manager', 'review_manager'] as UserRole[]).map(role => {
+                        {ASSIGNABLE_COMMAND_CENTER_ROLES.map(({ id: role, label, description }) => {
                           const userRoles = user.roles || [];
                           const hasThisRole = userRoles.includes(role);
                           return (
                             <button
                               key={role}
                               type="button"
+                              title={description}
                               onClick={async () => {
                                 if (currentUser?.id === user.id && (role === 'super_admin' || role === 'admin') && hasThisRole) {
                                   alert('You cannot remove your own administrative privileges.');
@@ -2535,7 +2463,34 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                                 }`}
                             >
-                              {role.toUpperCase().replace('_', ' ')}
+                              {label}
+                            </button>
+                          );
+                        })}
+                        {customRoles.map((cr) => {
+                          const userRoles = user.roles || [];
+                          const hasThisRole = userRoles.includes(cr.id as UserRole);
+                          return (
+                            <button
+                              key={cr.id}
+                              type="button"
+                              title={cr.description}
+                              onClick={async () => {
+                                const updatedRoles = hasThisRole
+                                  ? userRoles.filter((r) => r !== (cr.id as UserRole))
+                                  : [...userRoles, cr.id as UserRole];
+                                try {
+                                  await updateAdminUser({ ...user, roles: updatedRoles });
+                                } catch (err: any) {
+                                  alert(err.message || 'Failed to update roles.');
+                                }
+                              }}
+                              className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold transition-colors cursor-pointer whitespace-nowrap ${hasThisRole
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                                }`}
+                            >
+                              ★ {cr.name.toUpperCase()}
                             </button>
                           );
                         })}
@@ -3712,10 +3667,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite }) => 
                   onChange={e => setUserForm({ ...userForm, roles: [e.target.value as UserRole] })}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
                 >
-                  <option value="project_manager">Project Manager</option>
-                  <option value="marketing_manager">Marketing Manager</option>
-                  <option value="review_manager">Review Manager</option>
-                  <option value="admin">Administrator (All Access)</option>
+                  {ASSIGNABLE_COMMAND_CENTER_ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label} — {r.description}
+                    </option>
+                  ))}
                 </select>
               </div>
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import {
   renderBrandedSocialPng,
+  renderBrandedSocialVideo,
   renderHtmlPdf,
   closeBrandMediaBrowser,
   escapeHtml,
@@ -486,6 +487,56 @@ async function generatePlatformImage(platform, theme, visualBrief, outPath, fall
   return { generated: false, file: null, source: 'none' };
 }
 
+const SOCIAL_HASHTAGS = [
+  '#CodesNStack',
+  '#SoftwareDevelopment',
+  '#AIAutomation',
+  '#LLMIntegration',
+  '#AIAgents',
+  '#BusinessAutomation',
+  '#DigitalTransformation',
+  '#CustomERP',
+  '#OdooERP',
+  '#WebDevelopment',
+  '#MobileAppDevelopment',
+  '#FlutterDev',
+  '#NextJS',
+  '#ReactJS',
+  '#DotNetCore',
+  '#CloudDevOps',
+  '#TechnicalSEO',
+  '#ShopifyDevelopment',
+  '#WordPressDevelopment',
+  '#UIUXDesign',
+  '#n8nAutomation',
+  '#WhatsAppAPI',
+  '#TechConsulting',
+  '#SaaSDevelopment',
+  '#EnterpriseSoftware',
+  '#CyberSecurity',
+  '#OmanTech',
+  '#UAETech',
+];
+
+function formatPostWithLinksAndHashtags(raw) {
+  const body = cleanSocialCopy(raw)
+    .replace(/(\s*#[A-Za-z0-9_]+){3,}\s*$/m, '')
+    .trim();
+  const connectBlock = [
+    '━━━━━━━━━━━━━━━',
+    '🤝 Follow & Connect with @CodesNStack:',
+    '🌐 Website: https://codesnstack.com',
+    '💼 LinkedIn: https://www.linkedin.com/company/codesnstack/',
+    '📸 Instagram: https://www.instagram.com/codesnstack.ai/',
+    '📘 Facebook: https://www.facebook.com/CodesNStack/',
+    '💬 WhatsApp: https://wa.me/96874198879 (+968 7419 8879)',
+    '✉️ Email: contact@codesnstack.com',
+    '',
+    SOCIAL_HASHTAGS.join(' '),
+  ].join('\n');
+  return `${body}\n\n${connectBlock}`;
+}
+
 function cleanSocialCopy(raw) {
   return String(raw || '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -687,9 +738,9 @@ console.log(
 const posts = await generateDailyPosts();
 const currentKeyDataPoints = Array.isArray(posts.keyDataPoints) ? posts.keyDataPoints : [];
 const currentGraphic = posts.graphic && typeof posts.graphic === 'object' ? posts.graphic : {};
-posts.linkedin = cleanSocialCopy(PROMPT_LINK_FIX(posts.linkedin));
-posts.instagram = cleanSocialCopy(PROMPT_LINK_FIX(posts.instagram));
-posts.facebook = cleanSocialCopy(PROMPT_LINK_FIX(posts.facebook));
+posts.linkedin = formatPostWithLinksAndHashtags(PROMPT_LINK_FIX(posts.linkedin));
+posts.instagram = formatPostWithLinksAndHashtags(PROMPT_LINK_FIX(posts.instagram));
+posts.facebook = formatPostWithLinksAndHashtags(PROMPT_LINK_FIX(posts.facebook));
 
 // 1. Generate images FIRST so Facebook can upload the actual PNG and Instagram gets the exact file reference
 const mediaResults = {};
@@ -710,6 +761,24 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
   );
   mediaResults[platform] = imgInfo;
   mediaPaths[platform] = imgInfo.file ? path.join(dateDir, imgInfo.file) : fallbackImg;
+}
+
+// 1b. Render animated AI/automation promo video (.webm) for Reels/LinkedIn/Website
+let videoResult = { generated: false, file: null, source: 'skipped' };
+try {
+  const videosDir = path.join(socialMediaDir, 'videos', today);
+  fs.mkdirSync(videosDir, { recursive: true });
+  const videoOutPath = path.join(videosDir, `codesnstack-ai-automation-${runKey}.webm`);
+  videoResult = await renderBrandedSocialVideo({
+    theme: posts.theme,
+    pillar: posts.pillar || targetPillar,
+    keyDataPoints: currentKeyDataPoints,
+    date: today,
+    outPath: videoOutPath,
+  });
+  console.log(`[social-daily] Animated video: ${JSON.stringify(videoResult)}`);
+} catch (err) {
+  console.warn('[social-daily] Animated video skipped:', err?.message || err);
 }
 
 // 2. Publish (unless deferred to --publish-from-latest after git push)

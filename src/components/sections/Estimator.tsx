@@ -70,7 +70,7 @@ const PRIMARY_ARCHITECTURES = [
   {
     id: 'custom-erp',
     title: { en: 'Custom ERP (.NET Core)', ar: 'نظام ERP مخصص (.NET Core)' },
-    tagline: { en: '.NET 9, Next.js & MSSQL (100% Owned IP)', ar: '.NET 9 و Next.js و MSSQL' },
+    tagline: { en: '.NET Core, Next.js & MSSQL (100% Owned IP)', ar: '.NET Core و Next.js و MSSQL' },
     stack: [
       '.NET Core Web API',
       'Next.js / React',
@@ -86,7 +86,7 @@ const PRIMARY_ARCHITECTURES = [
     tagline: { en: 'Custom Modules, FastAPI & PostgreSQL Sync', ar: 'وحدات مخصصة وجسور FastAPI ومزامنة PostgreSQL' },
     stack: [
       'Odoo Enterprise & Python Bridges',
-      'Python 3.12 ORM / FastAPI',
+      'Python ORM / FastAPI',
       'PostgreSQL / SQL',
       'PostgreSQL Data Synchronization',
       'REST API Integrations',
@@ -96,7 +96,7 @@ const PRIMARY_ARCHITECTURES = [
   {
     id: 'saas-portal',
     title: { en: 'SaaS Portal', ar: 'بوابة SaaS سحابية' },
-    tagline: { en: 'Next.js 15, Node.js & Redis In-Memory Cache', ar: 'Next.js 15 و Node.js و Redis' },
+    tagline: { en: 'Next.js, Node.js & Redis In-Memory Cache', ar: 'Next.js و Node.js و Redis' },
     stack: [
       'Next.js / React',
       'Node.js / NestJS',

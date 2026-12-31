@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "prisma generate && vite build",
+    "build": "prisma generate && vite build && node scripts/prerender-seo.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "postinstall": "prisma generate",
-    "vercel-build": "vite build",
+    "vercel-build": "vite build && node scripts/prerender-seo.mjs",
     "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",

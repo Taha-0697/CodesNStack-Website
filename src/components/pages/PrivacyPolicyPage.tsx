@@ -115,7 +115,9 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onBack }) 
               <strong>CodesNStack</strong> — Operated by{' '}
               <strong>Combined Works Trading Limited Liability Company (LLC)</strong>
               <br />
-              Registered Jurisdiction: Sultanate of Oman (Serving USA, UK, Germany, UAE, Oman &amp; Pakistan)
+              Registered Address: Oman Avenues Mall, 1st Floor, Sultan Qaboos Street, Al Ghubrah St, 132, Muscat, Oman
+              <br />
+              Registered Jurisdiction: Sultanate of Oman — Headquarters (Serving Oman, Pakistan, UAE, UK, USA, Germany &amp; Malaysia)
               <br />
               Email:{' '}
               <a href="mailto:contact@codesnstack.com" className="text-indigo-600 dark:text-cyan-400 font-semibold hover:underline">

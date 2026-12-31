@@ -252,11 +252,18 @@ export const Contact: React.FC<ContactProps> = ({ initialService = '' }) => {
                   </div>
                   <div>
                     <div className='text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase font-mono'>
-                      Global Operations
+                      Headquarters &amp; Global Presence
                     </div>
-                    <div className='text-xs sm:text-sm font-semibold text-slate-900 dark:text-white'>
-                      Muscat, Oman / Dubai, UAE / Karachi, Pakistan & Remote
-                      Worldwide
+                    <a
+                      href='https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641'
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-sky-400 transition-colors underline decoration-slate-300 dark:decoration-slate-600 underline-offset-2'
+                    >
+                      Headquarters: New Work Business Center, Oman Avenues Mall, 1st Floor, Sultan Qaboos Street, Al Ghubrah St, 132, Muscat, Oman
+                    </a>
+                    <div className='text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'>
+                      Operating remotely worldwide across Pakistan • UAE • UK • USA • Germany • Malaysia
                     </div>
                   </div>
                 </div>

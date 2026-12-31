@@ -503,10 +503,6 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onBookDemo }) => {
             {/* Meta Info Bar */}
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pb-5 border-b border-slate-200 dark:border-slate-800 mb-6">
               <div className="flex items-center gap-1.5">
-                <Building className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
-                <span className="font-semibold">{selectedProject.client || (selectedProject as any).clientName}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
                 <Globe2 className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
                 <span className="font-semibold">{selectedProject.country || (selectedProject as any).region}</span>
               </div>

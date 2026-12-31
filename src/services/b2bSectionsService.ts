@@ -558,7 +558,7 @@ export function getDefaultTechStackForService(serviceField: ServiceField | strin
     case 'ERP Modernization & System Integration':
       return ['Apache Kafka', 'PostgreSQL', 'CDC', 'Microservices'];
     case 'Proprietary Suite':
-      return ['.NET 9 Core', 'React 19', 'Redis', 'PostgreSQL'];
+      return ['.NET Core', 'React', 'Redis', 'PostgreSQL'];
     default:
       return ['Enterprise Architecture', 'REST APIs', 'Cloud Native'];
   }

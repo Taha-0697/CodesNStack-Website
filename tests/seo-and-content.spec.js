@@ -13,6 +13,10 @@ const INDEXABLE_ROUTES = [
   { path: '/services/ai-integrations', canonical: `${BASE_ORIGIN}/services/ai-integrations`, label: 'AI Integrations' },
   { path: '/services/cloud-devops', canonical: `${BASE_ORIGIN}/services/cloud-devops`, label: 'Cloud & DevOps' },
   { path: '/services/erp-modernization', canonical: `${BASE_ORIGIN}/services/erp-modernization`, label: 'ERP Modernization' },
+  { path: '/services/shopify-wordpress-ecommerce', canonical: `${BASE_ORIGIN}/services/shopify-wordpress-ecommerce`, label: 'Shopify & WordPress' },
+  { path: '/services/ui-ux-design', canonical: `${BASE_ORIGIN}/services/ui-ux-design`, label: 'UI/UX Design' },
+  { path: '/services/seo-performance', canonical: `${BASE_ORIGIN}/services/seo-performance`, label: 'Technical SEO' },
+  { path: '/services/qa-security-audits', canonical: `${BASE_ORIGIN}/services/qa-security-audits`, label: 'QA & Security Audits' },
   { path: '/privacy-policy', canonical: `${BASE_ORIGIN}/privacy-policy`, label: 'Privacy Policy' },
   { path: '/terms-and-conditions', canonical: `${BASE_ORIGIN}/terms-and-conditions`, label: 'Terms & Conditions' },
 ];
@@ -168,7 +172,9 @@ test.describe('SEO, Google Indexability & Full-Site Content Hygiene', () => {
     const jsonLdRaw = await page.locator('script[type="application/ld+json"]').first().textContent();
     expect(jsonLdRaw).toBeTruthy();
     const parsed = JSON.parse(jsonLdRaw || '{}');
-    expect(parsed['@type']).toBe('ProfessionalService');
+    const schemaTypes = Array.isArray(parsed['@type']) ? parsed['@type'] : [parsed['@type']];
+    expect(schemaTypes).toContain('ProfessionalService');
+    expect(schemaTypes).toContain('Organization');
     expect(parsed.url).toBe(BASE_ORIGIN);
     expect(Array.isArray(parsed.sameAs)).toBe(true);
     expect(parsed.sameAs.length).toBeGreaterThanOrEqual(3);

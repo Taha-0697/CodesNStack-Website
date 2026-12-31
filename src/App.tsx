@@ -21,6 +21,7 @@ const CustomMobileAppsPage = React.lazy(() => import('./components/pages/CustomM
 const AiAndAgentsPage = React.lazy(() => import('./components/pages/AiAndAgentsPage').then(m => ({ default: m.AiAndAgentsPage })));
 const CloudDevOpsPage = React.lazy(() => import('./components/pages/CloudDevOpsPage').then(m => ({ default: m.CloudDevOpsPage })));
 const ErpModernizationPage = React.lazy(() => import('./components/pages/ErpModernizationPage').then(m => ({ default: m.ErpModernizationPage })));
+const ServiceLandingPage = React.lazy(() => import('./components/pages/ServiceLandingPage').then(m => ({ default: m.ServiceLandingPage })));
 const PrivacyPolicyPage = React.lazy(() => import('./components/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = React.lazy(() => import('./components/pages/TermsPage').then(m => ({ default: m.TermsPage })));
 const DataDeletionPage = React.lazy(() => import('./components/pages/DataDeletionPage').then(m => ({ default: m.DataDeletionPage })));
@@ -127,6 +128,28 @@ const MainApp: React.FC = () => {
         hash === '#services/erp-modernization'
       ) {
         setCurrentView('service-erp-modernization');
+      } else if (
+        path === '/services/shopify-wordpress-ecommerce' ||
+        path === '/services/ecommerce' ||
+        hash === '#services/shopify-wordpress-ecommerce'
+      ) {
+        setCurrentView('service-shopify-wordpress');
+      } else if (
+        path === '/services/ui-ux-design' ||
+        hash === '#services/ui-ux-design'
+      ) {
+        setCurrentView('service-ui-ux-design');
+      } else if (
+        path === '/services/seo-performance' ||
+        hash === '#services/seo-performance'
+      ) {
+        setCurrentView('service-seo-performance');
+      } else if (
+        path === '/services/qa-security-audits' ||
+        path === '/services/qa-security' ||
+        hash === '#services/qa-security-audits'
+      ) {
+        setCurrentView('service-qa-security');
       } else if (
         path === '/privacy-policy' ||
         path === '/privacy' ||
@@ -236,6 +259,34 @@ const MainApp: React.FC = () => {
         history.pushState(null, '', '/services/erp-modernization');
       } catch {
         window.location.hash = '#services/erp-modernization';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'service-shopify-wordpress') {
+      try {
+        history.pushState(null, '', '/services/shopify-wordpress-ecommerce');
+      } catch {
+        window.location.hash = '#services/shopify-wordpress-ecommerce';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'service-ui-ux-design') {
+      try {
+        history.pushState(null, '', '/services/ui-ux-design');
+      } catch {
+        window.location.hash = '#services/ui-ux-design';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'service-seo-performance') {
+      try {
+        history.pushState(null, '', '/services/seo-performance');
+      } catch {
+        window.location.hash = '#services/seo-performance';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'service-qa-security') {
+      try {
+        history.pushState(null, '', '/services/qa-security-audits');
+      } catch {
+        window.location.hash = '#services/qa-security-audits';
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (view === 'privacy-policy') {
@@ -463,6 +514,30 @@ const MainApp: React.FC = () => {
                   <CustomMobileAppsPage
                     onOpenQuote={() => {
                       setQuotePrefill({ serviceName: 'Custom Mobile Apps (iOS, Android, Flutter)' });
+                      setIsQuoteModalOpen(true);
+                    }}
+                    onNavigateToEstimator={handleNavigateToEstimator}
+                  />
+                </Suspense>
+              )}
+
+              {(currentView === 'service-shopify-wordpress' ||
+                currentView === 'service-ui-ux-design' ||
+                currentView === 'service-seo-performance' ||
+                currentView === 'service-qa-security') && (
+                <Suspense fallback={<PageLoader />}>
+                  <ServiceLandingPage
+                    slug={
+                      currentView === 'service-shopify-wordpress'
+                        ? 'shopify-wordpress'
+                        : currentView === 'service-ui-ux-design'
+                          ? 'ui-ux-design'
+                          : currentView === 'service-seo-performance'
+                            ? 'seo-performance'
+                            : 'qa-security'
+                    }
+                    onOpenQuote={(serviceName) => {
+                      setQuotePrefill({ serviceName });
                       setIsQuoteModalOpen(true);
                     }}
                     onNavigateToEstimator={handleNavigateToEstimator}

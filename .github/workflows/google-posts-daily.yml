@@ -1,0 +1,68 @@
+name: Daily AI Google Marketing Posts (12h)
+
+concurrency:
+  group: daily-google-marketing-posts
+  cancel-in-progress: false
+
+on:
+  schedule:
+    - cron: '30 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  google-posts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for branded graphics
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate AI Google Business Profile post & graphic
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVDIA_API_KEY }}
+          GOOGLE_GBP_ACCESS_TOKEN: ${{ secrets.GOOGLE_GBP_ACCESS_TOKEN }}
+          GOOGLE_GBP_ACCOUNT_ID: ${{ secrets.GOOGLE_GBP_ACCOUNT_ID }}
+          GOOGLE_GBP_LOCATION_ID: ${{ secrets.GOOGLE_GBP_LOCATION_ID }}
+        run: node scripts/google-posts-ai.mjs
+
+      - name: Commit Google marketing posts & images
+        if: always()
+        run: |
+          git config user.name "codesnstack-bot"
+          git config user.email "contact@codesnstack.com"
+          for p in google-posts docs/google-gbp-latest.md docs/google-gbp-latest.json; do
+            if [ -e "$p" ]; then
+              git add -A -- "$p"
+            fi
+          done
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "chore(gbp): update daily Google marketing post & graphic"
+          git fetch origin main && git rebase origin/main && git push origin HEAD:main || true
+
+      - name: Upload Google Post Artifact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: google-post-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          path: |
+            google-posts/
+            docs/google-gbp-latest.md
+            docs/google-gbp-latest.json

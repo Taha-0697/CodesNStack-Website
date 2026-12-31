@@ -13,7 +13,7 @@ export const initialGoogleSettings: GoogleReviewSettings = {
   overallRating: 0,
   totalReviewsCount: 0,
   lastSyncTimestamp: 'Just now (Live Verified)',
-  googleMapsUrl: 'https://maps.google.com/?q=CodesNStack',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641',
   googleBusinessProfileUrl: '',
   googleMapsEmbedUrl: '',
   googlePlacesApiKey: '',
@@ -40,14 +40,14 @@ export const initialServices: ServiceItem[] = [
     features: {
       en: [
         'Proprietary Odoo Enterprise Module Development & Python ORM',
-        'Python 3.12 Backend Bridges, FastAPI & High-Throughput XML-RPC',
+        'Python Backend Bridges, FastAPI & High-Throughput XML-RPC',
         'Real-Time PostgreSQL & MSSQL Bi-Directional Data Synchronization',
         'Multi-Entity Accounting, Automated Invoicing & Tax Compliance',
         'Legacy ERP Data Migration with Zero Production Downtime'
       ],
       ar: [
         'تطوير وحدات Odoo المخصصة بالكامل وهندسة محركات بايثون',
-        'جسور Python 3.12 ومحركات FastAPI للربط عالي الكثافة',
+        'جسور Python ومحركات FastAPI للربط عالي الكثافة',
         'مزامنة بيانات لحظية بين PostgreSQL و Microsoft SQL Server',
         'أنظمة محاسبية متعددة الكيانات وفوترة إلكترونية متوافقة ضريبياً',
         'ترحيل آمن لبيانات أنظمة الـ ERP القديمة بدون أي توقف'
@@ -55,7 +55,7 @@ export const initialServices: ServiceItem[] = [
     },
     technologies: [
       'Odoo Enterprise',
-      'Python 3.12',
+      'Python',
       'FastAPI',
       'PostgreSQL',
       'MSSQL Sync',
@@ -84,15 +84,15 @@ export const initialServices: ServiceItem[] = [
     },
     features: {
       en: [
-        'High-Performance .NET 9 Core Web API & Microservices',
-        'Next.js 15 & React Modern Responsive Portals',
+        'High-Performance .NET Core Web API & Microservices',
+        'Next.js & React Modern Responsive Portals',
         'Microsoft SQL Server (MSSQL) & High-Concurrency Indexing',
         'Complex Role-Based Access Control (RBAC) & Audit Trails',
         'Bi-directional REST API Integrations (Banking, CRM, Logistics)'
       ],
       ar: [
-        'محركات برمجية فائقة السرعة بـ .NET 9 Core Web API وبنى المايكروسيرفس',
-        'بوابات إلكترونية تفاعلية باستخدام Next.js 15 و React',
+        'محركات برمجية فائقة السرعة بـ .NET Core Web API وبنى المايكروسيرفس',
+        'بوابات إلكترونية تفاعلية باستخدام Next.js و React',
         'قواعد بيانات Microsoft SQL Server (MSSQL) فائقة الاستقرار',
         'نظام حوكمة وإدارة صلاحيات دقيق (RBAC) وسجل تدقيق شامل',
         'ربط برمجيات الـ REST APIs مع البنوك، الجمارك، وشركات الشحن'
@@ -129,14 +129,14 @@ export const initialServices: ServiceItem[] = [
     },
     features: {
       en: [
-        'Server-Side Rendered (SSR) Next.js & React 19',
+        'Server-Side Rendered (SSR) Next.js & React',
         'Scalable Node.js (NestJS / Express) & .NET APIs',
         'Multi-Tenant SaaS Architecture with Data Isolation',
         'Real-Time WebSockets & Streaming Event Dashboards',
         'Full REST API Documentation & Swagger / OpenAPI 3.0'
       ],
       ar: [
-        'واجهات سريعة التصفح بتقنية SSR عبر Next.js و React 19',
+        'واجهات سريعة التصفح بتقنية SSR عبر Next.js و React',
         'واجهات برمجية API سريعة مبنية بـ Node.js و .NET Core',
         'بنية SaaS متعددة المستأجرين مع عزل كامل للبيانات',
         'مزامنة حية وتدفق بيانات فوري عبر WebSockets',
@@ -352,13 +352,13 @@ export const initialProjects: Project[] = [
       ar: 'أصل برمجي مؤسسي مملوك بنسبة 100% لإدارة الموارد وسلاسل التوريد والربط البنكي الآلي بدون أي اشتراكات متكررة.'
     },
     fullDesc: {
-      en: 'CodesNStack Flow™ is our flagship proprietary enterprise suite engineered with .NET 9 Core Web API, React 19, MSSQL, and Redis cache clusters. Eliminates recurring per-seat SaaS taxes while delivering sub-40ms ledger updates and enterprise RBAC.',
-      ar: 'منظومة متكاملة مملوكة للمؤسسة مبنية على .NET 9 و Next.js و MSSQL تلغي الرسوم الشهرية نهائياً وتوفر استقراراً لحظياً للعمليات.'
+      en: 'CodesNStack Flow™ is our flagship proprietary enterprise suite engineered with .NET Core Web API, React, MSSQL, and Redis cache clusters. Eliminates recurring per-seat SaaS taxes while delivering sub-40ms ledger updates and enterprise RBAC.',
+      ar: 'منظومة متكاملة مملوكة للمؤسسة مبنية على .NET Core و Next.js و MSSQL تلغي الرسوم الشهرية نهائياً وتوفر استقراراً لحظياً للعمليات.'
     },
     client: 'CodesNStack Software Assets',
     country: 'UAE / GCC & Global',
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
-    tags: ['.NET 9 Core', 'Next.js 15', 'MSSQL', 'Redis', 'Proprietary IP'],
+    tags: ['.NET Core', 'Next.js', 'MSSQL', 'Redis', 'Proprietary IP'],
 
     featured: true,
     isProprietary: true,
@@ -442,7 +442,7 @@ export const initialProjects: Project[] = [
     client: 'Respos Retail Systems',
     country: 'Riyadh, Saudi Arabia',
     image: 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1200&q=80',
-    tags: ['React 19', '.NET Core', 'MSSQL', 'WebSockets', 'Offline-First'],
+    tags: ['React', '.NET Core', 'MSSQL', 'WebSockets', 'Offline-First'],
 
     featured: true,
     completionDate: '2025'

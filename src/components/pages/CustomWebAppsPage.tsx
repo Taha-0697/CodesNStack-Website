@@ -36,7 +36,7 @@ export const CustomWebAppsPage: React.FC<CustomWebAppsPageProps> = ({
           </h1>
 
           <p className="text-slate-600 dark:text-slate-300 text-lg sm:text-xl max-w-3xl leading-relaxed mb-8">
-            Engineered with React 19, Next.js 15, and high-concurrency Node.js / ASP.NET microservices. We build blazing-fast enterprise B2B portals, customer self-service portals, and secure RESTful gateways with millisecond latency.
+            Engineered with React, Next.js, and high-concurrency Node.js / ASP.NET microservices. We build blazing-fast enterprise B2B portals, customer self-service portals, and secure RESTful gateways with millisecond latency.
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -74,7 +74,7 @@ export const CustomWebAppsPage: React.FC<CustomWebAppsPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              title: 'Server-Side Rendered Next.js 15 Frontends',
+              title: 'Server-Side Rendered Next.js Frontends',
               desc: 'Sub-second first contentful paint (FCP), automated code-splitting, and streaming React Server Components for enterprise-grade performance.',
               icon: <Zap className="w-5 h-5 text-blue-600 dark:text-sky-400" />
             },

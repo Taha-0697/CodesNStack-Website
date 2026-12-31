@@ -40,11 +40,11 @@ export const CustomDotNetErpPage: React.FC<CustomDotNetErpPageProps> = ({
           <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight max-w-4xl mb-6 font-heading">
             {language === 'ar' ? (
               <>
-                هندسة أنظمة <span className="text-gradient-cyan">ERP سحابية مخصصة</span> بـ .NET 9 و Next.js وبدون اشتراكات شهرية
+                هندسة أنظمة <span className="text-gradient-cyan">ERP سحابية مخصصة</span> بـ .NET Core و Next.js وبدون اشتراكات شهرية
               </>
             ) : (
               <>
-                Custom Web ERPs Built on <span className="text-gradient-cyan">.NET 9 Core & Next.js</span>. Zero Per-Seat Licensing.
+                Custom Web ERPs Built on <span className="text-gradient-cyan">.NET Core & Next.js</span>. Zero Per-Seat Licensing.
               </>
             )}
           </h1>
@@ -90,7 +90,7 @@ export const CustomDotNetErpPage: React.FC<CustomDotNetErpPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              title: { en: '.NET 9 Core Web API Microservices', ar: 'محرك .NET 9 Core Web API فائق السرعة' },
+              title: { en: '.NET Core Web API Microservices', ar: 'محرك .NET Core Web API فائق السرعة' },
               desc: {
                 en: 'Sub-20ms REST endpoints engineered with C# 13, asynchronous thread pools, and domain-driven design to handle tens of thousands of concurrent inventory and order transactions.',
                 ar: 'نقاط نهاية REST بزمن استجابة أقل من 20 مللي ثانية، مبرمجة بـ C# 13 وتصميم موجه للمجال (DDD) لمعالجة عشرات الآلاف من العمليات اللحظية.'
@@ -98,7 +98,7 @@ export const CustomDotNetErpPage: React.FC<CustomDotNetErpPageProps> = ({
               icon: <Zap className="w-5 h-5 text-indigo-600 dark:text-sky-400" />
             },
             {
-              title: { en: 'Next.js 15 & React 19 Executive UI', ar: 'واجهات Next.js 15 و React 19 التفاعلية' },
+              title: { en: 'Next.js & React Executive UI', ar: 'واجهات Next.js و React التفاعلية' },
               desc: {
                 en: 'Ultra-responsive administrative dashboards with Server-Side Rendering (SSR), streaming hydration, and real-time WebSocket telemetry for instantaneous operational decision-making.',
                 ar: 'بوابات إدارية فائقة الاستجابة تعتمد التصيير من جهة الخادم (SSR) مع تدفق البيانات عبر WebSocket لقرارات تشغيلية فورية.'

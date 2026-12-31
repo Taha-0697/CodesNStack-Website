@@ -67,7 +67,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
 
   const title = study.title;
   const categoryLabel = study.serviceField || study.categoryTag;
-  const clientName = study.client || 'Enterprise Partner';
+  const clientName = 'Enterprise Partner';
   const regionLabel = study.industry || 'Enterprise';
   const shortDesc = study.summary;
   const longDesc = study.solution || study.challenge || study.summary;

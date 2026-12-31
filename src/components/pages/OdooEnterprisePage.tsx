@@ -43,7 +43,7 @@ export const OdooEnterprisePage: React.FC<OdooEnterprisePageProps> = ({
               </>
             ) : (
               <>
-                Odoo Enterprise Customization & <span className="text-gradient-cyan">Python 3.12 Backend Bridges</span>
+                Odoo Enterprise Customization & <span className="text-gradient-cyan">Python Backend Bridges</span>
               </>
             )}
           </h1>
@@ -89,9 +89,9 @@ export const OdooEnterprisePage: React.FC<OdooEnterprisePageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              title: { en: 'Bespoke Odoo 17/18 Module Development', ar: 'تطوير وحدات Odoo 17/18 المخصصة بالكامل' },
+              title: { en: 'Bespoke Odoo Enterprise Module Development', ar: 'تطوير وحدات Odoo Enterprise المخصصة بالكامل' },
               desc: {
-                en: 'Clean, isolated module engineering utilizing the official Python 3.12 ORM. Custom fields, inherited views, automated business logic, and regression-free upgrade compliance.',
+                en: 'Clean, isolated module engineering utilizing the official Python ORM. Custom fields, inherited views, automated business logic, and regression-free upgrade compliance.',
                 ar: 'بناء وحدات برمجية معزولة ونظيفة باستخدام نماذج بايثون 3.12 الرسمية. حقول مخصصة، وشاشات مهيأة، وضمان الترقية المستقبلية دون أي تعارض.'
               },
               icon: <Terminal className="w-5 h-5 text-purple-600 dark:text-purple-400" />

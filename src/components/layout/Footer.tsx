@@ -189,6 +189,38 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   ERP Modernization & System Integration
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => handleSubpageClick('service-shopify-wordpress')}
+                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors text-left font-medium"
+                >
+                  Shopify, WordPress & WooCommerce
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleSubpageClick('service-ui-ux-design')}
+                  className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors text-left font-medium"
+                >
+                  UI/UX Design & Figma Systems
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleSubpageClick('service-seo-performance')}
+                  className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors text-left font-medium"
+                >
+                  Technical SEO & Core Web Vitals
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleSubpageClick('service-qa-security')}
+                  className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors text-left font-medium"
+                >
+                  Playwright QA & OWASP Security
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -247,7 +279,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {language === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}
             </button>
             <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-            <span>USA • UK • Germany • UAE • Oman • Pakistan</span>
+            <span>Oman (HQ) • Pakistan • UAE • UK • USA • Germany • Malaysia</span>
           </div>
         </div>
 

@@ -21,7 +21,7 @@ export const TechStack: React.FC = () => {
       items: [
         { name: '.NET Core Web API', role: 'High-Throughput C# Microservice Endpoints & Domain Business Logic', badge: '.NET Core' },
         { name: 'Microsoft SQL Server (MSSQL)', role: 'Enterprise ACID Transactions, High-Concurrency Indexing', badge: 'MSSQL DB' },
-        { name: 'React 19 & Next.js 15', role: 'Reactive Administrative Portals & SSR Executive Dashboards', badge: 'Frontend' },
+        { name: 'React & Next.js', role: 'Reactive Administrative Portals & SSR Executive Dashboards', badge: 'Frontend' },
         { name: 'REST & GraphQL APIs', role: 'Seamless Integration with Banks, Customs & Logistics Partners', badge: 'Integrations' },
         { name: 'Redis In-Memory Cache', role: 'Sub-Millisecond Query Response & Session Storage', badge: 'In-Memory' },
         { name: 'Role-Based RBAC & Audit', role: 'Granular Access Policies, Action Logging & Compliance', badge: 'Security' },
@@ -33,7 +33,7 @@ export const TechStack: React.FC = () => {
       icon: <Terminal className="w-4 h-4" />,
       items: [
         { name: 'Odoo Enterprise Customization', role: 'Custom Python Modules, Accounting, Multi-Company Ledgers & Invoicing', badge: 'Odoo' },
-        { name: 'Python Backend Bridges & APIs', role: 'High-Concurrency FastAPI & Python 3.12 Services, XML-RPC & Event Buses', badge: 'Python Core' },
+        { name: 'Python Backend Bridges & APIs', role: 'High-Concurrency FastAPI & Python Services, XML-RPC & Event Buses', badge: 'Python Core' },
         { name: 'PostgreSQL / MSSQL Data Sync', role: 'Bi-Directional Real-Time CDC Replication & Zero-Loss Data Pipelines', badge: 'Data Sync' },
         { name: 'Automated E-Invoicing & VAT', role: 'ZATCA & GCC Tax Compliance, Automated Financial Statements', badge: 'Compliance' },
         { name: 'Warehouse & Inventory Automation', role: 'Barcode Systems, Multi-Location Stock Allocation & POS', badge: 'Operations' },

@@ -36,6 +36,10 @@ export type AppView =
   | 'service-ai-and-agents'
   | 'service-cloud-devops'
   | 'service-erp-modernization'
+  | 'service-shopify-wordpress'
+  | 'service-ui-ux-design'
+  | 'service-seo-performance'
+  | 'service-qa-security'
   | 'privacy-policy'
   | 'terms'
   | 'data-deletion';
@@ -237,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                               </div>
                               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                                {language === 'ar' ? 'بوابات React/Next.js عالية السرعة' : 'Next.js 15, React 19, high-concurrency microservices.'}
+                                {language === 'ar' ? 'بوابات React/Next.js عالية السرعة' : 'Next.js, React, high-concurrency microservices.'}
                               </p>
                             </div>
                           </div>

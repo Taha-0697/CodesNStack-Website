@@ -141,7 +141,26 @@ export type UserRole =
   | 'admin'
   | 'project_manager'
   | 'marketing_manager'
-  | 'review_manager';
+  | 'review_manager'
+  | 'chat_agent'
+  | 'automation_manager'
+  | 'content_editor'
+  | 'leads_manager';
+
+export const ASSIGNABLE_COMMAND_CENTER_ROLES: Array<{
+  id: UserRole;
+  label: string;
+  description: string;
+}> = [
+  { id: 'admin', label: 'ADMIN', description: 'Full access to all views, actions, settings & users' },
+  { id: 'project_manager', label: 'PROJECT MANAGER', description: 'Projects, categories, case studies & client logos' },
+  { id: 'chat_agent', label: 'CHAT AGENT', description: 'Live Chat console, WhatsApp/web replies & email handoff' },
+  { id: 'leads_manager', label: 'LEADS MANAGER', description: 'Inquiries, leads pipeline & follow-up status' },
+  { id: 'marketing_manager', label: 'MARKETING MANAGER', description: 'Marketing & ads, automation, case studies & leads' },
+  { id: 'automation_manager', label: 'AUTOMATION MANAGER', description: 'Automation hub, webhooks & workflow monitoring' },
+  { id: 'content_editor', label: 'CONTENT EDITOR', description: 'Hero reels, logo marquee & case studies' },
+  { id: 'review_manager', label: 'REVIEW MANAGER', description: 'Client reviews moderation & Google/social sync' },
+];
 
 // Legacy aliases — kept for backward compatibility across components
 export type User = TeamMember;

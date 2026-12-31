@@ -42,9 +42,20 @@ export const GoogleReviewsSection: React.FC = () => {
     setExpandedReviews(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const hasRealVideo = (r: Review): boolean => {
+    const url = String(r.videoUrl || '').trim();
+    if (!url) return false;
+    return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url) || /youtube\.com|youtu\.be|vimeo\.com|loom\.com/i.test(url);
+  };
+
   // Requirement 3: Only reviews marked as Display (isVisible !== false) are rendered on the public website
+  // Also exclude hidden client name "Kingsley C. Chime" everywhere on the public UI
   const publicReviews = useMemo(() => {
-    return reviews.filter(r => r.isVisible !== false);
+    return reviews.filter(
+      (r) =>
+        r.isVisible !== false &&
+        !/kingsley|chime/i.test(`${r.authorName || ''} ${r.company || ''}`)
+    );
   }, [reviews]);
 
   // Automatic Arabic translation for review quotes & roles (preserving company/product & tech stack names)
@@ -129,7 +140,7 @@ export const GoogleReviewsSection: React.FC = () => {
     return haystack.includes(platform);
   };
 
-  const videoReviewsCount = publicReviews.filter(r => r.hasVideo).length;
+  const videoReviewsCount = publicReviews.filter(r => r.hasVideo && hasRealVideo(r)).length;
   const facebookReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'facebook')).length;
   const instagramReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'instagram')).length;
   const linkedinReviewsCount = publicReviews.filter(r => matchesPlatform(r, 'linkedin')).length;
@@ -145,7 +156,7 @@ export const GoogleReviewsSection: React.FC = () => {
     const isDotnet = (r as any).techCategory === 'dotnet' || (r.content && typeof r.content === 'object' && r.content.en && r.content.en.toLowerCase().includes('.net'));
     const isOdoo = (r as any).techCategory === 'odoo' || (r.content && typeof r.content === 'object' && r.content.en && r.content.en.toLowerCase().includes('odoo'));
 
-    if (filterType === 'video') return Boolean(r.hasVideo);
+    if (filterType === 'video') return Boolean(r.hasVideo && hasRealVideo(r));
     if (filterType === 'google') return Boolean(r.isGoogleReview);
     if (filterType === 'facebook') return matchesPlatform(r, 'facebook');
     if (filterType === 'instagram') return matchesPlatform(r, 'instagram');
@@ -264,7 +275,11 @@ export const GoogleReviewsSection: React.FC = () => {
               </a>
               {googleSettings.googleMapsUrl && (
                 <a
-                  href={googleSettings.googleMapsUrl}
+                  href={
+                    /^https?:\/\//i.test(googleSettings.googleMapsUrl.trim())
+                      ? googleSettings.googleMapsUrl.trim()
+                      : 'https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641'
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto px-4 py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-colors"

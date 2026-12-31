@@ -81,17 +81,17 @@ export const WhyChooseUs: React.FC = () => {
         ar: 'كيف تقوم CodesNStack ببناء أنظمة ERP مخصصة وأودو 100% بدون رسوم تراخيص مستخدمين؟'
       },
       answer: {
-        en: 'We engineer mission-critical Web ERP platforms from the ground up using .NET 9 Core Web API microservices, React 19 / Next.js 15 administrative portals, and Microsoft SQL Server (MSSQL), alongside enterprise Odoo ERP deployments. Unlike off-the-shelf monolithic ERPs that charge escalating per-seat monthly subscription taxes, CodesNStack hands over 100% proprietary intellectual property (IP), custom domain models, and unrestricted user licensing.',
-        ar: 'نبني منصات الـ ERP المؤسسية المخصصة من الصفر باستخدام خدمات .NET 9 Core Web API المصغرة، وبوابات Next.js 15 الإدارية التفاعلية، وقواعد بيانات MSSQL إلى جانب أنظمة Odoo ERP. خلافاً لحلول الـ ERP الجاهزة التي تفرض رسوماً شهرية متصاعدة عن كل مستخدم، تسلم CodesNStack ملكية فكرية كاملة (IP) 100% للعميل مع تراخيص مستخدمين غير محدودة.'
+        en: 'We engineer mission-critical Web ERP platforms from the ground up using .NET Core Web API microservices, React / Next.js administrative portals, and Microsoft SQL Server (MSSQL), alongside enterprise Odoo ERP deployments. Unlike off-the-shelf monolithic ERPs that charge escalating per-seat monthly subscription taxes, CodesNStack hands over 100% proprietary intellectual property (IP), custom domain models, and unrestricted user licensing.',
+        ar: 'نبني منصات الـ ERP المؤسسية المخصصة من الصفر باستخدام خدمات .NET Core Web API المصغرة، وبوابات Next.js الإدارية التفاعلية، وقواعد بيانات MSSQL إلى جانب أنظمة Odoo ERP. خلافاً لحلول الـ ERP الجاهزة التي تفرض رسوماً شهرية متصاعدة عن كل مستخدم، تسلم CodesNStack ملكية فكرية كاملة (IP) 100% للعميل مع تراخيص مستخدمين غير محدودة.'
       },
       highlights: {
         en: [
-          '.NET 9 Core Web API, Next.js 15 & MSSQL transaction engine',
+          '.NET Core Web API, Next.js & MSSQL transaction engine',
           '100% IP & source code ownership — zero recurring per-user licensing fees',
           'Tailored workflow modules, multi-branch ledgers & ZATCA e-invoicing'
         ],
         ar: [
-          'محرك .NET 9 Core Web API و Next.js 15 وقواعد بيانات MSSQL الموثوقة',
+          'محرك .NET Core Web API و Next.js وقواعد بيانات MSSQL الموثوقة',
           'ملكية فكرية كاملة 100% للكود والأصول — بدون رسوم شهرية على المستخدمين',
           'وحدات مخصصة بالكامل لعملياتك ودفاتر الحسابات والفوترة الضريبية'
         ]
@@ -109,17 +109,17 @@ export const WhyChooseUs: React.FC = () => {
         ar: 'ما هي قدراتكم في تخصيص Odoo المؤسسي، وكيف تربط جسور بايثون قواعد بياناتنا؟'
       },
       answer: {
-        en: 'Our dedicated Odoo engineering practice focuses on deep enterprise customization: bespoke Python 3.12 modules, custom accounting workflows, multi-company consolidation, and warehouse/barcode automation. We engineer high-speed FastAPI middleware and XML-RPC bridges that bi-directionally synchronize Odoo PostgreSQL databases with existing corporate Microsoft SQL Server (MSSQL) or custom .NET microservices in real time, preventing data drift and eliminating double entries.',
-        ar: 'يركز فريق Odoo المتخصص لدينا على التخصيص المؤسسي العميق: بناء وحدات برمجية مخصصة بـ Python 3.12، سير عمل محاسبي مخصص، توحيد دفاتر الشركات المتعددة، وأتمتة المستودعات والباركود. نطور جسور برمجية متقدمة عبر FastAPI و XML-RPC لمزامنة لحظية ثنائية الاتجاه بين قواعد بيانات Odoo (PostgreSQL) وقواعد MSSQL وأنظمة .NET القائمة، مما يمنع تضارب البيانات ويوحد التقارير المالية.'
+        en: 'Our dedicated Odoo engineering practice focuses on deep enterprise customization: bespoke Python modules, custom accounting workflows, multi-company consolidation, and warehouse/barcode automation. We engineer high-speed FastAPI middleware and XML-RPC bridges that bi-directionally synchronize Odoo PostgreSQL databases with existing corporate Microsoft SQL Server (MSSQL) or custom .NET microservices in real time, preventing data drift and eliminating double entries.',
+        ar: 'يركز فريق Odoo المتخصص لدينا على التخصيص المؤسسي العميق: بناء وحدات برمجية مخصصة بـ Python، سير عمل محاسبي مخصص، توحيد دفاتر الشركات المتعددة، وأتمتة المستودعات والباركود. نطور جسور برمجية متقدمة عبر FastAPI و XML-RPC لمزامنة لحظية ثنائية الاتجاه بين قواعد بيانات Odoo (PostgreSQL) وقواعد MSSQL وأنظمة .NET القائمة، مما يمنع تضارب البيانات ويوحد التقارير المالية.'
       },
       highlights: {
         en: [
-          'Custom Odoo 17/18 module development & Python 3.12 ORM extensions',
+          'Custom Odoo Enterprise module development & Python ORM extensions',
           'High-throughput FastAPI middleware & XML-RPC real-time event bridges',
           'Bi-directional PostgreSQL & MSSQL synchronization with zero data loss'
         ],
         ar: [
-          'تطوير وحدات Odoo 17/18 المخصصة وتوسعة نماذج بايثون 3.12',
+          'تطوير وحدات Odoo Enterprise المخصصة وتوسعة نماذج بايثون 3.12',
           'وسيط FastAPI عالي السرعة وجسور XML-RPC لنقل الأحداث اللحظية',
           'مزامنة ثنائية الاتجاه بين PostgreSQL و MSSQL مع ضمان سلامة البيانات'
         ]
@@ -301,7 +301,7 @@ export const WhyChooseUs: React.FC = () => {
               icon: <Terminal className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             },
             {
-              title: { en: '100% Custom .NET 9', ar: '.NET 9 مخصص 100%' },
+              title: { en: '100% Custom .NET Core', ar: '.NET Core مخصص 100%' },
               subtitle: { en: 'Bespoke Web ERPs & APIs', ar: 'أنظمة ERP مخصصة وبدون رسوم' },
               icon: <Code2 className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             },
@@ -317,7 +317,7 @@ export const WhyChooseUs: React.FC = () => {
             },
             {
               title: { en: 'Native Web & Mobile', ar: 'تطبيقات الويب والجوال' },
-              subtitle: { en: 'Next.js 15, Swift, Kotlin', ar: 'Next.js وسويفت وكوتلن' },
+              subtitle: { en: 'Next.js, Swift, Kotlin', ar: 'Next.js وسويفت وكوتلن' },
               icon: <Cpu className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
             },
             {

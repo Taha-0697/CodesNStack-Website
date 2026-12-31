@@ -25,7 +25,12 @@ for (const url of urls) {
     const timer = setTimeout(() => controller.abort(), 10000);
     const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });
     clearTimeout(timer);
-    urlChecks.push({ url, status: res.status, ok: res.ok });
+    const html = res.ok ? await res.text() : '';
+    const canonicalMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+    const actualCanonical = canonicalMatch ? canonicalMatch[1].trim() : null;
+    const expectedCanonical = url;
+    const canonicalMatches = actualCanonical === expectedCanonical;
+    urlChecks.push({ url, status: res.status, ok: res.ok, canonical: actualCanonical, canonicalMatches });
   } catch (err) {
     urlChecks.push({ url, status: 0, ok: false, error: err?.message || 'Fetch error' });
   }

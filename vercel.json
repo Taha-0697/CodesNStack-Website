@@ -1,6 +1,6 @@
 {
   "framework": "vite",
-  "buildCommand": "prisma generate && vite build",
+  "buildCommand": "prisma generate && vite build && node scripts/prerender-seo.mjs",
   "outputDirectory": "dist",
   "functions": {
     "api/*.ts": {
