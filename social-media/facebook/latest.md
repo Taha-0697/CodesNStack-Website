@@ -1,14 +1,14 @@
 # CodesNStack FACEBOOK Post (2026-12-31 · PM UTC)
 
-_Theme:_ **Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits (2026-12-31 PM)**  
-_Pillar:_ Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits  
+_Theme:_ **Database Performance Tuning (2026-12-31 PM)**  
+_Pillar:_ Database Performance Tuning (PostgreSQL & MSSQL) — Fixing Slow Queries Before Scaling Infrastructure  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
-_Image:_ `social-media/facebook/2026-12-31/codesnstack-facebook-20261231T185114786Z-53020085840.png` (`branded-render:png`)
+_Image:_ `social-media/facebook/2026-12-31/codesnstack-facebook-20261231T191325300Z-53023201572.png` (`branded-render:png`)
 
 ---
 
-Ready to upgrade how your business operates? Let's talk about Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits.
+Ready to upgrade how your business operates? Let's talk about Database Performance Tuning.
 
 Practical standards that matter:
 • Shippable milestones every week (typical MVPs in 4–8 weeks)
