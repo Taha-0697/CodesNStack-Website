@@ -19,7 +19,8 @@
     "seo:audit": "node scripts/seo-audit.mjs",
     "seo:ai": "node scripts/seo-ai-daily.mjs",
     "seo:index": "node scripts/seo-index-daily.mjs",
-    "social:daily": "node scripts/social-daily.mjs"
+    "social:daily": "node scripts/social-daily.mjs",
+    "auto-video": "node scripts/ingest-website.mjs && node scripts/gen-audio.mjs && node scripts/gen-video.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1171.0",

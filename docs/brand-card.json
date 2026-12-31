@@ -1,0 +1,28 @@
+{
+  "title": "CodesNStack",
+  "description": "Software services and freelancing platform",
+  "keywords": "software, services, freelancing, web, mobile, AI, automation",
+  "services": [
+    { "name": "SaaS Platforms & Multi-Tenant Web Apps" },
+    { "name": "Custom ERPs & Low-Code Odoo ERP Customization" },
+    { "name": "Websites & Web Apps (React.js, Next.js, JavaScript, .NET Core / MVC, PHP, Laravel)" },
+    { "name": "Mobile Apps (Android Kotlin, iOS Swift, Flutter)" },
+    { "name": "E-Commerce & CMS (Shopify, WordPress, WooCommerce)" },
+    { "name": "AI Chatbots, LLM Integrations, RAG & n8n Workflow Automation" },
+    { "name": "UI/UX Design, Figma Prototypes & Dashboard Redesigns" },
+    { "name": "Cloud, DevOps, CI/CD & Managed Server Administration" },
+    { "name": "API & Payment Integrations (Stripe, WhatsApp Cloud API, Meta, HubSpot & ERPs)" },
+    { "name": "Database Engineering, Migrations & Query Optimization" },
+    { "name": "Technical SEO, Core Web Vitals & Analytics Tracking" },
+    { "name": "Security Hardening, OWASP Reviews & Automated Playwright QA" },
+    { "name": "MVP Builds, Dedicated Freelance Engineers & Technical Consulting" }
+  ],
+  "palette": {
+    "navy": "#060913",
+    "indigo": "#4F46E5",
+    "cyan": "#06B6D4",
+    "emerald": "#10B981"
+  },
+  "tagline": "SOFTWARE SERVICES",
+  "website": "https://codesnstack.com"
+}

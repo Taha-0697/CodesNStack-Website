@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import { callExpertAi } from '../lib/ai-router.mjs';
+import { directVideoStoryboard } from '../lib/ai-video-director.mjs';
 import {
   renderBrandedSocialPng,
   renderBrandedSocialVideo,
@@ -124,13 +125,15 @@ function loadRecentThemes(limit = 24) {
 }
 
 const recentThemes = loadRecentThemes();
-const dayOfYear = Math.floor(
-  (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) -
-    Date.UTC(now.getUTCFullYear(), 0, 0)) /
-    86400000
-);
-const pillarIndex = (dayOfYear * 2 + (slot === 'pm' ? 1 : 0)) % CONTENT_PILLARS.length;
-const targetPillar = CONTENT_PILLARS[pillarIndex];
+const recentLower = recentThemes.map((t) => t.toLowerCase());
+const runSeed = Number(String(process.env.GITHUB_RUN_NUMBER || process.env.GITHUB_RUN_ID || now.getTime()).slice(-6)) || 0;
+const unusedPillars = CONTENT_PILLARS.filter((p) => {
+  const short = p.toLowerCase().slice(0, 28);
+  return !recentLower.some((r) => r.includes(short) || short.includes(r.slice(0, 28)));
+});
+const candidatePool = unusedPillars.length > 0 ? unusedPillars : CONTENT_PILLARS;
+const pillarIndex = Math.abs(runSeed + now.getUTCDate() + now.getUTCHours()) % candidatePool.length;
+const targetPillar = candidatePool[pillarIndex];
 
 const avoidBlock = recentThemes.length
   ? `\nSTRICT ANTI-REPETITION RULE — DO NOT repeat or closely paraphrase any of these recent themes:\n- ${recentThemes.join('\n- ')}\n`
@@ -734,7 +737,15 @@ const VIDEO_FORMATS = [
   { key: 'landscape-16x9', label: 'LinkedIn / YouTube / Website', width: 1280, height: 720 },
 ];
 const videoResults = {};
+let videoStoryboard = null;
 try {
+  videoStoryboard = await directVideoStoryboard({
+    theme: posts.theme,
+    pillar: posts.pillar || targetPillar,
+    keyDataPoints: currentKeyDataPoints,
+    recentThemes,
+  });
+  console.log(`[social-daily] AI Video Director: provider=${videoStoryboard.provider} | acts=${videoStoryboard.acts?.length || 0}`);
   const videosDir = path.join(socialMediaDir, 'videos', today);
   fs.mkdirSync(videosDir, { recursive: true });
   for (const fmt of VIDEO_FORMATS) {
@@ -746,6 +757,7 @@ try {
       date: today,
       width: fmt.width,
       height: fmt.height,
+      durationMs: 30000,
       outPath: videoOutPath,
     });
   }
