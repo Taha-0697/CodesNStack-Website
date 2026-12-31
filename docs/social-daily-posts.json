@@ -105,13 +105,18 @@
   "episodePost": "",
   "publishResults": {
     "facebook": {
-      "status": "pending_publish"
+      "status": "published",
+      "id": "1534807136382932_122101823307602578",
+      "type": "photo"
     },
     "instagram": {
-      "status": "pending_publish"
+      "status": "published",
+      "id": "17957032629350934",
+      "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/social-media/instagram/2026-12-31/codesnstack-instagram-20261231T035711507Z-52897461877.png"
     },
     "linkedin": {
-      "status": "pending_publish"
+      "status": "failed",
+      "reason": "Invalid access token"
     }
   }
 }
