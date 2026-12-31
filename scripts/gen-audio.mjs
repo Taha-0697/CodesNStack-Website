@@ -14,9 +14,10 @@ for (const [episode, data] of Object.entries(story)) {
   const mp3Path = path.join(outDir, `${episode}.mp3`);
   const script = data.voiceScript;
 
-  // Use python -m gTTS to generate mp3
-  const cmdMp3 = `python - <<'PY'\nfrom gtts import gTTS\nimport sys, os\ntext = os.sys.argv[1]\ntts = gTTS(text=text, lang='en')\ntts.save('${mp3Path}')\nPY`;
-  execSync(cmdMp3.replace('${mp3Path}', wavPath).replace('${script}', script.replace(/'/g, "\\'")), { maxBuffer: 10 * 1024 * 1024 });
+  // Use python3 -c with environment variable for text (avoids sys.argv issues with heredoc)
+  const env = { ...process.env, GTTS_TEXT: script };
+  const cmdMp3 = `python3 -c "from gtts import gTTS; import os; text = os.environ['GTTs_TEXT']; tts = gTTS(text=text, lang='en'); tts.save('${mp3Path}')"`;
+  execSync(cmdMp3, { env, maxBuffer: 10 * 1024 * 1024 });
   console.log(`🔊 Audio generated: ${mp3Path}`);
 
   // Convert mp3 to wav for ffmpeg compatibility (optional)
