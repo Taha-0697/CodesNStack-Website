@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
   "slot": "am",
-  "runKey": "20261231T005656708Z-52874455710",
+  "runKey": "20261231T012248878Z-52878007113",
   "freeMode": false,
   "provider": "template-rotated",
   "pillar": "Zero-Downtime Cloud Migrations, CI/CD Pipelines & Managed DevOps for Growing SaaS Teams",
@@ -18,34 +18,49 @@
   "mediaResults": {
     "linkedin": {
       "generated": true,
-      "file": "codesnstack-linkedin-20261231T005656708Z-52874455710.png",
+      "file": "codesnstack-linkedin-20261231T012248878Z-52878007113.png",
       "source": "branded-render:png"
     },
     "instagram": {
       "generated": true,
-      "file": "codesnstack-instagram-20261231T005656708Z-52874455710.png",
+      "file": "codesnstack-instagram-20261231T012248878Z-52878007113.png",
       "source": "branded-render:png"
     },
     "facebook": {
       "generated": true,
-      "file": "codesnstack-facebook-20261231T005656708Z-52874455710.png",
+      "file": "codesnstack-facebook-20261231T012248878Z-52878007113.png",
       "source": "branded-render:png"
+    }
+  },
+  "videoResults": {
+    "reels-9x16": {
+      "generated": true,
+      "file": "codesnstack-reels-9x16-20261231T012248878Z-52878007113.mp4",
+      "format": "1080x1920",
+      "source": "animated-render:mp4"
+    },
+    "feed-1x1": {
+      "generated": true,
+      "file": "codesnstack-feed-1x1-20261231T012248878Z-52878007113.mp4",
+      "format": "1080x1080",
+      "source": "animated-render:mp4"
+    },
+    "landscape-16x9": {
+      "generated": true,
+      "file": "codesnstack-landscape-16x9-20261231T012248878Z-52878007113.mp4",
+      "format": "1280x720",
+      "source": "animated-render:mp4"
     }
   },
   "publishResults": {
     "facebook": {
-      "status": "published",
-      "id": "1534807136382932_122101716993602578",
-      "type": "photo"
+      "status": "pending_publish"
     },
     "instagram": {
-      "status": "published",
-      "id": "18033561449701252",
-      "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/social-media/instagram/2026-12-31/codesnstack-instagram-20261231T005656708Z-52874455710.png"
+      "status": "pending_publish"
     },
     "linkedin": {
-      "status": "failed",
-      "reason": "Invalid access token"
+      "status": "pending_publish"
     }
   }
 }
