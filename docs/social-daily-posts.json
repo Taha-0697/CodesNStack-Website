@@ -105,13 +105,17 @@
   "episodePost": "",
   "publishResults": {
     "facebook": {
-      "status": "pending_publish"
+      "status": "published",
+      "id": "1534807136382932_122102360565602578",
+      "type": "photo"
     },
     "instagram": {
-      "status": "pending_publish"
+      "status": "failed",
+      "reason": "Media ID is not available"
     },
     "linkedin": {
-      "status": "pending_publish"
+      "status": "failed",
+      "reason": "Invalid access token"
     }
   }
 }
