@@ -34,13 +34,18 @@
   },
   "publishResults": {
     "facebook": {
-      "status": "pending_publish"
+      "status": "published",
+      "id": "1534807136382932_122101707285602578",
+      "type": "photo"
     },
     "instagram": {
-      "status": "pending_publish"
+      "status": "published",
+      "id": "18112219229456214",
+      "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/social-media/instagram/2026-12-31/codesnstack-instagram-20261231T002901547Z-52870563265.png"
     },
     "linkedin": {
-      "status": "pending_publish"
+      "status": "failed",
+      "reason": "Invalid access token"
     }
   }
 }
