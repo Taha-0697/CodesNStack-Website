@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-31",
+  "provider": "rotated-fallback",
+  "brochures": [
+    {
+      "id": "brochure-2026-12-31-1",
+      "iconKey": "globe",
+      "accent": "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "WordPress, Shopify & WooCommerce Growth Acceleration",
+      "titleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "subtitleEn": "High-converting Shopify, WordPress & WooCommerce stores tuned for SEO.",
+      "subtitleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "pointsEnJson": "[\"Custom Shopify & WordPress themes built for speed\",\"Streamlined checkout, Stripe/PayPal & shipping sync\",\"Technical SEO, JSON-LD schema & Core Web Vitals\"]",
+      "pointsArJson": "[\"تصاميم Shopify و WordPress مخصصة وسريعة\",\"تحسين الدفع والشحن وتكامل Stripe و PayPal\",\"تهيئة SEO تقني ومخططات JSON-LD وسرعة الأداء\"]",
+      "category": "ecommerce-cms",
+      "displayOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-31-2",
+      "iconKey": "shield",
+      "accent": "from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border-emerald-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "Cloud Architecture, DevOps, CI/CD & Server Security",
+      "titleAr": "بنية سحابية مستقرة وأتمتة CI/CD وأمان متقدم للخوادم.",
+      "subtitleEn": "Resilient cloud infrastructure, CI/CD automation & zero-trust security.",
+      "subtitleAr": "بنية سحابية مستقرة وأتمتة CI/CD وأمان متقدم للخوادم.",
+      "pointsEnJson": "[\"AWS, Azure & Vercel deployments with zero downtime\",\"Automated CI/CD pipelines, backups & uptime alerts\",\"OWASP audits, strict RBAC & managed Linux servers\"]",
+      "pointsArJson": "[\"استضافة AWS و Azure و Vercel دون انقطاع\",\"خطوط نشر CI/CD آلية ونسخ احتياطي ومراقبة\",\"مراجعات OWASP وصلاحيات RBAC وإدارة الخوادم\"]",
+      "category": "cloud-devops",
+      "displayOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-31-3",
+      "iconKey": "layers",
+      "accent": "from-violet-500/15 via-purple-500/10 to-indigo-500/15 border-violet-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "SaaS MVP Builds, UI/UX Redesigns & Dedicated Engineering",
+      "titleAr": "إطلاق سريع لمنصات SaaS وتصاميم UI/UX احترافية مع فرق خبيرة.",
+      "subtitleEn": "Ship validated SaaS MVPs faster with senior engineering teams.",
+      "subtitleAr": "إطلاق سريع لمنصات SaaS وتصاميم UI/UX احترافية مع فرق خبيرة.",
+      "pointsEnJson": "[\"Multi-tenant SaaS architecture with Stripe billing\",\"Interactive Figma prototypes & design systems\",\"Weekly demos with flexible dedicated engineers\"]",
+      "pointsArJson": "[\"معمارية SaaS متعددة المستأجرين مع فوترة Stripe\",\"نماذج Figma تفاعلية ونظام تصميم متكامل\",\"عروض أسبوعية مع مهندسين مخصصين حسب الحاجة\"]",
+      "category": "saas-mvp",
+      "displayOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2026-12-31-4",
+      "iconKey": "layers",
+      "accent": "from-amber-500/15 via-orange-500/10 to-rose-500/15 border-amber-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "Custom ERP & Multi-Branch Operations Modernization",
+      "titleAr": "أنظمة ERP مخصصة توحد المالية والموارد البشرية والمخزون.",
+      "subtitleEn": "Tailored ERP workflows that unify finance, HR & inventory.",
+      "subtitleAr": "أنظمة ERP مخصصة توحد المالية والموارد البشرية والمخزون.",
+      "pointsEnJson": "[\"Multi-branch inventory, billing & real-time dashboards\",\".NET Core, React, Next.js & SQL Server/PostgreSQL\",\"Strict RBAC permissions with full IP ownership\"]",
+      "pointsArJson": "[\"إدارة المخزون والفوترة وتقارير فورية متعددة الفروع\",\"بناء بـ .NET Core و React و Next.js وقواعد بيانات قوية\",\"صلاحيات RBAC دقيقة وملكية كاملة للكود والبيانات\"]",
+      "category": "custom-erp",
+      "displayOrder": 4,
+      "isActive": true
+    }
+  ]
+}
