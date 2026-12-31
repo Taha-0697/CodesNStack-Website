@@ -128,7 +128,10 @@ const translations: Record<string, { en: string; ar: string }> = {
 
   // Footer
   'footer.rights': { en: 'All rights reserved. CodesNStack Technologies Inc.', ar: 'جميع الحقوق محفوظة. شركة CodesNStack للتقنية.' },
-  'footer.tagline': { en: 'Global Digital Engineering Partner — Custom ERPs, Web & Mobile Apps (Android & iOS), WordPress, Shopify & Odoo. Serving USA, UK, Germany, UAE, Oman & Pakistan.', ar: 'شريك الهندسة الرقمية العالمي — أنظمة ERP ومواقع وتطبيقات ويب وجوال (Android و iOS)، وحلول WordPress و Shopify و Odoo. نخدم أمريكا وبريطانيا وألمانيا والإمارات وعُمان وباكستان.' }
+  'footer.tagline': {
+    en: 'Global Digital Engineering Partner — Custom ERPs, Web Portals, SaaS Dashboards, Odoo, WordPress, Shopify, Mobile Apps, AI Chatbots, AI Integrations & Workflow Automation. Headquarters: Oman — operating remotely across Pakistan, UAE, UK, USA, Germany & Malaysia.',
+    ar: 'شريك الهندسة الرقمية العالمي — أنظمة ERP المخصصة، بوابات الويب، لوحات تحكم SaaS، حلول Odoo و WordPress و Shopify، تطبيقات الجوال، روبوتات الدردشة بالذكاء الاصطناعي، تكاملات الذكاء الاصطناعي وأتمتة سير العمل. المقر الرئيسي: عُمان — ونعمل عن بُعد في باكستان والإمارات وبريطانيا وأمريكا وألمانيا وماليزيا.',
+  }
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);

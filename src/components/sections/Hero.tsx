@@ -147,7 +147,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, onBookDemo, onOpenConsu
               150+
             </div>
             <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-              {language === 'ar' ? 'أنظمة ERP وبوابات وتطبيقات' : 'Custom ERPs, Portals & Apps'}
+              {language === 'ar'
+                ? 'أنظمة ERP وبوابات SaaS و Odoo و AI وأتمتة'
+                : 'Custom ERPs, SaaS, Odoo, WordPress, Shopify, AI & Automation'}
             </p>
           </div>
 

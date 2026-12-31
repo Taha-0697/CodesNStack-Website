@@ -400,8 +400,8 @@ export async function startLiveChatSession(params: {
 
   const welcomeText =
     params.language === 'ar'
-      ? `مرحباً ${cleanName}! أنا مساعد CodesNStack الذكي. اسألني عن أنظمة ERP، المواقع، تطبيقات الجوال (Android و iOS)، أو WordPress و Shopify و Odoo — أو اطلب التحدث مع موظف بشري في أي وقت.`
-      : `Welcome ${cleanName}! I am your CodesNStack AI Assistant. Ask me about Custom ERPs, Websites, Web & Mobile Apps (Android/iOS), or WordPress, Shopify & Odoo—or request a real human agent anytime.`;
+      ? `مرحباً ${cleanName}! أنا مساعد CodesNStack الذكي. اسألني عن أنظمة ERP المخصصة، بوابات الويب ولوحات SaaS، حلول Odoo و WordPress و Shopify، تطبيقات الجوال، روبوتات الدردشة بالذكاء الاصطناعي، تكاملات AI، وأتمتة سير العمل — أو اطلب التحدث مع موظف بشري في أي وقت.`
+      : `Welcome ${cleanName}! I am your CodesNStack AI Assistant. Ask me about Custom ERPs, Web Portals, SaaS Dashboards, Odoo, WordPress, Shopify, Mobile Apps, AI Chatbots, AI Integrations & Workflow Automation—or request a real human agent anytime.`;
 
   const newSession: ChatSession = {
     id: uid('chat'),
