@@ -1,5 +1,17 @@
 name: Daily AI Google Marketing Posts (12h)
 
+# ⚠️ NOTE: The following environment variables are referenced in this workflow
+# and may trigger "Context access might be invalid" diagnostics in the IDE.
+# These are expected runtime variables set as GitHub Secrets.
+# Do NOT set them in the workflow UI; add them to:
+#   Settings → Secrets and variables → Actions → Repository secrets
+#
+#   Required GitHub Secrets:
+#   - OPENAI_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY (or NVDIA_API_KEY)
+#   - GOOGLE_GBP_ACCESS_TOKEN, GOOGLE_GBP_ACCOUNT_ID, GOOGLE_GBP_LOCATION_ID
+#
+#   These are NOT stored in this file; they must be added as GitHub Secrets.
+
 concurrency:
   group: daily-google-marketing-posts
   cancel-in-progress: false

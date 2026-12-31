@@ -1,4 +1,16 @@
 name: Playwright Tests
+
+# ⚠️ NOTE: The following environment variables are referenced in this workflow
+# and may trigger "Context access might be invalid" diagnostics in the IDE.
+# These are expected runtime variables set as GitHub Secrets.
+# Do NOT set them in the workflow UI; add them to:
+#   Settings → Secrets and variables → Actions → Repository secrets
+#
+#   Required GitHub Secrets:
+#   - WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_NUMBER
+#   - META_GRAPH_VERSION (default: v20.0)
+#
+#   These are NOT stored in this file; they must be added as GitHub Secrets.
 on:
   schedule:
     # Runs every 12 hours at 00:00 and 12:00 UTC

@@ -1,5 +1,25 @@
 name: Daily AI Social Posts (12h — LinkedIn, Instagram & Facebook)
 
+# ⚠️ NOTE: The following environment variables are referenced in this workflow
+# and may trigger "Context access might be invalid" diagnostics in the IDE.
+# These are expected runtime variables set as GitHub Secrets.
+# Do NOT set them in the workflow UI; add them to:
+#   Settings → Secrets and variables → Actions → Repository secrets
+#
+#   Required GitHub Secrets:
+#   - OPENCODE_API_KEY, OPENCODE_API_KEY_NVDIA, OPENCODE_BASE_URL, OPENCODE_CHAT_MODEL
+#   - GROQ_API_KEY, MISTRAL_API_KEY, DEEPSEEK_API_KEY, NVIDIA_API_KEY
+#   - WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_NUMBER
+#   - FACEBOOK_PAGE_ID, FACEBOOK_PAGE_ACCESS_TOKEN, INSTAGRAM_BUSINESS_ACCOUNT_ID
+#   - INSTAGRAM_ACCESS_TOKEN, META_SYSTEM_USER_TOKEN, LINKEDIN_ACCESS_TOKEN
+#   - LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET, LINKEDIN_ORG_URN
+#   - SOCIAL_DEFAULT_IMAGE_URL
+#   - SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_FROM, REPORT_TO_EMAIL
+#   - SOCIAL_FREE_MODE, SOCIAL_AUTO_PUBLISH, SOCIAL_GENERATE_IMAGES
+#   - META_GRAPH_VERSION (default: v20.0)
+#
+#   These are NOT stored in this file; they must be added as GitHub Secrets.
+
 concurrency:
   group: daily-ai-social-posts
   cancel-in-progress: false
