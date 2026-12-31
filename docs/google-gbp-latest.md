@@ -3,7 +3,7 @@
 **Service:** AI Integrations, Chatbots & n8n Automation  
 **Target URL:** https://codesnstack.com/services/ai-integrations  
 **Status:** `draft_ready` | **Provider:** `template-rotated`  
-**Image:** google-posts/2026-12-31/codesnstack-gbp-20261231T002831550Z-52870546105.png
+**Image:** google-posts/2026-12-31/codesnstack-gbp-20261231T070230957Z-52920174205.png
 
 ---
 

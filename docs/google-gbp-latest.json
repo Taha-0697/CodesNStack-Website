@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
   "slot": "am",
-  "runKey": "20261231T002831550Z-52870546105",
+  "runKey": "20261231T070230957Z-52920174205",
   "service": "AI Integrations, Chatbots & n8n Automation",
   "serviceUrl": "https://codesnstack.com/services/ai-integrations",
   "provider": "template-rotated",
@@ -12,8 +12,8 @@
     "Automated QA, security hardening & fast performance",
     "Direct support from Muscat HQ & global engineers"
   ],
-  "image": "google-posts/2026-12-31/codesnstack-gbp-20261231T002831550Z-52870546105.png",
-  "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/google-posts/2026-12-31/codesnstack-gbp-20261231T002831550Z-52870546105.png",
+  "image": "google-posts/2026-12-31/codesnstack-gbp-20261231T070230957Z-52920174205.png",
+  "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/google-posts/2026-12-31/codesnstack-gbp-20261231T070230957Z-52920174205.png",
   "publishResult": {
     "status": "draft_ready",
     "reason": "Set GOOGLE_GBP_ACCESS_TOKEN, GOOGLE_GBP_ACCOUNT_ID, and GOOGLE_GBP_LOCATION_ID secrets to auto-publish to Google Business Profile."
