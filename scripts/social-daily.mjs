@@ -4,6 +4,12 @@ import path from 'node:path';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 import { callExpertAi } from '../lib/ai-router.mjs';
 import { directVideoStoryboard } from '../lib/ai-video-director.mjs';
+import { generateStorySceneImages } from '../lib/story-scene-images.mjs';
+import {
+  createEmptyStoryState,
+  getNextStoryContext,
+  recordStoryEpisode,
+} from '../lib/social-story-series.mjs';
 import {
   renderBrandedSocialPng,
   renderBrandedSocialVideo,
@@ -17,6 +23,7 @@ const docsDir = path.join(root, 'docs');
 const socialMediaDir = path.join(root, 'social-media');
 const mdPath = path.join(docsDir, 'social-daily-posts.md');
 const jsonPath = path.join(docsDir, 'social-daily-posts.json');
+const storySeriesPath = path.join(docsDir, 'social-story-series.json');
 
 const now = new Date();
 const today = now.toISOString().slice(0, 10);
@@ -730,7 +737,7 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
   mediaPaths[platform] = imgInfo.file ? path.join(dateDir, imgInfo.file) : fallbackImg;
 }
 
-// 1b. Render universal H.264 MP4 promo videos for every social format (with automatic .webm fallback if ffmpeg is absent)
+// 1b. Generate one serialized photoreal story episode and render it for each social format.
 const VIDEO_FORMATS = [
   { key: 'reels-9x16', label: 'IG Reels / FB Reels / TikTok / YouTube Shorts', width: 1080, height: 1920 },
   { key: 'feed-1x1', label: 'Instagram / Facebook / LinkedIn Feed', width: 1080, height: 1080 },
@@ -738,14 +745,50 @@ const VIDEO_FORMATS = [
 ];
 const videoResults = {};
 let videoStoryboard = null;
+let storyEpisode = null;
+let episodePost = '';
+let generatedSceneImages = [];
+let storyArchivePaths = [];
+let storyStateCommitted = false;
 try {
+  let storyState = createEmptyStoryState();
+  if (fs.existsSync(storySeriesPath)) {
+    storyState = JSON.parse(fs.readFileSync(storySeriesPath, 'utf8'));
+    if (
+      storyState?.version !== 1 ||
+      !Array.isArray(storyState.completedSeries) ||
+      (storyState.currentSeries && !Array.isArray(storyState.currentSeries.episodes))
+    ) {
+      throw new Error('docs/social-story-series.json has an unsupported or invalid format.');
+    }
+  }
+  const storyContext = getNextStoryContext(storyState);
   videoStoryboard = await directVideoStoryboard({
     theme: posts.theme,
     pillar: posts.pillar || targetPillar,
     keyDataPoints: currentKeyDataPoints,
     recentThemes,
+    storyContext,
   });
-  console.log(`[social-daily] AI Video Director: provider=${videoStoryboard.provider} | acts=${videoStoryboard.acts?.length || 0}`);
+  videoStoryboard.episodeNumber = storyContext.episodeNumber;
+  videoStoryboard.episodeCount = storyContext.episodeCount;
+  videoStoryboard.seriesId =
+    storyContext.series?.id || `series-${String(storyContext.seriesNumber).padStart(4, '0')}`;
+  console.log(
+    `[social-daily] Story ${videoStoryboard.seriesId} episode ${storyContext.episodeNumber}/${storyContext.episodeCount}: ${videoStoryboard.episodeTitle} | provider=${videoStoryboard.provider}`
+  );
+  const storyDirectory = path.join(socialMediaDir, 'stories', today);
+  fs.mkdirSync(storyDirectory, { recursive: true });
+  const episodeFile = `${runKey}-episode-${String(storyContext.episodeNumber).padStart(2, '0')}`;
+  generatedSceneImages = await generateStorySceneImages({
+    storyboard: videoStoryboard,
+    outputDirectory: storyDirectory,
+    filePrefix: episodeFile,
+  });
+  const relativeSceneImages = generatedSceneImages.map((image) =>
+    path.relative(root, image.path).split(path.sep).join('/')
+  );
+
   const videosDir = path.join(socialMediaDir, 'videos', today);
   fs.mkdirSync(videosDir, { recursive: true });
   for (const fmt of VIDEO_FORMATS) {
@@ -753,17 +796,95 @@ try {
     videoResults[fmt.key] = await renderBrandedSocialVideo({
       theme: posts.theme,
       pillar: posts.pillar || targetPillar,
-      keyDataPoints: currentKeyDataPoints,
       date: today,
       width: fmt.width,
       height: fmt.height,
+      episodeNumber: storyContext.episodeNumber,
+      storyboard: videoStoryboard,
+      sceneImages: generatedSceneImages,
       durationMs: 30000,
       outPath: videoOutPath,
     });
+    if (fmt.key === 'reels-9x16' && (!videoResults[fmt.key].generated || !videoResults[fmt.key].audio)) {
+      throw new Error('The primary story Reel was not generated with a verified voiceover track.');
+    }
   }
+  storyState = recordStoryEpisode(storyState, {
+    storyboard: videoStoryboard,
+    episodeNumber: storyContext.episodeNumber,
+    date: today,
+    pillar: posts.pillar || targetPillar,
+    sceneImages: relativeSceneImages,
+    videoResults,
+  });
+
+  const storyJsonPath = path.join(storyDirectory, `${episodeFile}.json`);
+  const storyMarkdownPath = path.join(storyDirectory, `${episodeFile}.md`);
+  storyArchivePaths = [storyJsonPath, storyMarkdownPath];
+  const reelPath = `social-media/videos/${today}/${videoResults['reels-9x16'].file}`;
+  episodePost = [
+    `🎬 ${videoStoryboard.seriesTitle} — Episode ${storyContext.episodeNumber}/${storyContext.episodeCount}: ${videoStoryboard.episodeTitle}`,
+    '',
+    `Illustrative scenario: ${videoStoryboard.episodeSummary}`,
+    '',
+    storyContext.episodeNumber < storyContext.episodeCount
+      ? `Next episode: ${videoStoryboard.endingHook}`
+      : 'This story arc is complete. The next series will follow a different business and challenge.',
+    '',
+    `This is a fictional example, not a client testimonial. CodesNStack helps teams plan and build ${posts.pillar || targetPillar}.`,
+    'Explore our services and book a technical consultation at https://codesnstack.com',
+    '',
+    '#CodesNStack #SoftwareServices #BusinessAutomation #DigitalTransformation',
+  ].join('\n');
+  storyEpisode = {
+    seriesId: videoStoryboard.seriesId,
+    seriesTitle: videoStoryboard.seriesTitle,
+    episodeNumber: storyContext.episodeNumber,
+    episodeCount: storyContext.episodeCount,
+    episodeTitle: videoStoryboard.episodeTitle,
+    episodeSummary: videoStoryboard.episodeSummary,
+    endingHook: videoStoryboard.endingHook,
+    voiceoverScript: videoStoryboard.voiceoverScript,
+    post: episodePost,
+    video: reelPath,
+    sceneImages: relativeSceneImages,
+    storyFile: `social-media/stories/${today}/${episodeFile}.md`,
+  };
+  fs.writeFileSync(
+    storyJsonPath,
+    JSON.stringify({ ...storyEpisode, storyboard: videoStoryboard, videoResults }, null, 2),
+    'utf8'
+  );
+  fs.writeFileSync(
+    storyMarkdownPath,
+    `# ${videoStoryboard.seriesTitle} — Episode ${storyContext.episodeNumber}/${storyContext.episodeCount}: ${videoStoryboard.episodeTitle}\n\n${episodePost}\n\n**Voiceover**\n\n> ${videoStoryboard.voiceoverScript}\n\n**Video:** [${path.basename(reelPath)}](../../videos/${today}/${path.basename(reelPath)})\n\n**Photoreal scenes:** ${relativeSceneImages.map((image) => `\`${path.basename(image)}\``).join(', ')}\n`,
+    'utf8'
+  );
+  fs.writeFileSync(storySeriesPath, JSON.stringify(storyState, null, 2), 'utf8');
+  storyStateCommitted = true;
   console.log(`[social-daily] Multi-format videos: ${JSON.stringify(videoResults)}`);
 } catch (err) {
-  console.warn('[social-daily] Multi-format videos skipped:', err?.message || err);
+  if (!storyStateCommitted) {
+    for (const image of generatedSceneImages) {
+      if (fs.existsSync(image.path)) fs.rmSync(image.path, { force: true });
+    }
+    for (const result of Object.values(videoResults)) {
+      if (result?.generated && result.file) {
+        const videoPath = path.join(socialMediaDir, 'videos', today, result.file);
+        if (fs.existsSync(videoPath)) fs.rmSync(videoPath, { force: true });
+        result.generated = false;
+        result.file = null;
+        result.audio = 'none';
+        result.source = 'episode-not-saved';
+      }
+    }
+    for (const archivePath of storyArchivePaths) {
+      if (fs.existsSync(archivePath)) fs.rmSync(archivePath, { force: true });
+    }
+    storyEpisode = null;
+    episodePost = '';
+  }
+  console.warn('[social-daily] Story episode was not completed:', err?.message || err);
 }
 
 // 2. Publish (unless deferred to --publish-from-latest after git push)
@@ -843,7 +964,19 @@ ${FULL_SERVICES_CATALOG.map((s) => `- ${s}`).join('\n')}
   fs.writeFileSync(path.join(pDir, 'latest.md'), content, 'utf8');
 }
 
-const record = { date: today, slot, runKey, freeMode, ...posts, mediaResults, videoResults, publishResults };
+const record = {
+  date: today,
+  slot,
+  runKey,
+  freeMode,
+  ...posts,
+  mediaResults,
+  videoResults,
+  videoStoryboard,
+  storyEpisode,
+  episodePost,
+  publishResults,
+};
 fs.mkdirSync(docsDir, { recursive: true });
 fs.writeFileSync(jsonPath, JSON.stringify(record, null, 2), 'utf8');
 fs.writeFileSync(
@@ -861,6 +994,13 @@ ${posts.instagram}
 
 ## Facebook (${publishResults.facebook.status} · image: ${mediaResults.facebook.source})
 ${posts.facebook}
+
+${storyEpisode ? `## Story Episode ${storyEpisode.episodeNumber}/${storyEpisode.episodeCount}: ${storyEpisode.episodeTitle}
+
+${episodePost}
+
+_Video:_ \`${storyEpisode.video}\` · _Voice:_ \`${videoResults['reels-9x16']?.audio || 'unavailable'}\` · _Duration:_ \`${videoResults['reels-9x16']?.durationSeconds ?? 'unavailable'}s\`
+` : '## Story Episode\n\nNo new episode was saved because a distinct narrated Reel could not be verified.\n'}
 `,
   'utf8'
 );

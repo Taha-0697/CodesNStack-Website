@@ -84,8 +84,11 @@ const aiSummary = aiAttempts.length
 
 const videoEntries = Object.entries(data.videoResults || {});
 const videoSummary = videoEntries.length
-  ? videoEntries.map(([k, v]) => `${k}: ${v?.generated ? `${v.file} (${v.source})` : v?.source || 'skipped'}`)
+  ? videoEntries.map(([k, v]) =>
+      `${k}: ${v?.generated ? `${v.file} (${v.durationSeconds}s, ${v.audio})` : v?.source || 'skipped'}`
+    )
   : ['(none)'];
+const storyEpisode = data.storyEpisode;
 
 const subject = `${tag} CodesNStack Social Media Campaign Report (${data.date || new Date().toISOString().slice(0, 10)})`;
 const body = [
@@ -93,6 +96,11 @@ const body = [
   `Theme: ${data.theme || 'Daily Campaign'}`,
   `Active AI Model: ${data.provider || 'unknown'}`,
   `Post Age: ${ageMinutes} min`,
+  '',
+  '--- STORY EPISODE ---',
+  storyEpisode
+    ? `${storyEpisode.seriesTitle} — episode ${storyEpisode.episodeNumber}/${storyEpisode.episodeCount}: ${storyEpisode.episodeTitle}\n${storyEpisode.storyFile}`
+    : '(no new narrated episode was saved)',
   '',
   '--- POSTED ---',
   ...(posted.length ? posted : ['(none)']),

@@ -8,7 +8,7 @@ name: Daily AI Social Posts (12h — LinkedIn, Instagram & Facebook)
 #
 #   Required GitHub Secrets:
 #   - OPENCODE_API_KEY, OPENCODE_API_KEY_NVDIA, OPENCODE_BASE_URL, OPENCODE_CHAT_MODEL
-#   - GROQ_API_KEY, MISTRAL_API_KEY, DEEPSEEK_API_KEY, NVIDIA_API_KEY
+#   - GROQ_API_KEY, MISTRAL_API_KEY, DEEPSEEK_API_KEY, NVIDIA_API_KEY, GEMINI_API_KEY
 #   - WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_NUMBER
 #   - FACEBOOK_PAGE_ID, FACEBOOK_PAGE_ACCESS_TOKEN, INSTAGRAM_BUSINESS_ACCOUNT_ID
 #   - INSTAGRAM_ACCESS_TOKEN, META_SYSTEM_USER_TOKEN, LINKEDIN_ACCESS_TOKEN
@@ -56,7 +56,8 @@ jobs:
       - name: Install Chromium, ffmpeg & free neural voiceover (edge-tts)
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg python3-pip
-          pip3 install --break-system-packages edge-tts || true
+          pip3 install --break-system-packages edge-tts
+          python3 -c "import edge_tts"
           npx playwright install --with-deps chromium
 
       - name: Generate AI Social Posts & 3D Branded Images
@@ -82,7 +83,7 @@ jobs:
         run: |
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
-          for path in social-media docs/social-daily-posts.md docs/social-daily-posts.json docs/social-daily-report.pdf docs/social-reports; do
+          for path in social-media docs/social-daily-posts.md docs/social-daily-posts.json docs/social-story-series.json docs/social-daily-report.pdf docs/social-reports; do
             if [ -e "$path" ]; then
               git add -A -- "$path"
             fi
@@ -91,7 +92,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore(social): update daily LinkedIn/IG/FB posts & AI images"
+          git commit -m "chore(social): publish posts and advance narrated story episode"
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase origin/main
@@ -138,6 +139,7 @@ jobs:
           path: |
             docs/social-daily-posts.md
             docs/social-daily-posts.json
+            docs/social-story-series.json
             docs/social-daily-report.pdf
             docs/social-reports/
             social-media/
