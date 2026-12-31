@@ -32,9 +32,8 @@ jobs:
         run: node scripts/ingest-website.mjs
 
       - name: Generate video story JSON (if missing)
-        # The story JSON is already committed; this step is optional.
-        # Uncomment if you want to regenerate via LLM.
-        # run: node scripts/create-video-story.mjs
+        run: node scripts/ingest-website.mjs
+        # The story JSON is already committed; this step regenerates it from brand card.
 
       - name: Generate audio files
         run: node scripts/gen-audio.mjs
