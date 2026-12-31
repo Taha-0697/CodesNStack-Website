@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
   "slot": "am",
-  "runKey": "20261231T002901547Z-52870563265",
+  "runKey": "20261231T005656708Z-52874455710",
   "freeMode": false,
   "provider": "template-rotated",
   "pillar": "Zero-Downtime Cloud Migrations, CI/CD Pipelines & Managed DevOps for Growing SaaS Teams",
@@ -18,34 +18,29 @@
   "mediaResults": {
     "linkedin": {
       "generated": true,
-      "file": "codesnstack-linkedin-20261231T002901547Z-52870563265.png",
+      "file": "codesnstack-linkedin-20261231T005656708Z-52874455710.png",
       "source": "branded-render:png"
     },
     "instagram": {
       "generated": true,
-      "file": "codesnstack-instagram-20261231T002901547Z-52870563265.png",
+      "file": "codesnstack-instagram-20261231T005656708Z-52874455710.png",
       "source": "branded-render:png"
     },
     "facebook": {
       "generated": true,
-      "file": "codesnstack-facebook-20261231T002901547Z-52870563265.png",
+      "file": "codesnstack-facebook-20261231T005656708Z-52874455710.png",
       "source": "branded-render:png"
     }
   },
   "publishResults": {
     "facebook": {
-      "status": "published",
-      "id": "1534807136382932_122101707285602578",
-      "type": "photo"
+      "status": "pending_publish"
     },
     "instagram": {
-      "status": "published",
-      "id": "18112219229456214",
-      "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/social-media/instagram/2026-12-31/codesnstack-instagram-20261231T002901547Z-52870563265.png"
+      "status": "pending_publish"
     },
     "linkedin": {
-      "status": "failed",
-      "reason": "Invalid access token"
+      "status": "pending_publish"
     }
   }
 }
