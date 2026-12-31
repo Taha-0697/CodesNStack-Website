@@ -1,0 +1,115 @@
+name: codesnstack-tests
+testDir: ./
+timeout: 120s
+
+# Configure test projects (browsers to run tests against)
+projects:
+  - name: Chromium
+    use:
+      browser: chromium
+      headless: true
+      viewport: { width: 1920, height: 1080 }
+      ignoreHTTPSErrors: true
+
+  - name: Firefox
+    use:
+      browser: firefox
+      headless: true
+      viewport: { width: 1920, height: 1080 }
+
+  - name: WebKit
+    use:
+      browser: webkit
+      headless: true
+      viewport: { width: 1920, height: 1080 }
+
+# Test directories (glob patterns)
+testMatch:
+  - "tests/**/*.test.mjs"
+  - "tests/**/*.spec.mjs"
+
+# Global setup/teardown
+globalSetup:
+  ./playwright-global-setup.mjs
+
+globalTeardown:
+  ./playwright-global-teardown.mjs
+
+# Reporter configuration
+reporter:
+  - list
+  - "./node_modules/@playwright/test/lib/reporter/playwright-report"
+
+# Run all tests in parallel
+parallel: true
+
+# Expected to fail (flaky test handling)
+expect:
+  timeout: 5000
+
+# Setup before all tests
+setup:
+  - "npm install"
+  - "cd . && npx playwright install"
+
+# Configure web server (if testing a running app)
+# webServer:
+#   command: npm run dev
+#   url: http://127.0.0.1:3000
+#   reuseExistingServer: false
+#   timeout: 120s
+
+# Test output and trace collection
+output: "test-results/"
+use:
+  trace: "on-first-retry"
+  screenshot: "only-on-failure"
+
+# Configure test files collection
+testDir: tests/
+
+# Configure test isolation
+isolate: true
+
+# Enable source maps for easier debugging
+source: "inline"
+
+# Configure environment variables for tests
+env:
+  NODE_ENV: "test"
+  PLAYWRIGHT_TEST_MODE: "true"
+
+# Browser specific configurations
+browserName: "chromium"
+chromium:
+  headless: true
+  args:
+    - "--disable-web-security"
+    - "--disable-features=IsolateOrigins,site-per-process"
+    - "--no-sandbox"
+    - "--disable-setuid-sandbox"
+
+firefox:
+  headless: true
+
+webkit:
+  headless: true
+
+# Custom test annotations
+annotations:
+  - type: "skip"
+    if: "process.env.SKIP_TEST"
+  - type: "only"
+    if: "process.env.RUN_ONLY"
+
+# CI/CD specific configurations
+ci:
+  - github-actions
+  - gitlab-ci
+  - azure-pipelines
+
+github-actions:
+  - annotation: "retain-status"
+    description: "Retain test status for GitHub Actions"
+  - annotation: "create-links"
+    description: "Create links in GitHub Actions summary"
