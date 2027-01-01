@@ -42,9 +42,11 @@ jobs:
       - name: Install Chromium, ffmpeg & neural human voiceover (edge-tts)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3-pip fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-pip fonts-dejavu-core
           pip3 install --break-system-packages edge-tts || true
           npx playwright install --with-deps chromium
+          ffprobe -version | head -n 1
+          echo "FFPROBE_PATH=$(command -v ffprobe)" >> "$GITHUB_ENV"
 
       - name: Generate 3D lip-synced narrated story video draft (1:1 MP4)
         env:

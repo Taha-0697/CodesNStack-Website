@@ -20,65 +20,65 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
-    - uses: actions/setup-node@v5
-      with:
-        node-version: '24'
-        cache: 'npm'
-    - name: Install dependencies
-      run: npm ci
-    - name: Build application
-      run: npm run build
-    - name: Install ffmpeg (ffprobe) & Playwright Browsers
-      run: |
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build application
+        run: npm run build
+      - name: Install ffmpeg (ffprobe) & Playwright Browsers
+        run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           npx playwright install --with-deps chromium
           ffprobe -version | head -n 1
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps chromium
-    - name: Run Playwright tests
-      run: npx playwright test --project=chromium
-    - uses: actions/upload-artifact@v6
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
-        path: playwright-report/
-        retention-days: 30
+          echo "FFPROBE_PATH=$(command -v ffprobe)" >> "$GITHUB_ENV"
+      - name: Run Playwright tests
+        run: npx playwright test --project=chromium
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 30
 
-    - name: Email Playwright test report
-      if: always()
-      env:
-        SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
-        SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
-        SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
-        SMTP_PASS: ${{ secrets.SMTP_PASS }}
-        SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
-        REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
-        REPORT_SUBJECT: 'CodesNStack Playwright E2E Report'
-        REPORT_BODY: >-
-          Playwright job status: ${{ job.status }}. The HTML report is attached when generated.
-          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        REPORT_ATTACHMENTS: 'playwright-report/index.html'
-      run: node scripts/send-report-email.mjs
+      - name: Email Playwright test report
+        if: always()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack Playwright E2E Report'
+          REPORT_BODY: >-
+            Playwright job status: ${{ job.status }}. The HTML report is attached when generated.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_ATTACHMENTS: 'playwright-report/index.html'
+        run: node scripts/send-report-email.mjs
 
-    - name: Report failure on WhatsApp
-      if: failure()
-      env:
-        WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
-        META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
-        WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
-        WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-        WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
-        WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
-        WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
-        META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
-        ALERT_TITLE: 'Playwright E2E Failed'
-        ALERT_DETAILS: 'One or more Chromium E2E tests failed in Playwright Tests workflow.'
-        ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
-      run: node scripts/notify-whatsapp.mjs
+      - name: Report failure on WhatsApp
+        if: failure()
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+          WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+          WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+          WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION || 'v27.0' }}
+          ALERT_TITLE: 'Playwright E2E Failed'
+          ALERT_DETAILS: 'One or more Chromium E2E tests failed in Playwright Tests workflow.'
+          ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        run: node scripts/notify-whatsapp.mjs
