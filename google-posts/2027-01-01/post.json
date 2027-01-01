@@ -1,0 +1,21 @@
+{
+  "date": "2027-01-01",
+  "slot": "am",
+  "runKey": "20270101T072727138Z-53106805427",
+  "service": "Shopify, WordPress & WooCommerce E-Commerce",
+  "serviceUrl": "https://codesnstack.com/services/shopify-wordpress-ecommerce",
+  "provider": "template-rotated",
+  "headline": "Shopify, WordPress & WooCommerce E-Commerce",
+  "summary": "Looking to modernize operations with Shopify, WordPress & WooCommerce E-Commerce? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/shopify-wordpress-ecommerce to explore our approach and book a technical consultation.",
+  "keyPoints": [
+    "Senior architecture & clean scalable delivery",
+    "Automated QA, security hardening & fast performance",
+    "Direct support from Muscat HQ & global engineers"
+  ],
+  "image": "google-posts/2027-01-01/codesnstack-gbp-20270101T072727138Z-53106805427.png",
+  "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/google-posts/2027-01-01/codesnstack-gbp-20270101T072727138Z-53106805427.png",
+  "publishResult": {
+    "status": "draft_ready",
+    "reason": "Set GOOGLE_GBP_ACCESS_TOKEN, GOOGLE_GBP_ACCOUNT_ID, and GOOGLE_GBP_LOCATION_ID secrets to auto-publish to Google Business Profile."
+  }
+}

@@ -1,15 +1,15 @@
-# CodesNStack Google Business Profile Post (2026-12-31 · PM UTC)
+# CodesNStack Google Business Profile Post (2027-01-01 · AM UTC)
 
-**Service:** Custom Mobile Apps (iOS, Android & Flutter)  
-**Target URL:** https://codesnstack.com/services/mobile-apps  
+**Service:** Shopify, WordPress & WooCommerce E-Commerce  
+**Target URL:** https://codesnstack.com/services/shopify-wordpress-ecommerce  
 **Status:** `draft_ready` | **Provider:** `template-rotated`  
-**Image:** google-posts/2026-12-31/codesnstack-gbp-20261231T200412749Z-53030074642.png
+**Image:** google-posts/2027-01-01/codesnstack-gbp-20270101T072727138Z-53106805427.png
 
 ---
 
-## Custom Mobile Apps (iOS, Android & Flutter)
+## Shopify, WordPress & WooCommerce E-Commerce
 
-Looking to modernize operations with Custom Mobile Apps (iOS, Android & Flutter)? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/mobile-apps to explore our approach and book a technical consultation.
+Looking to modernize operations with Shopify, WordPress & WooCommerce E-Commerce? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/shopify-wordpress-ecommerce to explore our approach and book a technical consultation.
 
 **Key Points:**
 - Senior architecture & clean scalable delivery
