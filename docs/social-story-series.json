@@ -1,13 +1,14 @@
 {
-  "totalRuns": 33,
-  "seriesRuns": 3,
-  "lastSeriesId": "pakistan-export-factory",
-  "lastMarket": "Pakistan (Lahore & Karachi)",
+  "totalRuns": 36,
+  "seriesRuns": 4,
+  "lastSeriesId": "usa-b2b-automation",
+  "lastMarket": "USA (B2B & SaaS)",
   "lastEpisode": 3,
-  "lastTitle": "Exporting Worldwide Across 6 Countries",
+  "lastTitle": "Global Scale With 24/7 Engineering Support",
   "history": [
     "GulfCare Dubai Store 0 to Hero (UAE (Dubai & Abu Dhabi))",
-    "Crescent Exports Pakistan 0 to Hero (Pakistan (Lahore & Karachi))"
+    "Crescent Exports Pakistan 0 to Hero (Pakistan (Lahore & Karachi))",
+    "ApexFlow USA 0 to Hero (USA (B2B & SaaS))"
   ],
-  "updatedAt": "2027-01-01T22:14:42.740Z"
+  "updatedAt": "2027-01-01T22:24:57.893Z"
 }

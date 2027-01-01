@@ -25,6 +25,7 @@ const ServiceLandingPage = React.lazy(() => import('./components/pages/ServiceLa
 const PrivacyPolicyPage = React.lazy(() => import('./components/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = React.lazy(() => import('./components/pages/TermsPage').then(m => ({ default: m.TermsPage })));
 const DataDeletionPage = React.lazy(() => import('./components/pages/DataDeletionPage').then(m => ({ default: m.DataDeletionPage })));
+const BlogPage = React.lazy(() => import('./components/pages/BlogPage').then(m => ({ default: m.BlogPage })));
 const CaseStudiesPage = React.lazy(() => import('./components/pages/CaseStudiesPage').then(m => ({ default: m.CaseStudiesPage })));
 const ProjectCaseStudyPage = React.lazy(() => import('./components/pages/ProjectCaseStudyPage').then(m => ({ default: m.ProjectCaseStudyPage })));
 import { TrustedByMarquee } from './components/sections/TrustedByMarquee';
@@ -168,6 +169,12 @@ const MainApp: React.FC = () => {
         hash === '#data-deletion'
       ) {
         setCurrentView('data-deletion');
+      } else if (
+        path === '/blog' ||
+        path.startsWith('/blog/') ||
+        hash === '#blog'
+      ) {
+        setCurrentView('blog');
       } else {
         setCurrentView('website');
       }
@@ -414,6 +421,18 @@ const MainApp: React.FC = () => {
               {currentView === 'data-deletion' && (
                 <Suspense fallback={<PageLoader />}>
                   <DataDeletionPage onBack={() => handleNavigate('website')} />
+                </Suspense>
+              )}
+
+              {currentView === 'blog' && (
+                <Suspense fallback={<PageLoader />}>
+                  <BlogPage
+                    onBack={() => handleNavigate('website')}
+                    onOpenQuote={(serviceName) => {
+                      setQuotePrefill({ serviceName: serviceName || 'Blog Consultation Inquiry' });
+                      setIsQuoteModalOpen(true);
+                    }}
+                  />
                 </Suspense>
               )}
 

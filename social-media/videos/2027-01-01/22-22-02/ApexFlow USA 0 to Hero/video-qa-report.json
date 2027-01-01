@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2027-01-01T22:25:38.708Z",
+  "storyTitle": "ApexFlow USA 0 to Hero",
+  "market": "USA (B2B & SaaS)",
+  "sourceReport": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/story-video-report.json",
+  "expectedFormat": "1080x1080 h264 yuv420p + aac",
+  "passed": true,
+  "videos": [
+    {
+      "label": "ep1",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep1/ep1.mp4",
+      "ok": true,
+      "sizeKB": 1879,
+      "resolution": "1080x1080",
+      "videoCodec": "h264",
+      "pixFmt": "yuv420p",
+      "audioCodec": "aac",
+      "durationSeconds": 23.95,
+      "errors": []
+    },
+    {
+      "label": "ep2",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep2/ep2.mp4",
+      "ok": true,
+      "sizeKB": 918,
+      "resolution": "1080x1080",
+      "videoCodec": "h264",
+      "pixFmt": "yuv420p",
+      "audioCodec": "aac",
+      "durationSeconds": 14.09,
+      "errors": []
+    },
+    {
+      "label": "ep3",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep3/ep3.mp4",
+      "ok": true,
+      "sizeKB": 1178,
+      "resolution": "1080x1080",
+      "videoCodec": "h264",
+      "pixFmt": "yuv420p",
+      "audioCodec": "aac",
+      "durationSeconds": 16.94,
+      "errors": []
+    },
+    {
+      "label": "full-video",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/full-video/full-video.mp4",
+      "ok": true,
+      "sizeKB": 3973,
+      "resolution": "1080x1080",
+      "videoCodec": "h264",
+      "pixFmt": "yuv420p",
+      "audioCodec": "aac",
+      "durationSeconds": 55.01,
+      "errors": []
+    }
+  ],
+  "captions": [
+    {
+      "label": "ep1.srt",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep1/ep1.srt",
+      "ok": true,
+      "cues": 3,
+      "errors": []
+    },
+    {
+      "label": "ep2.srt",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep2/ep2.srt",
+      "ok": true,
+      "cues": 2,
+      "errors": []
+    },
+    {
+      "label": "ep3.srt",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep3/ep3.srt",
+      "ok": true,
+      "cues": 2,
+      "errors": []
+    }
+  ]
+}

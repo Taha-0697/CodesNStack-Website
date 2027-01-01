@@ -4,6 +4,20 @@ import path from 'node:path';
 import { callExpertAi } from '../lib/ai-router.mjs';
 import { withCodesNStackAiPersona } from '../lib/ai-marketing-persona.mjs';
 
+const BLOG_TOPICS = [
+  { slug: 'custom-erp-odoo', name: 'Custom ERP & Odoo', match: /erp|odoo|spreadsheet|inventory|accounting/i },
+  { slug: 'ai-agents-automation', name: 'AI Agents & Automation', match: /ai|chatbot|rag|n8n|automation|whatsapp/i },
+  { slug: 'web-mobile-apps', name: 'Web & Mobile Apps', match: /web|mobile|dashboard|mvp|stack|vitals/i },
+  { slug: 'cloud-devops', name: 'Cloud & DevOps', match: /cloud|devops|database|index|backup|legacy|zero-downtime/i },
+  { slug: 'ecommerce-growth', name: 'E-Commerce & Growth', match: /shopify|woocommerce|ecommerce|store|conversion/i },
+  { slug: 'seo-security-qa', name: 'SEO, Security & QA', match: /seo|owasp|security|playwright|test/i },
+];
+
+function classifyTopic(text) {
+  const hit = BLOG_TOPICS.find((t) => t.match.test(String(text || '')));
+  return hit || BLOG_TOPICS[0];
+}
+
 const root = process.cwd();
 const blogDir = path.join(root, 'public', 'blog');
 const articlesDir = path.join(blogDir, 'articles');
@@ -183,9 +197,13 @@ function renderArticlePage(article) {
 }
 
 function renderBlogIndex(articles) {
+  const topicCards = BLOG_TOPICS.map((t) => {
+    const count = articles.filter((a) => (a.topicSlug || classifyTopic(a.title + ' ' + a.targetQuery).slug) === t.slug).length;
+    return `<a class="topic-card" href="/blog/topics/${t.slug}/"><strong>${escapeHtml(t.name)}</strong><span>${count} article${count === 1 ? '' : 's'}</span></a>`;
+  }).join('\n');
   const entries = articles.map((article) => `
     <article>
-      <p class="muted">${escapeHtml(String(article.publishedAt || '').slice(0, 10))}</p>
+      <p class="muted">${escapeHtml(String(article.publishedAt || '').slice(0, 10))} · ${escapeHtml(article.topic || classifyTopic(article.title + ' ' + article.targetQuery).name)}</p>
       <h2><a href="/blog/${encodeURIComponent(article.slug)}/">${escapeHtml(article.title)}</a></h2>
       <p>${escapeHtml(article.description)}</p>
     </article>
@@ -195,10 +213,30 @@ function renderBlogIndex(articles) {
 <title>Tech & Software Engineering Blogs | CodesNStack</title>
 <meta name="description" content="Practical AI-researched blogs on custom software, ERP, web and mobile applications, AI integration, cloud operations, and business growth.">
 <meta name="robots" content="index, follow"><link rel="canonical" href="${siteOrigin}/blog/">
-<style>:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f8fafc}body{margin:0;line-height:1.7}header,main,footer{max-width:760px;margin:auto;padding:1.25rem}header{padding-top:2rem}main{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;margin:1rem auto 2rem;padding:clamp(1.25rem,5vw,3rem)}article{padding:1rem 0;border-bottom:1px solid #e2e8f0}h1{font-size:2.5rem;line-height:1.15}a{color:#4338ca}.muted{color:#526079;font-size:.9rem}</style></head>
+<style>:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f8fafc}body{margin:0;line-height:1.7}header,main,footer{max-width:920px;margin:auto;padding:1.25rem}header{padding-top:2rem}main{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;margin:1rem auto 2rem;padding:clamp(1.25rem,5vw,3rem)}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0 2rem}.topic-card{display:flex;flex-direction:column;gap:.25rem;padding:1rem 1.15rem;border:1px solid #e2e8f0;border-radius:.85rem;text-decoration:none;background:#f8fafc;color:#0f172a}.topic-card span{font-size:.85rem;color:#64748b}article{padding:1rem 0;border-bottom:1px solid #e2e8f0}h1{font-size:2.4rem;line-height:1.15}a{color:#4338ca}.muted{color:#526079;font-size:.9rem}</style></head>
 <body><header><a href="/">CodesNStack</a></header><main><h1>Tech &amp; Software Engineering Blogs</h1>
 <p>Practical guidance on software engineering, AI automation, ERP modernization, and scaling modern businesses.</p>
+<div class="topics">${topicCards}</div>
 ${entries || '<p>New articles are published every 8 hours.</p>'}
+</main><footer><a href="/#contact">Talk to CodesNStack</a></footer></body></html>`;
+}
+
+function renderTopicPage(topic, articles) {
+  const entries = articles.map((article) => `
+    <article>
+      <p class="muted">${escapeHtml(String(article.publishedAt || '').slice(0, 10))}</p>
+      <h2><a href="/blog/${encodeURIComponent(article.slug)}/">${escapeHtml(article.title)}</a></h2>
+      <p>${escapeHtml(article.description)}</p>
+    </article>
+  `).join('\n');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(topic.name)} Blogs | CodesNStack</title>
+<meta name="description" content="Guides and technical SEO articles about ${escapeHtml(topic.name)} from CodesNStack.">
+<meta name="robots" content="index, follow"><link rel="canonical" href="${siteOrigin}/blog/topics/${topic.slug}/">
+<style>:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f8fafc}body{margin:0;line-height:1.7}header,main,footer{max-width:860px;margin:auto;padding:1.25rem}header{padding-top:2rem}main{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;margin:1rem auto 2rem;padding:clamp(1.25rem,5vw,3rem)}article{padding:1rem 0;border-bottom:1px solid #e2e8f0}h1{font-size:2.2rem;line-height:1.15}a{color:#4338ca}.muted{color:#526079;font-size:.9rem}</style></head>
+<body><header><a href="/">CodesNStack</a> · <a href="/blog/">All Blog Topics</a></header><main><h1>${escapeHtml(topic.name)}</h1>
+${entries || '<p>New articles for this topic are generated every 8 hours.</p>'}
 </main><footer><a href="/#contact">Talk to CodesNStack</a></footer></body></html>`;
 }
 
@@ -287,9 +325,12 @@ Do not include HTML, markdown, external citations, or facts not included in this
     let slug = slugBase;
     if (existingSlugs.has(slug)) slug = `${slugBase}-${today}`;
     if (existingSlugs.has(slug)) slug = `${slugBase}-${Date.now()}`;
+    const topic = classifyTopic(`${generated.title} ${opportunity.query}`);
     const article = {
       ...generated,
       slug,
+      topic: topic.name,
+      topicSlug: topic.slug,
       targetQuery: opportunity.query,
       publishedAt: new Date().toISOString(),
       provider: ai.provider,
@@ -317,6 +358,13 @@ Do not include HTML, markdown, external citations, or facts not included in this
 if (publishedBatch.length > 0) {
   fs.writeFileSync(path.join(blogDir, 'index.json'), JSON.stringify(existing, null, 2), 'utf8');
   fs.writeFileSync(path.join(blogDir, 'index.html'), renderBlogIndex(existing), 'utf8');
+  for (const topic of BLOG_TOPICS) {
+    const topicArticles = existing.filter((a) => (a.topicSlug || classifyTopic(`${a.title} ${a.targetQuery}`).slug) === topic.slug);
+    const topicDir = path.join(blogDir, 'topics', topic.slug);
+    fs.mkdirSync(topicDir, { recursive: true });
+    fs.writeFileSync(path.join(topicDir, 'index.html'), renderTopicPage(topic, topicArticles), 'utf8');
+    sitemap = addSitemapEntry(sitemap, `${siteOrigin}/blog/topics/${topic.slug}/`, today);
+  }
   fs.writeFileSync(sitemapPath, sitemap, 'utf8');
 }
 

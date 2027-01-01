@@ -42,7 +42,8 @@ export type AppView =
   | 'service-qa-security'
   | 'privacy-policy'
   | 'terms'
-  | 'data-deletion';
+  | 'data-deletion'
+  | 'blog';
 
 interface NavbarProps {
   currentView: AppView;

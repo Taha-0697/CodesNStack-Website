@@ -58,13 +58,17 @@ jobs:
       - name: Run Video QA Agent (pixel-perfect 1080x1080, H.264/AAC, SRT sync)
         run: node scripts/test-videos.mjs
 
-      - name: Upload video draft artifact
+      - name: Upload video drafts, story & PDF report artifact
         uses: actions/upload-artifact@v6
         with:
           name: codesnstack-story-video-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            social-media/videos/**
+            social-media/videos/*/*/*/ep*/*.mp4
+            social-media/videos/*/*/*/ep*/*.srt
+            social-media/videos/*/*/*/full-video/*.mp4
+            social-media/videos/*/*/*/story-and-captions.md
+            social-media/videos/*/*/*/video-report.pdf
 
       - name: Commit & Publish ONLY when approved (approve_publish == true)
         if: inputs.approve_publish == 'true'

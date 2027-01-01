@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { generateVideoReportPdf } from './generate-video-report-pdf.mjs';
 
 const root = process.cwd();
 const videosRoot = path.join(root, 'social-media', 'videos');
@@ -123,9 +124,9 @@ const qaReport = {
   captions: srtChecks,
 };
 
-const outPath = path.join(path.dirname(reportPath), 'video-qa-report.json');
-fs.writeFileSync(outPath, JSON.stringify(qaReport, null, 2), 'utf8');
-console.log(`[video-qa-agent] ${passed ? 'PASS' : 'FAIL'} — ${videoChecks.length} videos, ${srtChecks.length} captions -> ${path.relative(root, outPath)}`);
+const reportDir = path.dirname(reportPath);
+const pdfPath = await generateVideoReportPdf({ reportDir, storyReport: report, qaReport });
+console.log(`[video-qa-agent] ${passed ? 'PASS' : 'FAIL'} — ${videoChecks.length} videos, ${srtChecks.length} captions -> ${path.relative(root, pdfPath)}`);
 
 if (!passed) {
   for (const c of allChecks.filter((x) => !x.ok)) {

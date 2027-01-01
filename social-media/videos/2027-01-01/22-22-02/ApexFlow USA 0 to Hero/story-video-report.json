@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2027-01-01T22:24:57.896Z",
+  "seriesId": "usa-b2b-automation",
+  "market": "USA (B2B & SaaS)",
+  "storyTitle": "ApexFlow USA 0 to Hero",
+  "totalEpisodes": 3,
+  "episodes": [
+    {
+      "generatedAt": "2027-01-01T22:23:23.156Z",
+      "episode": 1,
+      "arc": "USA Story • Ep 1 of 3 • The Problem",
+      "title": "Bloated SaaS Bills & Slow B2B Lead Speed",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep1/ep1.mp4",
+      "format": "1:1 (1080x1080 — Instagram, Facebook, LinkedIn & Shorts compatible)",
+      "durationSeconds": 25,
+      "voicesUsed": [
+        "edge-tts:en-US-AndrewNeural",
+        "edge-tts:en-US-AvaMultilingualNeural"
+      ],
+      "captions": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep1/ep1.srt"
+    },
+    {
+      "generatedAt": "2027-01-01T22:24:06.412Z",
+      "episode": 2,
+      "arc": "USA Story • Ep 2 of 3 • Custom Build",
+      "title": "AI Lead Qualification + Owned Web Portal",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep2/ep2.mp4",
+      "format": "1:1 (1080x1080 — Instagram, Facebook, LinkedIn & Shorts compatible)",
+      "durationSeconds": 14.79,
+      "voicesUsed": [
+        "edge-tts:en-US-AvaMultilingualNeural",
+        "edge-tts:en-US-AndrewNeural"
+      ],
+      "captions": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep2/ep2.srt"
+    },
+    {
+      "generatedAt": "2027-01-01T22:24:57.711Z",
+      "episode": 3,
+      "arc": "USA Story • Ep 3 of 3 • 0 to Hero",
+      "title": "Global Scale With 24/7 Engineering Support",
+      "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep3/ep3.mp4",
+      "format": "1:1 (1080x1080 — Instagram, Facebook, LinkedIn & Shorts compatible)",
+      "durationSeconds": 17.64,
+      "voicesUsed": [
+        "edge-tts:en-US-AndrewNeural",
+        "edge-tts:en-US-AvaMultilingualNeural"
+      ],
+      "captions": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/ep3/ep3.srt"
+    }
+  ],
+  "fullVideo": {
+    "file": "social-media/videos/2027-01-01/22-22-02/ApexFlow USA 0 to Hero/full-video/full-video.mp4",
+    "durationSeconds": 57.43,
+    "episodesIncluded": [
+      1,
+      2,
+      3
+    ]
+  }
+}

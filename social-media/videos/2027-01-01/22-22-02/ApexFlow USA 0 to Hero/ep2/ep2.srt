@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:08,150
+Our AI agent now qualifies inbound US leads in one point two seconds and books demos straight onto the sales calendar.
+
+2
+00:00:08,150 --> 00:00:14,788
+We cut software overhead by sixty percent while boosting active users and demo bookings every single week.

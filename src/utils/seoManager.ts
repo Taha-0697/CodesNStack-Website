@@ -147,6 +147,13 @@ export const ROUTE_SEO_META: Record<AppView, RouteSeoMeta> = {
     canonicalPath: '/data-deletion',
     robots: 'noindex, nofollow',
   },
+  blog: {
+    title: 'Tech & Software Engineering Blogs | CodesNStack',
+    description:
+      'Explore AI-researched guides on custom ERPs, Odoo, web & mobile apps, AI agents, cloud DevOps, e-commerce, and technical SEO.',
+    keywords: 'software engineering blog, custom ERP guide, Odoo tips, AI automation blog, technical SEO, CodesNStack',
+    canonicalPath: '/blog/',
+  },
   admin: {
     title: 'Command Center | CodesNStack',
     description: 'Internal CodesNStack administration and automation portal.',
