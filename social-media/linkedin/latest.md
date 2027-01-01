@@ -1,15 +1,15 @@
 # CodesNStack LINKEDIN Post (2027-01-01 · PM UTC)
 
-_Theme:_ **Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing**  
-_Pillar:_ Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing  
+_Theme:_ **Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo**  
+_Pillar:_ Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
 _Video Publish Status:_ `pending_publish`  
-_Image:_ `social-media/linkedin/2027-01-01/codesnstack-linkedin-20270101T230524427Z-53213612912.png` (`branded-render:png`)
+_Image:_ `social-media/linkedin/2027-01-01/codesnstack-linkedin-20270101T231756000Z-53215056092.png` (`branded-render:png`)
 
 ---
 
-Fun fact: customers don't wait 6 hours for a manual reply anymore. Here is how Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing fixes that.
+Still running a growing company on a 47-tab spreadsheet named "FINAL_v9_REAL"? Let's talk about Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo.
 
 What breaks first when a business scales on duct-taped tools:
 • Manual handoffs that lose warm leads after hours

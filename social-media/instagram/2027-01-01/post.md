@@ -1,17 +1,17 @@
 # CodesNStack INSTAGRAM Post (2027-01-01 · PM UTC)
 
-_Theme:_ **Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing**  
-_Pillar:_ Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing  
+_Theme:_ **Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo**  
+_Pillar:_ Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
 _Video Publish Status:_ `pending_publish`  
-_Image:_ `social-media/instagram/2027-01-01/codesnstack-instagram-20270101T230524427Z-53213612912.png` (`branded-render:png`)
+_Image:_ `social-media/instagram/2027-01-01/codesnstack-instagram-20270101T231756000Z-53215056092.png` (`branded-render:png`)
 
 ---
 
 POV: Your team is still copy-pasting orders between WhatsApp and Excel at 11 PM.
 
-Time for an upgrade: Catching Revenue-Breaking Bugs Before Customers Do with Automated Unit & Playwright E2E Testing
+Time for an upgrade: Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo
 • 24/7 AI chatbots + RAG answers
 • Custom ERPs, Odoo, Shopify & Mobile Apps
 • Automated CRM & WhatsApp workflows
