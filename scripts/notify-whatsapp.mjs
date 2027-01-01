@@ -15,6 +15,7 @@ const templateName = (process.env.WHATSAPP_REPORT_TEMPLATE_NAME || '').trim();
 const language = (process.env.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en').trim();
 const runUrl = (process.env.ALERT_URL || '').trim();
 const reportPath = (process.env.ALERT_REPORT_PATH || '').trim();
+const strictUnconfigured = String(process.env.WHATSAPP_STRICT_CONFIG || '').toLowerCase() === 'true';
 
 function summarizeReport() {
   if (!reportPath || !fs.existsSync(reportPath)) {
@@ -44,26 +45,26 @@ function summarizeReport() {
   }
 }
 
-const bodyText = [
-  title,
-  summarizeReport(),
-  runUrl ? `Run: ${runUrl}` : '',
-]
+function skipOrFail(message) {
+  console.warn(`[notify-whatsapp] ${message}`);
+  process.exit(strictUnconfigured ? 1 : 0);
+}
+
+const bodyText = [title, summarizeReport(), runUrl ? `Run: ${runUrl}` : '']
   .filter(Boolean)
-  .join('\n')
+  .join(' | ')
+  .replace(/\s+/g, ' ')
+  .trim()
   .slice(0, 900);
 
 if (!token || !phoneNumberId || !rawAdmin) {
-  console.error('[notify-whatsapp] Not sent: configure WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_ADMIN_NUMBER in Actions secrets.');
-  process.exit(1);
+  skipOrFail('Not sent: configure WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_ADMIN_NUMBER in Actions secrets.');
 }
 if (!templateName) {
-  console.error('[notify-whatsapp] Not sent: configure an approved WHATSAPP_REPORT_TEMPLATE_NAME Actions variable; free-form business-initiated text is intentionally disabled.');
-  process.exit(1);
+  skipOrFail('Not sent: configure an approved WHATSAPP_REPORT_TEMPLATE_NAME Actions variable; free-form business-initiated text is intentionally disabled.');
 }
 if (String(process.env.WHATSAPP_ADMIN_OPTED_IN || '').toLowerCase() !== 'true') {
-  console.error('[notify-whatsapp] Not sent: confirm the admin recipient opted in, then set WHATSAPP_ADMIN_OPTED_IN=true.');
-  process.exit(1);
+  skipOrFail('Not sent: confirm the admin recipient opted in, then set WHATSAPP_ADMIN_OPTED_IN=true.');
 }
 
 const controller = new AbortController();
