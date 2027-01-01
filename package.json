@@ -19,8 +19,12 @@
     "seo:audit": "node scripts/seo-audit.mjs",
     "seo:ai": "node scripts/seo-ai-daily.mjs",
     "seo:index": "node scripts/seo-index-daily.mjs",
+    "seo:publish": "node scripts/seo-blog-publish.mjs",
     "social:daily": "node scripts/social-daily.mjs",
-    "auto-video": "node scripts/ingest-website.mjs && node scripts/gen-audio.mjs && node scripts/gen-video.mjs"
+    "auto-video": "node scripts/gen-video.mjs",
+    "test:videos": "node scripts/test-videos.mjs",
+    "remotion:studio": "remotion studio remotion/index.ts",
+    "remotion:render": "remotion render remotion/index.ts CodesNStack-Ep1 social-media/generated/remotion-ep1.mp4"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1171.0",
@@ -39,6 +43,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@remotion/cli": "^4.0.553",
     "@types/bcryptjs": "^2.4.6",
     "@types/canvas-confetti": "^1.9.0",
     "@types/dompurify": "^3.0.5",
@@ -50,6 +55,7 @@
     "oxlint": "^1.81.0",
     "postcss": "^8.5.28",
     "prisma": "^6.19.3",
+    "remotion": "^4.0.553",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",

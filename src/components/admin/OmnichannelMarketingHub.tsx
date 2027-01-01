@@ -25,7 +25,6 @@ import {
   RefreshCw,
   X as CloseIcon,
   Edit,
-  Globe,
   Radio
 } from 'lucide-react';
 
@@ -39,82 +38,54 @@ interface OmnichannelMarketingHubProps {
   canManage: boolean;
 }
 
-// Initial Mock Connected Accounts for Google, Meta, LinkedIn, X
-const INITIAL_ACCOUNTS: PlatformAccountConnection[] = [
-  {
-    id: 'conn-google',
-    platform: 'Google Ads',
-    accountName: 'CodesNStack Global (Search & Demand Gen)',
-    accountId: '824-910-4491',
-    status: 'connected',
-    lastSyncedAt: '3 mins ago',
-    webhookUrl: 'https://api.codesnstack.com/v1/webhooks/google-ads',
-    apiKeyMasked: 'AIzaSyD984••••••••••••••••382kL',
-    developerToken: 'dev-tok-98402941-nx'
-  },
-  {
-    id: 'conn-meta',
-    platform: 'Meta Ads',
-    accountName: 'CodesNStack (Facebook & Instagram Business)',
-    accountId: 'act_94820194820',
-    status: 'connected',
-    lastSyncedAt: '12 mins ago',
-    webhookUrl: 'https://api.codesnstack.com/v1/webhooks/meta-conversions',
-    apiKeyMasked: 'EAAG9824••••••••••••••••ZAd10',
-    developerToken: 'graph-api-v20.0'
-  },
-  {
-    id: 'conn-linkedin',
-    platform: 'LinkedIn',
-    accountName: 'CodesNStack Official Page (B2B Enterprise)',
-    accountId: 'urn:li:organization:8492041',
-    status: 'connected',
-    lastSyncedAt: '1 hour ago',
-    webhookUrl: 'https://api.codesnstack.com/v1/webhooks/linkedin-leads',
-    apiKeyMasked: 'AQVz••••••••••••••••09Lp',
-    developerToken: 'linkedin-marketing-developer'
-  },
-  {
-    id: 'conn-x',
-    platform: 'X',
-    accountName: '@CodesNStackSystems (X Ads & Developer API v2)',
-    accountId: 'x-ad-account-583091',
-    status: 'connected',
-    lastSyncedAt: '25 mins ago',
-    webhookUrl: 'https://api.codesnstack.com/v1/webhooks/x-campaigns',
-    apiKeyMasked: 'Bearer AAAAAAAAAAAAAAAAAAAA••••••••3a9f',
-    developerToken: 'x-api-v2-developer'
-  }
-];
+type MetricRow = {
+  date?: string;
+  clicks?: number;
+  impressions?: number;
+  ctr?: number;
+  averagePosition?: number | null;
+  query?: string;
+  page?: string;
+};
 
-// Initial Posts for Composer History
-const INITIAL_POSTS: SocialAdPost[] = [
-  {
-    id: 'post-1',
-    title: 'Custom ERP vs Generic SaaS Case Study',
-    platforms: ['Google Ads', 'LinkedIn', 'X'],
-    headline: 'Why High-Growth Logistics Firms in Dubai Replaced Monolithic ERP with .NET Core & Next.js',
-    copy: 'Legacy ERP bottlenecks cost enterprise operations 35% in wasted processing cycles. CodesNStack architected a bi-directional custom ERP with sub-30ms API response and automated ZATCA invoicing. Discover the technical architecture breakdown.',
-    mediaUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
-    ctaText: 'Read Architecture Case Study',
-    targetUrl: 'https://codesnstack.com/#casestudies',
-    status: 'published',
-    createdAt: 'Yesterday at 3:15 PM'
-  },
-  {
-    id: 'post-2',
-    title: 'Q3 Enterprise Architecture Audit Promo',
-    platforms: ['Meta Ads', 'LinkedIn', 'Google Ads'],
-    headline: 'Zero-Debt Software Modernization for Mid-Market Enterprises',
-    copy: 'Migrate mission-critical business logic to modern microservices without disrupting live workflows. Book a senior engineering architecture review with CodesNStack.',
-    mediaUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80',
-    ctaText: 'Claim Free Audit',
-    targetUrl: 'https://codesnstack.com/#estimator',
-    status: 'scheduled',
-    scheduledFor: 'Tomorrow, 09:00 AM UTC',
-    createdAt: 'Today at 10:45 AM'
-  }
-];
+type AnalyticsWorkflowRun = {
+  id: number;
+  name: string;
+  branch: string;
+  status: string;
+  conclusion: string | null;
+  url: string;
+  runNumber: number;
+  createdAt: string;
+};
+
+type AnalyticsSource<T = unknown> = {
+  status: string;
+  message?: string;
+  data?: T;
+  global?: MetricRow;
+  oman?: MetricRow;
+  queries?: MetricRow[];
+  pages?: MetricRow[];
+  articles?: MetricRow[];
+  trend?: MetricRow[];
+  dateRange?: { startDate: string; endDate: string };
+};
+
+type AnalyticsData = {
+  checkedAt: string;
+  searchConsole: AnalyticsSource;
+  facebookOrganic: AnalyticsSource;
+  instagramOrganic: AnalyticsSource;
+  linkedInReadOnly: AnalyticsSource;
+  businessProfile: AnalyticsSource;
+  whatsapp?: AnalyticsSource;
+  workflowRuns: AnalyticsSource<AnalyticsWorkflowRun[]>;
+};
+
+const INITIAL_ACCOUNTS: PlatformAccountConnection[] = [];
+
+const INITIAL_POSTS: SocialAdPost[] = [];
 
 export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = ({
   marketingSettings,
@@ -150,8 +121,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
   // Account Connections State
   const [accounts, setAccounts] = useState<PlatformAccountConnection[]>(() => {
     try {
-      const saved = localStorage.getItem('codesnstack_marketing_accounts');
-      return saved ? JSON.parse(saved) : INITIAL_ACCOUNTS;
+      return INITIAL_ACCOUNTS;
     } catch {
       return INITIAL_ACCOUNTS;
     }
@@ -180,14 +150,35 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
 
   const [postsList, setPostsList] = useState<SocialAdPost[]>(() => {
     try {
-      const saved = localStorage.getItem('codesnstack_marketing_posts');
-      return saved ? JSON.parse(saved) : INITIAL_POSTS;
+      return INITIAL_POSTS;
     } catch {
       return INITIAL_POSTS;
     }
   });
 
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: 'success' | 'info' } | null>(null);
+  const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
+  const [analyticsError, setAnalyticsError] = useState('');
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
+  useEffect(() => {
+    if (activeSubTab !== 'analytics') return;
+    const controller = new AbortController();
+    setAnalyticsLoading(true);
+    setAnalyticsError('');
+    fetch('/api/analytics', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Sign in with an analytics-enabled admin account.' : 'Analytics API is unavailable.');
+        return response.json() as Promise<AnalyticsData>;
+      })
+      .then(setAnalyticsData)
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        setAnalyticsError(error instanceof Error ? error.message : 'Analytics API is unavailable.');
+      })
+      .finally(() => setAnalyticsLoading(false));
+    return () => controller.abort();
+  }, [activeSubTab]);
 
   useEffect(() => {
     const syncMarketingFromNeon = async () => {
@@ -296,14 +287,8 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
 
   // Test Ping Connection
   const handleTestPing = (id: string) => {
-    setTestPingState(prev => ({ ...prev, [id]: 'pinging' }));
-    setTimeout(() => {
-      setTestPingState(prev => ({ ...prev, [id]: 'success' }));
-      showNotification(`API Ping Successful: 200 OK (Latency: 42ms)`);
-      setTimeout(() => {
-        setTestPingState(prev => ({ ...prev, [id]: 'idle' }));
-      }, 3000);
-    }, 800);
+    setTestPingState(prev => ({ ...prev, [id]: 'idle' }));
+    showNotification('Connection status is not verified by a simulated ping. Use the read-only analytics status for real API results.', 'info');
   };
 
   // Handle Save Connection Keys
@@ -331,7 +316,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       platform: newCampaignForm.platform,
       dailyBudget: Number(newCampaignForm.dailyBudget) || 100,
       targetRegion: newCampaignForm.targetRegion.trim(),
-      status: 'active',
+      status: 'draft',
       impressions: 0,
       clicks: 0,
       conversions: 0,
@@ -345,7 +330,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       dailyBudget: 150,
       targetRegion: 'GCC (UAE, Saudi Arabia, Qatar, Oman)'
     });
-    showNotification('New campaign launched across omnichannel network.');
+    showNotification('Campaign record saved. Provider delivery and paid campaign creation are not performed here.', 'info');
   };
 
   // Handle Budget Update
@@ -359,7 +344,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
     showNotification(`Daily budget updated to $${newBudgetVal}/day.`);
   };
 
-  // Handle Composer Publish / Schedule
+  // Save an internal creative draft; this handler never publishes to a provider.
   const handlePublishComposerPost = (isScheduleAction = false) => {
     if (!composerForm.headline.trim()) return;
 
@@ -372,7 +357,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       mediaUrl: composerForm.mediaUrl,
       ctaText: composerForm.ctaText,
       targetUrl: composerForm.targetUrl,
-      status: isScheduleAction || composerForm.isScheduled ? 'scheduled' : 'published',
+      status: isScheduleAction || composerForm.isScheduled ? 'scheduled' : 'draft',
       scheduledFor: isScheduleAction || composerForm.isScheduled ? composerForm.scheduledDateTime : undefined,
       createdAt: 'Just now'
     };
@@ -406,8 +391,8 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
 
     showNotification(
       isScheduleAction || composerForm.isScheduled
-        ? `Ad Creative scheduled for ${composerForm.scheduledDateTime} across ${composerForm.platforms.join(', ')}.`
-        : `Published creative instantly across ${composerForm.platforms.join(', ')}!`
+        ? `Internal schedule record saved for ${composerForm.scheduledDateTime}; no platform was contacted.`
+        : 'Creative record saved internally; no social or advertising platform was contacted.'
     );
   };
 
@@ -426,15 +411,6 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
 
     return platformMatch && statusMatch;
   });
-
-  // Calculate Consolidated Analytics
-  const totalSpend = allCampaigns.reduce((acc, c) => acc + (c.spent || 0), 0);
-  const totalImpressions = allCampaigns.reduce((acc, c) => acc + (c.impressions || 0), 0);
-  const totalClicks = allCampaigns.reduce((acc, c) => acc + (c.clicks || 0), 0);
-  const totalConversions = allCampaigns.reduce((acc, c) => acc + (c.conversions || 0), 0);
-  const avgCtr = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(2) : '0.00';
-  const avgCpa = totalConversions > 0 ? (totalSpend / totalConversions).toFixed(2) : '0.00';
-  const totalDailyBudget = allCampaigns.filter(c => c.status === 'active').reduce((acc, c) => acc + (c.dailyBudget || 0), 0);
 
   // Platform Badge helper
   const getPlatformBadge = (platform: string) => {
@@ -506,34 +482,18 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-xs font-mono font-semibold mb-3">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-sky-400" />
-              <span>Omnichannel Growth Engine • Active</span>
+              <span>Provider-backed reporting • read-only</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Omnichannel Marketing & Ad Campaign Hub
+              Marketing Records & Organic Performance
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-2xl mt-1.5 leading-relaxed">
-              Create, run, schedule, and orchestrate paid campaigns & organic content across{' '}
-              <strong className="text-blue-700 dark:text-sky-300 font-bold">Google Ads</strong>,{' '}
-              <strong className="text-indigo-800 dark:text-indigo-300 font-bold">Meta Ads</strong>,{' '}
-              <strong className="text-blue-800 dark:text-blue-400 font-bold">LinkedIn B2B</strong>, and{' '}
-              <strong className="text-slate-900 dark:text-white font-bold">X (Twitter)</strong>.
+              Manage internal campaign records and drafts. Organic performance is read-only and shown only when provider APIs return data; this page does not create ads or publish posts.
             </p>
           </div>
 
-          {/* Quick Metrics Capsule */}
-          <div className="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-white/5 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 shrink-0">
-            <div className="px-3 py-1 border-r border-slate-200 dark:border-white/10">
-              <span className="block text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase font-semibold">Active Budget</span>
-              <span className="text-base font-bold text-emerald-700 dark:text-emerald-400">${totalDailyBudget}/day</span>
-            </div>
-            <div className="px-3 py-1 border-r border-slate-200 dark:border-white/10">
-              <span className="block text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase font-semibold">Total Leads</span>
-              <span className="text-base font-bold text-blue-700 dark:text-sky-300">{totalConversions}</span>
-            </div>
-            <div className="px-3 py-1">
-              <span className="block text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase font-semibold">Avg CTR</span>
-              <span className="text-base font-bold text-amber-800 dark:text-amber-300">{avgCtr}%</span>
-            </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
+            Read-only performance dashboard · live metrics load from configured provider APIs.
           </div>
         </div>
 
@@ -575,7 +535,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
             }`}
           >
             <TrendingUp className="w-4 h-4" />
-            <span>Consolidated Analytics & ROAS</span>
+            <span>Organic Analytics</span>
           </button>
 
           <button
@@ -588,7 +548,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
             }`}
           >
             <Key className="w-4 h-4" />
-            <span>Account Connections & APIs ({accounts.filter(a => a.status === 'connected').length}/4)</span>
+            <span>Configured Account Records ({accounts.filter(a => a.status === 'connected').length})</span>
           </button>
 
           <button
@@ -659,7 +619,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Launch New Campaign</span>
+                  <span>Add Campaign Record</span>
                 </button>
               )}
             </div>
@@ -693,7 +653,6 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                     filteredCampaigns.map(camp => {
                       const badge = getPlatformBadge(camp.platform);
                       const ctr = camp.impressions > 0 ? ((camp.clicks / camp.impressions) * 100).toFixed(2) : '0.00';
-                      const roas = camp.spent > 0 ? (camp.conversions * 125 / camp.spent).toFixed(1) : '3.8';
 
                       return (
                         <tr key={camp.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
@@ -782,7 +741,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
 
                           <td className="px-5 py-3.5 font-mono whitespace-nowrap">
                             <div className="text-slate-900 dark:text-white font-semibold">${camp.spent.toLocaleString()}</div>
-                            <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">{roas}x ROAS</div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">Revenue attribution unavailable</div>
                           </td>
 
                           {canManage && (
@@ -966,10 +925,10 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                 </div>
               </div>
 
-              {/* Block 3: Schedule & Publish */}
+              {/* Block 3: Internal draft schedule */}
               <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
                 <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-sky-400">
-                  3. Schedule &amp; Publish
+                  3. Save an internal draft
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -977,10 +936,10 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                     <Calendar className="w-4 h-4 text-indigo-500 shrink-0" />
                     <div>
                       <span className="text-xs font-bold text-slate-900 dark:text-white block">
-                        Automated Scheduler
+                        Internal schedule date
                       </span>
                       <span className="text-[10px] text-slate-500">
-                        Release simultaneously across selected platform timezones.
+                        Saved as a record only; no automatic release or provider API call.
                       </span>
                     </div>
                   </div>
@@ -1000,7 +959,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                     className="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Clock className="w-4 h-4" />
-                    <span>Schedule Post</span>
+                    <span>Save Schedule Internally</span>
                   </button>
 
                   <button
@@ -1009,7 +968,7 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
                     className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Publish to {composerForm.platforms.length} Platforms Now</span>
+                    <span>Save Draft Internally</span>
                   </button>
                 </div>
               </div>
@@ -1268,139 +1227,126 @@ export const OmnichannelMarketingHub: React.FC<OmnichannelMarketingHubProps> = (
       {/* ========================================================= */}
       {activeSubTab === 'analytics' && (
         <div className="space-y-6">
-          
-          {/* Top KPI Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              { label: 'Total Ad Spend', value: `$${totalSpend.toLocaleString()}`, trend: '+12.4%', color: 'text-indigo-700 dark:text-indigo-400' },
-              { label: 'Total Impressions', value: totalImpressions.toLocaleString(), trend: '+28.2%', color: 'text-blue-700 dark:text-sky-400' },
-              { label: 'Total Ad Clicks', value: totalClicks.toLocaleString(), trend: '+15.6%', color: 'text-blue-700 dark:text-blue-400' },
-              { label: 'Average CTR', value: `${avgCtr}%`, trend: '+0.4%', color: 'text-amber-800 dark:text-amber-400' },
-              { label: 'Qualified Leads', value: `${totalConversions} Leads`, trend: '+21.8%', color: 'text-emerald-700 dark:text-emerald-400' },
-              { label: 'Average CPA', value: `$${avgCpa}`, trend: '-8.5%', color: 'text-emerald-700 dark:text-emerald-400' }
-            ].map((kpi, idx) => (
-              <div
-                key={idx}
-                className="glass-panel p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
-              >
-                <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold block truncate">
-                  {kpi.label}
-                </span>
-                <span className={`text-xl font-extrabold block mt-1 ${kpi.color}`}>
-                  {kpi.value}
-                </span>
-                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-0.5 mt-1">
-                  <TrendingUp className="w-3 h-3" />
-                  <span>{kpi.trend} vs last month</span>
-                </span>
+            <div className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white">Organic performance (read-only)</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Provider-reported trends are shown when available; no ad spend, conversions, ROAS, or rankings are estimated.</p>
+                </div>
+                {analyticsData?.checkedAt && <span className="text-xs text-slate-500">Checked {new Date(analyticsData.checkedAt).toLocaleString()}</span>}
               </div>
-            ))}
-          </div>
-
-          {/* Channel Comparison Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              {
-                platform: 'Google Ads',
-                sub: 'Search & High-Intent ERP Queries',
-                spend: '$2,480',
-                clicks: '2,150',
-                leads: '84 Leads',
-                cpa: '$29.52',
-                ctr: '4.46%',
-                badgeClass: 'text-blue-700 dark:text-blue-400 border-blue-500/20 bg-blue-500/10'
-              },
-              {
-                platform: 'LinkedIn B2B',
-                sub: 'CTO / VP Architecture Demographics',
-                spend: '$1,890',
-                clicks: '980',
-                leads: '42 Leads',
-                cpa: '$45.00',
-                ctr: '3.71%',
-                badgeClass: 'text-blue-700 dark:text-sky-400 border-sky-500/20 bg-sky-500/10'
-              },
-              {
-                platform: 'Meta Ads',
-                sub: 'Custom Mobile & React Portals Showcase',
-                spend: '$720',
-                clicks: '640',
-                leads: '19 Leads',
-                cpa: '$37.89',
-                ctr: '3.23%',
-                badgeClass: 'text-indigo-700 dark:text-indigo-400 border-indigo-500/20 bg-indigo-500/10'
-              },
-              {
-                platform: 'X (Twitter)',
-                sub: 'Tech Founders & Developer Community',
-                spend: '$450',
-                clicks: '390',
-                leads: '14 Leads',
-                cpa: '$32.14',
-                ctr: '3.90%',
-                badgeClass: 'text-slate-700 dark:text-slate-300 border-slate-500/20 bg-slate-500/10'
-              }
-            ].map((ch, i) => (
-              <div
-                key={i}
-                className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className={`px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${ch.badgeClass}`}>
-                    {ch.platform}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">{ch.leads}</span>
-                </div>
-                
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">{ch.sub}</p>
-
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-mono">
-                  <div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-semibold">Spend</span>
-                    <span className="font-bold text-slate-900 dark:text-white">{ch.spend}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-semibold">Clicks</span>
-                    <span className="font-bold text-slate-900 dark:text-white">{ch.clicks}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-semibold">Avg CPA</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{ch.cpa}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-semibold">CTR</span>
-                    <span className="font-bold text-amber-800 dark:text-amber-400">{ch.ctr}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Regional Pipeline Breakdown */}
-          <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-4">
-            <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 text-indigo-500" />
-              <span>Enterprise Lead Inflow by Geographic Market</span>
-            </h4>
-            
-            <div className="space-y-3">
-              {[
-                { region: 'GCC & Middle East (UAE, Saudi Arabia, Qatar, Oman)', leads: 82, pct: '56%', bar: 'bg-indigo-600' },
-                { region: 'United Kingdom & Western Europe (London, Berlin)', leads: 38, pct: '26%', bar: 'bg-sky-500' },
-                { region: 'North America (US & Canada SaaS Founders)', leads: 25, pct: '18%', bar: 'bg-emerald-500' }
-              ].map((geo, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">{geo.region}</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">{geo.leads} Leads ({geo.pct})</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div className={`h-full ${geo.bar} rounded-full`} style={{ width: geo.pct }} />
-                  </div>
-                </div>
-              ))}
+              {analyticsLoading && <p className="mt-4 text-sm text-indigo-700 dark:text-indigo-300" role="status">Loading configured provider APIs…</p>}
+              {analyticsError && <p className="mt-4 text-sm text-rose-700 dark:text-rose-300" role="alert">{analyticsError}</p>}
             </div>
-          </div>
+
+            {analyticsData && (
+              <>
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">Google Search Console</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{analyticsData.searchConsole.message || `Search results ${analyticsData.searchConsole.dateRange?.startDate || ''} to ${analyticsData.searchConsole.dateRange?.endDate || ''}. Average position reflects Search Console data, not a ranking guarantee.`}</p>
+                  </div>
+                  {analyticsData.searchConsole.global && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {([
+                        ['Global context', analyticsData.searchConsole.global],
+                        ['Oman (OMN)', analyticsData.searchConsole.oman],
+                      ] as const).map(([label, metrics]) => (
+                        <div key={label} className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                          <strong className="text-sm text-slate-900 dark:text-white">{label}</strong>
+                          <p className="mt-2 text-xs text-slate-700 dark:text-slate-300">
+                            Clicks: {metrics?.clicks ?? '—'} · Impressions: {metrics?.impressions ?? '—'} · CTR: {metrics?.ctr === undefined ? '—' : `${(metrics.ctr * 100).toFixed(2)}%`} · Avg. position: {metrics?.averagePosition ?? '—'}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {analyticsData.searchConsole.status !== 'configured' && <p className="text-sm text-amber-800 dark:text-amber-300">{analyticsData.searchConsole.message}</p>}
+                  {(['queries', 'pages'] as const).map((dimension) => (
+                    <div key={dimension} className="overflow-x-auto">
+                      <h5 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-2">Top {dimension}</h5>
+                      <table className="w-full text-xs text-left">
+                        <thead><tr><th className="py-2">{dimension === 'queries' ? 'Query' : 'Page'}</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg. position</th></tr></thead>
+                        <tbody>{(analyticsData.searchConsole[dimension] || []).slice(0, 10).map((row, index) => (
+                          <tr key={`${row.query || row.page}-${index}`} className="border-t border-slate-200 dark:border-slate-700">
+                            <td className="py-2 pr-3 break-all">{row.query || row.page}</td><td>{row.clicks ?? '—'}</td><td>{row.impressions ?? '—'}</td><td>{row.ctr === undefined ? '—' : `${(row.ctr * 100).toFixed(2)}%`}</td><td>{row.averagePosition ?? '—'}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  ))}
+                  {analyticsData.searchConsole.trend?.length ? (
+                    <div className="overflow-x-auto">
+                      <h5 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-2">Daily Search Console trend</h5>
+                      <table className="w-full text-xs text-left">
+                        <thead><tr><th className="py-2">Date</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg. position</th></tr></thead>
+                        <tbody>{[...analyticsData.searchConsole.trend].sort((a, b) => String(a.date).localeCompare(String(b.date))).map((row) => (
+                          <tr key={row.date} className="border-t border-slate-200 dark:border-slate-700">
+                            <td className="py-2 pr-3">{row.date || '—'}</td><td>{row.clicks ?? '—'}</td><td>{row.impressions ?? '—'}</td><td>{row.ctr === undefined ? '—' : `${(row.ctr * 100).toFixed(2)}%`}</td><td>{row.averagePosition ?? '—'}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  ) : null}
+                  <div className="overflow-x-auto">
+                    <h5 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-2">Published blog performance</h5>
+                    {analyticsData.searchConsole.articles?.length ? (
+                      <table className="w-full text-xs text-left">
+                        <thead><tr><th className="py-2">Article URL</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg. position</th></tr></thead>
+                        <tbody>{analyticsData.searchConsole.articles.map((row) => (
+                          <tr key={row.page} className="border-t border-slate-200 dark:border-slate-700">
+                            <td className="py-2 pr-3 break-all">{row.page || '—'}</td><td>{row.clicks ?? '—'}</td><td>{row.impressions ?? '—'}</td><td>{row.ctr === undefined ? '—' : `${(row.ctr * 100).toFixed(2)}%`}</td><td>{row.averagePosition ?? '—'}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    ) : <p className="text-xs text-slate-600 dark:text-slate-400">No indexed blog-page data is available in this date range yet.</p>}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {([
+                    ['Facebook organic insights', analyticsData.facebookOrganic],
+                    ['Instagram organic insights', analyticsData.instagramOrganic],
+                    ['LinkedIn read-only analytics', analyticsData.linkedInReadOnly],
+                    ['Google Business Profile performance', analyticsData.businessProfile],
+                    ...(analyticsData.whatsapp ? [['WhatsApp Business & Webhook', analyticsData.whatsapp] as const] : []),
+                  ] as const).map(([label, source]) => {
+                    const rows = Array.isArray(source.data) ? source.data as Array<{ name?: string; values?: Array<{ value?: string | number }> }> : [];
+                    return <section key={String(label)} className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">{label}</h4>
+                      <p className="mt-2 text-xs font-semibold uppercase text-indigo-700 dark:text-indigo-300">{source.status}</p>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{source.message || (source.status === 'configured' ? 'Read-only data returned by provider API.' : 'No provider data available.')}</p>
+                      {rows.length > 0 && <ul className="mt-3 space-y-1 text-xs text-slate-700 dark:text-slate-300">{rows.map((metric, index) => <li key={`${metric.name}-${index}`}>{metric.name || 'Metric'}: {metric.values?.[0]?.value ?? '—'}</li>)}</ul>}
+                      {label === 'LinkedIn read-only analytics' && source.status === 'configured' && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Read-only endpoint used; no post or publishing endpoint is called.</p>}
+                    </section>;
+                  })}
+                </div>
+                <section className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Recent automation runs</h4>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Live GitHub Actions status for the latest repository runs.</p>
+                  {analyticsData.workflowRuns.status !== 'configured' ? (
+                    <p className="mt-3 text-sm text-amber-800 dark:text-amber-300">{analyticsData.workflowRuns.message || 'Workflow status is unavailable.'}</p>
+                  ) : analyticsData.workflowRuns.data?.length ? (
+                    <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
+                      {analyticsData.workflowRuns.data.map((run) => (
+                        <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                          <div>
+                            <p className="text-sm font-medium text-slate-900 dark:text-white">{run.name}</p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400">{run.branch} · {run.createdAt ? new Date(run.createdAt).toLocaleString() : 'time unavailable'}</p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className={`text-xs font-semibold ${run.conclusion === 'success' ? 'text-emerald-700 dark:text-emerald-300' : run.conclusion === 'failure' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>{run.conclusion || run.status}</span>
+                            {run.url && <a className="text-xs text-indigo-700 dark:text-indigo-300 underline" href={run.url} target="_blank" rel="noreferrer">Run #{run.runNumber}</a>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">No workflow runs found.</p>}
+                </section>
+              </>
+            )}
+
+            <p className="text-xs text-slate-600 dark:text-slate-400">Setup: Google Search Console service account/property access; Meta read-insights scopes and account IDs; LinkedIn organization access and publishing permissions. Use a read-only GitHub Actions token if this repository is private or rate-limited. Provider credentials remain server-side. No Google ranking guarantee is implied.</p>
 
         </div>
       )}

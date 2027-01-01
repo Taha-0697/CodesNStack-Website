@@ -7,12 +7,12 @@ import type {
 } from '../types';
 
 export const initialGoogleSettings: GoogleReviewSettings = {
-  placeId: 'ChIJN1t_tDeuEmsRUsoyG83frY4',
-  syncEnabled: true,
+  placeId: '',
+  syncEnabled: false,
   businessName: 'CodesNStack Digital Engineering & Cloud Operations',
   overallRating: 0,
   totalReviewsCount: 0,
-  lastSyncTimestamp: 'Just now (Live Verified)',
+  lastSyncTimestamp: 'Not configured',
   googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=New+Work+Business+Center+-+Oman+Avenues+Mall+23.589356,58.408641',
   googleBusinessProfileUrl: '',
   googleMapsEmbedUrl: '',
@@ -544,45 +544,8 @@ export const initialMarketingSettings: MarketingSettings = {
     'Global digital engineering partner serving the USA, UK, Germany, UAE, Oman, and Pakistan with custom ERPs, web apps, Android & iOS apps, WordPress, Shopify, and Odoo.',
   focusKeywords:
     'Custom ERP, Web Apps, Android iOS Apps, WordPress, Shopify, Odoo, Digital Engineering Partner, USA, UK, Germany, UAE, Oman, Pakistan',
-  googleAnalyticsId: 'G-CODESNSTACK2026',
-  metaPixelId: '108492049284920',
-  linkedInInsightId: '9840291',
-  adCampaigns: [
-    {
-      id: 'ad-1',
-      name: 'Google Ads: Enterprise Custom Web ERP (.NET & React)',
-      platform: 'Google Ads',
-      status: 'active',
-      dailyBudget: 120,
-      targetRegion: 'GCC (UAE, Saudi Arabia, Qatar, Oman)',
-      impressions: 48200,
-      clicks: 2150,
-      conversions: 84,
-      spent: 2480
-    },
-    {
-      id: 'ad-2',
-      name: 'LinkedIn B2B: Custom Web Portals & Mobile Apps (CTO / VP Focus)',
-      platform: 'LinkedIn B2B',
-      status: 'active',
-      dailyBudget: 95,
-      targetRegion: 'UK, US & Europe',
-      impressions: 26400,
-      clicks: 980,
-      conversions: 42,
-      spent: 1890
-    },
-    {
-      id: 'ad-3',
-      name: 'Meta Ads: High-Growth Custom Mobile Apps (Swift / Kotlin / Flutter)',
-      platform: 'Meta / Facebook',
-      status: 'paused',
-      dailyBudget: 60,
-      targetRegion: 'Global Tech Founders',
-      impressions: 19800,
-      clicks: 640,
-      conversions: 19,
-      spent: 720
-    }
-  ]
+  googleAnalyticsId: '',
+  metaPixelId: '',
+  linkedInInsightId: '',
+  adCampaigns: []
 };

@@ -1,4 +1,4 @@
-name: Playwright Tests
+name: Playwright E2E Tests (8h)
 
 # ⚠️ NOTE: The following environment variables are referenced in this workflow
 # and may trigger "Context access might be invalid" diagnostics in the IDE.
@@ -8,13 +8,13 @@ name: Playwright Tests
 #
 #   Required GitHub Secrets:
 #   - WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_NUMBER
-#   - META_GRAPH_VERSION (default: v20.0)
+#   - META_GRAPH_VERSION (default: v27.0)
 #
 #   These are NOT stored in this file; they must be added as GitHub Secrets.
 on:
   schedule:
-    # Runs every 12 hours at 00:00 and 12:00 UTC
-    - cron: '0 */12 * * *'
+    # Runs every 8 hours at 04:00, 12:00, and 20:00 UTC.
+    - cron: '0 4,12,20 * * *'
   workflow_dispatch:
   push:
     branches: [ main, master ]
@@ -41,9 +41,25 @@ jobs:
     - uses: actions/upload-artifact@v6
       if: ${{ !cancelled() }}
       with:
-        name: playwright-report
+        name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
         path: playwright-report/
         retention-days: 30
+
+    - name: Email Playwright test report
+      if: always()
+      env:
+        SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+        SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+        SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+        SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+        REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+        REPORT_SUBJECT: 'CodesNStack Playwright E2E Report'
+        REPORT_BODY: >-
+          Playwright job status: ${{ job.status }}. The HTML report is attached when generated.
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        REPORT_ATTACHMENTS: 'playwright-report/index.html'
+      run: node scripts/send-report-email.mjs
 
     - name: Report failure on WhatsApp
       if: failure()
@@ -52,7 +68,10 @@ jobs:
         META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
         WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
         WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-        META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v20.0' }}
+        WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+        WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+        WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+        META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
         ALERT_TITLE: 'Playwright E2E Failed'
         ALERT_DETAILS: 'One or more Chromium E2E tests failed in Playwright Tests workflow.'
         ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'

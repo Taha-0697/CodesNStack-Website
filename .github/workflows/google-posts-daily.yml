@@ -1,4 +1,4 @@
-name: Daily AI Google Marketing Posts (12h)
+name: AI Google Business Profile Posts (8h)
 
 # ⚠️ NOTE: The following environment variables are referenced in this workflow
 # and may trigger "Context access might be invalid" diagnostics in the IDE.
@@ -18,7 +18,7 @@ concurrency:
 
 on:
   schedule:
-    - cron: '30 */12 * * *'
+    - cron: '30 0,8,16 * * *'
   workflow_dispatch:
 
 jobs:
@@ -43,6 +43,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Generate AI Google Business Profile post & graphic
+        id: generate-post
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -53,7 +54,7 @@ jobs:
         run: node scripts/google-posts-ai.mjs
 
       - name: Commit Google marketing posts & images
-        if: always()
+        if: steps.generate-post.outcome == 'success'
         run: |
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
@@ -66,10 +67,12 @@ jobs:
             exit 0
           fi
           git commit -m "chore(gbp): update daily Google marketing post & graphic"
-          git fetch origin main && git rebase origin/main && git push origin HEAD:main || true
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
 
       - name: Upload Google Post Artifact
-        if: always()
+        if: always() && steps.generate-post.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: google-post-${{ github.run_id }}-${{ github.run_attempt }}
@@ -78,3 +81,36 @@ jobs:
             google-posts/
             docs/google-gbp-latest.md
             docs/google-gbp-latest.json
+
+      - name: Email Google Business Profile report
+        if: always() && steps.generate-post.outcome == 'success'
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack Google Business Profile Post Report'
+          REPORT_BODY: >-
+            Google Business Profile post job status: ${{ job.status }}.
+            The current-run artifact is also available from this run.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_ATTACHMENTS: 'docs/google-gbp-latest.json,docs/google-gbp-latest.md'
+        run: node scripts/send-report-email.mjs
+
+      - name: Email Google Business Profile generation failure
+        if: always() && steps.generate-post.outcome != 'success'
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack Google Business Profile generation failed'
+          REPORT_BODY: >-
+            Google Business Profile content generation failed; no stale post was committed or published.
+            Job status: ${{ job.status }}.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/send-report-email.mjs

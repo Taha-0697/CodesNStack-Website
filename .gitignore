@@ -33,11 +33,13 @@ dist-ssr
 .env.example 
 
 
-
 # Temporary / Cache
 .next
 .neon
 .claude
+.remotion/
+.agents/
+out/
 
 # Playwright
 /test-results/

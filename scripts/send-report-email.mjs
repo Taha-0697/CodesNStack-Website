@@ -20,8 +20,8 @@ const attachmentPaths = (process.env.REPORT_ATTACHMENTS || '')
   .map((p) => ({ filename: path.basename(p), path: p }));
 
 if (!pass) {
-  console.warn('[send-report-email] Skipped: SMTP_PASS is not configured.');
-  process.exit(0);
+  console.error('[send-report-email] Not sent: SMTP_PASS is not configured in Actions secrets.');
+  process.exit(1);
 }
 
 const html = `<!doctype html>
@@ -65,5 +65,6 @@ try {
   });
   console.log(`[send-report-email] Sent "${subject}" to ${to} (${attachmentPaths.length} attachment(s), id=${info.messageId})`);
 } catch (err) {
-  console.warn('[send-report-email] Failed to send report email:', err?.message || err);
+  console.error('[send-report-email] Failed to send report email:', err?.message || err);
+  process.exitCode = 1;
 }

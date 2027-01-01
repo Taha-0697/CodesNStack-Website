@@ -1,4 +1,4 @@
-name: Daily AI Social Posts (12h — LinkedIn, Instagram & Facebook)
+name: Daily AI Social Posts & Images (8h — Facebook, Instagram, LinkedIn)
 
 # ⚠️ NOTE: The following environment variables are referenced in this workflow
 # and may trigger "Context access might be invalid" diagnostics in the IDE.
@@ -7,16 +7,17 @@ name: Daily AI Social Posts (12h — LinkedIn, Instagram & Facebook)
 #   Settings → Secrets and variables → Actions → Repository secrets
 #
 #   Required GitHub Secrets:
-#   - OPENCODE_API_KEY, OPENCODE_API_KEY_NVDIA, OPENCODE_BASE_URL, OPENCODE_CHAT_MODEL
-#   - GROQ_API_KEY, MISTRAL_API_KEY, DEEPSEEK_API_KEY, NVIDIA_API_KEY, GEMINI_API_KEY
+#   - OPENROUTER_API_KEY (only :free/openrouter/free models are eligible)
 #   - WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ADMIN_NUMBER
 #   - FACEBOOK_PAGE_ID, FACEBOOK_PAGE_ACCESS_TOKEN, INSTAGRAM_BUSINESS_ACCOUNT_ID
-#   - INSTAGRAM_ACCESS_TOKEN, META_SYSTEM_USER_TOKEN, LINKEDIN_ACCESS_TOKEN
-#   - LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET, LINKEDIN_ORG_URN
+#   - INSTAGRAM_ACCESS_TOKEN, META_SYSTEM_USER_TOKEN
+#   - LINKEDIN_PUBLISH_ACCESS_TOKEN, LINKEDIN_ORG_URN
+#   - META_APP_ID (required for Facebook's resumable video upload)
 #   - SOCIAL_DEFAULT_IMAGE_URL
 #   - SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_FROM, REPORT_TO_EMAIL
-#   - SOCIAL_FREE_MODE, SOCIAL_AUTO_PUBLISH, SOCIAL_GENERATE_IMAGES
-#   - META_GRAPH_VERSION (default: v20.0)
+#   - SOCIAL_FREE_MODE, SOCIAL_AUTO_PUBLISH
+#   - LINKEDIN_API_VERSION (default: 202611)
+#   - META_GRAPH_VERSION (default: v27.0)
 #
 #   These are NOT stored in this file; they must be added as GitHub Secrets.
 
@@ -26,8 +27,8 @@ concurrency:
 
 on:
   schedule:
-    # Runs every 12 hours at 00:00 and 12:00 UTC
-    - cron: '0 */12 * * *'
+    # 08:08, 16:08, 00:08 Muscat (UTC+4) = 04:08, 12:08, 20:08 UTC.
+    - cron: '8 4,12,20 * * *'
   workflow_dispatch:
 
 jobs:
@@ -38,8 +39,7 @@ jobs:
     env:
       SOCIAL_FREE_MODE: ${{ vars.SOCIAL_FREE_MODE || 'false' }}
       SOCIAL_AUTO_PUBLISH: ${{ vars.SOCIAL_AUTO_PUBLISH || 'true' }}
-      SOCIAL_GENERATE_IMAGES: ${{ vars.SOCIAL_GENERATE_IMAGES || 'true' }}
-      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v20.0' }}
+      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -53,33 +53,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Chromium, ffmpeg & free neural voiceover (edge-tts)
-        run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg python3-pip
-          pip3 install --break-system-packages edge-tts
-          python3 -c "import edge_tts"
-          npx playwright install --with-deps chromium
+      - name: Install Chromium for local graphics and reports
+        run: npx playwright install --with-deps chromium
 
-      - name: Generate AI Social Posts & 3D Branded Images
+      - name: Generate social drafts with free text routing and local branded graphics
+        id: generate-posts
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_NVDIA: ${{ secrets.OPENCODE_API_KEY_NVDIA }}
-          OPENCODE_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
-          OPENCODE_CHAT_MODEL: ${{ vars.OPENCODE_CHAT_MODEL }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVDIA_API_KEY }}
           WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+          DISABLE_AI_STORY_VIDEOS: 'true'
         run: node scripts/social-daily.mjs --no-publish
 
       - name: Commit daily social-media drafts & images to repo
-        if: always()
+        if: steps.generate-posts.outcome == 'success'
         run: |
           git config user.name "codesnstack-bot"
           git config user.email "contact@codesnstack.com"
@@ -106,22 +94,24 @@ jobs:
             echo "Push raced with another main update; retrying."
           done
 
-      - name: Auto-publish freshly committed images to Facebook, Instagram & LinkedIn
+      - name: Publish posts and videos on Facebook, Instagram and LinkedIn
+        id: publish-posts
+        if: steps.generate-posts.outcome == 'success'
         env:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
           INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
-          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-          LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
-          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
-          LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
           SOCIAL_DEFAULT_IMAGE_URL: ${{ secrets.SOCIAL_DEFAULT_IMAGE_URL }}
-        run: node scripts/social-daily.mjs --publish-from-latest
+          LINKEDIN_PUBLISH_ACCESS_TOKEN: ${{ secrets.LINKEDIN_PUBLISH_ACCESS_TOKEN }}
+          LINKEDIN_ORG_URN: ${{ vars.LINKEDIN_ORG_URN || secrets.LINKEDIN_ORG_URN }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202611' }}
+        run: node scripts/social-daily.mjs --publish-from-latest --images-only
 
       - name: Save publish results back to repo
-        if: always()
+        if: steps.publish-posts.outcome == 'success'
         run: |
           git add -A -- docs/social-daily-posts.json || true
           if git diff --cached --quiet; then
@@ -131,7 +121,7 @@ jobs:
           git fetch origin main && git rebase origin/main && git push origin HEAD:main || true
 
       - name: Upload Daily Social Posts Artifact
-        if: always()
+        if: always() && steps.publish-posts.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: social-daily-posts-${{ github.run_id }}-${{ github.run_attempt }}
@@ -145,7 +135,7 @@ jobs:
             social-media/
 
       - name: Email Social Campaign PDF report via Hostinger (tagged ALL POSTED / PENDING POSTING)
-        if: always()
+        if: always() && steps.publish-posts.outcome == 'success'
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
           SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
@@ -155,14 +145,49 @@ jobs:
           REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
         run: node scripts/social-status-email.mjs
 
-      - name: Report failure on WhatsApp
-        if: failure()
+      - name: Email social workflow failure status
+        if: always() && steps.publish-posts.outcome != 'success'
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: 'CodesNStack social workflow did not publish'
+          REPORT_BODY: >-
+            Social generation or publication did not complete successfully. No stale campaign was published.
+            Job status: ${{ job.status }}.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/send-report-email.mjs
+
+      - name: Send social report by WhatsApp (approved template only)
+        if: always() && steps.publish-posts.outcome == 'success'
         env:
           WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
           META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-          ALERT_TITLE: 'Social Media Workflow (12h) Failed'
-          ALERT_DETAILS: 'Generating LinkedIn, Instagram, and Facebook AI posts or images failed.'
+          WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+          WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+          WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+          ALERT_TITLE: 'Social media run report'
+          ALERT_REPORT_PATH: 'docs/social-daily-posts.json'
+          ALERT_DETAILS: 'Social workflow did not create its campaign report; inspect the run logs.'
+          ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        run: node scripts/notify-whatsapp.mjs
+
+      - name: Send social failure status by WhatsApp (approved template only)
+        if: always() && steps.publish-posts.outcome != 'success'
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+          WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+          WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+          WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+          ALERT_TITLE: 'Social media workflow failed'
+          ALERT_DETAILS: 'Social generation or publication did not complete; no stale campaign was published.'
           ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         run: node scripts/notify-whatsapp.mjs

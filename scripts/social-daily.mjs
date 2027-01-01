@@ -39,19 +39,6 @@ const shouldPublish =
   (process.argv.includes('--publish') ||
     String(process.env.SOCIAL_AUTO_PUBLISH || '').trim().toLowerCase() === 'true');
 
-const nvidiaKey = (
-  process.env.NVIDIA_API_KEY ||
-  process.env.NVDIA_API_KEY ||
-  process.env.OPENCODE_API_KEY_NVDIA ||
-  ''
-).trim();
-
-const IMAGE_SPECS = {
-  linkedin: { openaiSize: '1536x1024', dalleSize: '1792x1024', width: 1344, height: 768 },
-  instagram: { openaiSize: '1024x1024', dalleSize: '1024x1024', width: 1024, height: 1024 },
-  facebook: { openaiSize: '1536x1024', dalleSize: '1792x1024', width: 1344, height: 768 },
-};
-
 const CONTENT_PILLARS = [
   'Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo',
   'How Odoo ERP Unifies Inventory, POS, Invoicing & HR Without Per-Seat SaaS Bloat',
@@ -274,6 +261,12 @@ async function generateDailyPosts() {
   }
 
   const shortTopic = targetPillar.split('(')[0].trim();
+  const hooks = [
+    `Still running a growing company on a 47-tab spreadsheet named "FINAL_v9_REAL"? Let's talk about ${shortTopic}.`,
+    `Fun fact: customers don't wait 6 hours for a manual reply anymore. Here is how ${shortTopic} fixes that.`,
+    `Your competitors aren't working harder—they just automated ${shortTopic} while you were copy-pasting invoices.`,
+  ];
+  const hook = hooks[pillarIndex % hooks.length];
   const keyDataPoints = [
     'Typical MVP scope: 4–8 weeks with weekly shippable demos',
     'Core Web Vitals target: LCP < 2.5s for stronger search & conversion',
@@ -284,150 +277,19 @@ async function generateDailyPosts() {
     pillar: targetPillar,
     keyDataPoints,
     visualBrief:
-      'Minimalist dark Obsidian Navy #060913 isometric 3D glass layers with glowing Indigo #4F46E5, Cyan #06B6D4, and Emerald #10B981 accents, representing modular enterprise software architecture.',
-    theme: `${shortTopic} (${today} ${slot.toUpperCase()})`,
-    linkedin: `Most growing companies don't stall from lack of demand—they stall because their systems can't keep up.\n\nToday's spotlight: **${shortTopic}**.\n\nKey benchmarks our architects plan around:\n• MVP delivery: 4–8 weeks with modular milestones\n• Web performance: targeting LCP < 2.5s & mobile-first UX\n• Ops integration: connecting ERPs, CRMs, WhatsApp & AI workflows\n\nCodesNStack supports both end-to-end delivery and flexible consulting across SaaS, Custom & Odoo ERPs, React/Next.js/.NET Core/Laravel, iOS/Android/Flutter, Shopify, WordPress, AI chatbots, cloud DevOps, SEO, and QA.\n\nBook a strategic consultation at https://codesnstack.com\n\n#CodesNStack #SoftwareServices #DigitalTransformation #B2BTech`,
-    instagram: `${shortTopic}—built with architecture, not guesswork.\n\n• 4–8 wk typical MVP sprints\n• Fast UX targeting LCP < 2.5s\n• ERPs, Apps, AI, Cloud, SEO & E-Commerce\n\nBook your consultation via the link in bio or visit codesnstack.com.\n\n#CodesNStack #WebDevelopment #MobileApps #OdooERP #AIAutomation #Shopify #WordPress`,
-    facebook: `Ready to upgrade how your business operates? Let's talk about **${shortTopic}**.\n\nPractical standards that matter:\n• Shippable milestones every week (typical MVPs in 4–8 weeks)\n• Mobile-first speed & technical SEO built in\n• Full-service & flexible engineering support across ERPs, Odoo, web & mobile apps, Shopify, WordPress, AI chatbots, cloud DevOps, APIs & QA\n\nVisit https://codesnstack.com to schedule your free consultation!\n\n#CodesNStack #SoftwareConsultation #BusinessGrowth #TechSolutions`,
+      'Vibrant dark-mode 3D isometric workspace with AI robot assistant, developer avatars, code terminal, and glowing Indigo/Cyan/Emerald layers.',
+    theme: shortTopic,
+    linkedin: `${hook}\n\nWhat breaks first when a business scales on duct-taped tools:\n• Manual handoffs that lose warm leads after hours\n• Slow portals & disconnected inventory/billing\n• Zero visibility until something breaks\n\nCodesNStack builds Custom ERPs, Odoo, SaaS Dashboards, Web & Mobile Apps, Shopify, WordPress, AI Chatbots, and n8n Workflow Automation that actually talk to each other.\n\nReady to retire the spreadsheet chaos? Book an architecture audit at https://codesnstack.com`,
+    instagram: `POV: Your team is still copy-pasting orders between WhatsApp and Excel at 11 PM.\n\nTime for an upgrade: ${shortTopic}\n• 24/7 AI chatbots + RAG answers\n• Custom ERPs, Odoo, Shopify & Mobile Apps\n• Automated CRM & WhatsApp workflows\n\nTap the link in bio or visit codesnstack.com to automate the boring stuff.`,
+    facebook: `Be honest—how many hours did your team lose this week to manual follow-ups and slow software?\n\nWith ${shortTopic}, CodesNStack turns messy office workflows into fast, automated systems:\n• Custom ERPs, Odoo & SaaS Dashboards\n• AI Chatbots that reply & qualify leads 24/7\n• High-speed Web, Mobile, Shopify & WordPress builds\n\nMessage us or visit https://codesnstack.com for a free consultation!`,
   };
-}
-
-async function tryOpenAiImage(openaiKey, model, prompt, size, outPath) {
-  const res = await fetchWithTimeout(
-    'https://api.openai.com/v1/images/generations',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openaiKey}`,
-      },
-      body: JSON.stringify({ model, prompt, size, n: 1 }),
-    },
-    60000
-  );
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    console.warn(`[social-daily] OpenAI image (${model}) HTTP ${res.status}: ${errText.slice(0, 180)}`);
-    return null;
-  }
-  const json = await res.json();
-  const b64 = json?.data?.[0]?.b64_json;
-  if (b64) {
-    fs.writeFileSync(outPath, Buffer.from(b64, 'base64'));
-    return { generated: true, file: path.basename(outPath), source: `openai:${model}` };
-  }
-  const imgUrl = json?.data?.[0]?.url;
-  if (imgUrl) {
-    const imgRes = await fetchWithTimeout(imgUrl, {}, 25000);
-    if (imgRes.ok) {
-      const arr = await imgRes.arrayBuffer();
-      fs.writeFileSync(outPath, Buffer.from(arr));
-      return { generated: true, file: path.basename(outPath), source: `openai:${model}-url` };
-    }
-  }
-  return null;
 }
 
 const PROMPT_LINK_FIX = (text) =>
   String(text || '').replace(/\[link\]|\[website\]|\[url\]/gi, 'https://codesnstack.com');
 
-async function tryOpenRouterImage(apiKey, model, prompt, outPath) {
-  const res = await fetchWithTimeout(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://codesnstack.com',
-        'X-Title': 'CodesNStack Social Automation',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        modalities: ['image', 'text'],
-      }),
-    },
-    60000
-  );
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    console.warn(`[social-daily] OpenRouter image (${model}) HTTP ${res.status}: ${errText.slice(0, 180)}`);
-    return null;
-  }
-  const json = await res.json();
-  const msg = json?.choices?.[0]?.message;
-  const imgUrl =
-    msg?.images?.[0]?.image_url?.url ||
-    msg?.images?.[0]?.url ||
-    (Array.isArray(msg?.content)
-      ? msg.content.find((c) => c?.type === 'image_url')?.image_url?.url
-      : null);
-
-  if (!imgUrl || typeof imgUrl !== 'string') {
-    console.warn(`[social-daily] OpenRouter image (${model}) returned no image payload.`);
-    return null;
-  }
-
-  if (imgUrl.startsWith('data:image/')) {
-    const base64 = imgUrl.split(',')[1];
-    if (base64) {
-      fs.writeFileSync(outPath, Buffer.from(base64, 'base64'));
-      return { generated: true, file: path.basename(outPath), source: `openrouter:${model}` };
-    }
-  } else if (/^https?:\/\//i.test(imgUrl)) {
-    const imgRes = await fetchWithTimeout(imgUrl, {}, 25000);
-    if (imgRes.ok) {
-      const arr = await imgRes.arrayBuffer();
-      fs.writeFileSync(outPath, Buffer.from(arr));
-      return { generated: true, file: path.basename(outPath), source: `openrouter:${model}` };
-    }
-  }
-  return null;
-}
-
-async function generatePlatformImage(platform, theme, visualBrief, outPath, fallbackPath) {
-  const spec = IMAGE_SPECS[platform];
-  const prompt = [
-    `Sleek dark-mode enterprise technology visual for CodesNStack on ${platform.toUpperCase()}.`,
-    `Concept: ${visualBrief || theme}.`,
-    'Color palette: deep Obsidian Navy #060913 background, glowing Indigo #4F46E5, Cyan #06B6D4, and subtle Emerald #10B981 light accents.',
-    'Composition: clean minimalist 3D isometric glass stacked layers, high contrast, studio lighting, ultra-sharp editorial render.',
-    'STRICT: Do NOT include any text, letters, numbers, words, watermarks, or fake logos anywhere in the image.',
-  ].join(' ');
-
-  if (!freeMode && process.env.SOCIAL_GENERATE_IMAGES !== 'false') {
-    // 1. OpenRouter live image models (works when OPENROUTER_API_KEY has >= $1 balance)
-    const openrouterKey = (process.env.OPENROUTER_API_KEY || '').trim();
-    if (openrouterKey) {
-      const preferred = process.env.OPENROUTER_IMAGE_MODEL || 'google/gemini-2.5-flash-image';
-      const candidates = [preferred, 'google/gemini-3.1-flash-lite-image'].filter(
-        (m, i, arr) => m && arr.indexOf(m) === i
-      );
-      for (const model of candidates) {
-        try {
-          const r = await tryOpenRouterImage(openrouterKey, model, prompt, outPath);
-          if (r) return r;
-        } catch (err) {
-          console.warn(`[social-daily] OpenRouter image (${model}) error:`, err?.message || err);
-        }
-      }
-    }
-
-    // 2. OpenAI gpt-image-1 fallback (when credits are active)
-    const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
-    if (openaiKey) {
-      try {
-        const primaryModel = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
-        const r1 = await tryOpenAiImage(openaiKey, primaryModel, prompt, spec.openaiSize, outPath);
-        if (r1) return r1;
-      } catch (err) {
-        console.warn(`[social-daily] OpenAI image error for ${platform}:`, err?.message || err);
-      }
-    }
-  }
-
-  // 4. Always-working dynamic branded PNG render (uses AI-generated pitch/stat/CTA + rotating color palette!)
+async function generatePlatformImage(platform, theme, outPath, fallbackPath) {
+  // Create original graphics locally; image generation never invokes a paid model API.
   try {
     const g = currentGraphic || {};
     const rendered = await renderBrandedSocialPng({
@@ -528,6 +390,13 @@ function buildPublicGithubImageUrl(platform, date, fileName) {
   return `https://raw.githubusercontent.com/${repo}/${branch}/social-media/${platform}/${date}/${fileName}`;
 }
 
+function buildPublicGithubAssetUrl(fileName) {
+  const repo = (process.env.GITHUB_REPOSITORY || 'Taha-0697/CodesNStack-Website').trim();
+  const branch = (process.env.GITHUB_REF_NAME || 'main').trim();
+  const encodedPath = String(fileName || '').split('/').map(encodeURIComponent).join('/');
+  return encodedPath ? `https://raw.githubusercontent.com/${repo}/${branch}/${encodedPath}` : '';
+}
+
 async function publishToFacebook(message, imagePath = '') {
   const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
   const token = (
@@ -535,7 +404,7 @@ async function publishToFacebook(message, imagePath = '') {
     process.env.META_SYSTEM_USER_TOKEN ||
     ''
   ).trim();
-  const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v27.0').trim();
   if (!pageId || !token) return { status: 'skipped', reason: 'Missing FACEBOOK_PAGE_ID or token' };
 
   try {
@@ -587,7 +456,7 @@ async function publishToInstagram(caption, publicImageUrl = '') {
     ''
   ).trim();
   const imageUrl = String(publicImageUrl || process.env.SOCIAL_DEFAULT_IMAGE_URL || '').trim();
-  const version = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v27.0').trim();
 
   if (!token) return { status: 'skipped', reason: 'Missing Instagram/Meta access token' };
   if (!imageUrl) {
@@ -619,6 +488,22 @@ async function publishToInstagram(caption, publicImageUrl = '') {
       return { status: 'failed', reason: created?.error?.message || `HTTP ${createRes.status}` };
     }
 
+    // Poll Instagram media container until Meta finishes downloading & processing image_url
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const statusRes = await fetchWithTimeout(
+        `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(created.id)}?fields=status_code&access_token=${encodeURIComponent(token)}`
+      );
+      if (statusRes.ok) {
+        const statusData = await statusRes.json().catch(() => ({}));
+        const code = String(statusData?.status_code || '').toUpperCase();
+        if (code === 'FINISHED') break;
+        if (code === 'ERROR' || code === 'EXPIRED') {
+          return { status: 'failed', reason: `Instagram media container ${code} for ${imageUrl}` };
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+
     const pubRes = await fetchWithTimeout(
       `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(igId)}/media_publish`,
       {
@@ -635,37 +520,256 @@ async function publishToInstagram(caption, publicImageUrl = '') {
   }
 }
 
-async function publishToLinkedIn(text) {
-  const token = (process.env.LINKEDIN_ACCESS_TOKEN || '').trim();
-  let orgUrn = (process.env.LINKEDIN_ORG_URN || '').trim();
-  if (!token || !orgUrn) {
-    return { status: 'skipped', reason: 'Missing LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_URN' };
-  }
-  if (/^\d+$/.test(orgUrn)) orgUrn = `urn:li:organization:${orgUrn}`;
+async function publishToInstagramReel(caption, publicVideoUrl) {
+  const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
+  let igId = (process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || '').trim();
+  const token = (
+    process.env.INSTAGRAM_ACCESS_TOKEN ||
+    process.env.FACEBOOK_PAGE_ACCESS_TOKEN ||
+    process.env.META_SYSTEM_USER_TOKEN ||
+    ''
+  ).trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v27.0').trim();
+  if (!token) return { status: 'skipped', reason: 'Missing Instagram/Meta access token' };
+  if (!publicVideoUrl) return { status: 'skipped', reason: 'No public MP4 URL available for Instagram Reel' };
 
   try {
-    const res = await fetchWithTimeout('https://api.linkedin.com/v2/ugcPosts', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        'X-Restli-Protocol-Version': '2.0.0',
-      },
-      body: JSON.stringify({
-        author: orgUrn,
-        lifecycleState: 'PUBLISHED',
-        specificContent: {
-          'com.linkedin.ugc.ShareContent': {
-            shareCommentary: { text },
-            shareMediaCategory: 'NONE',
-          },
+    if (!igId && pageId) {
+      const lookup = await fetchWithTimeout(
+        `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(pageId)}?fields=instagram_business_account&access_token=${encodeURIComponent(token)}`
+      );
+      if (lookup.ok) {
+        const data = await lookup.json();
+        igId = String(data?.instagram_business_account?.id || '').trim();
+      }
+    }
+    if (!igId) return { status: 'skipped', reason: 'Could not resolve INSTAGRAM_BUSINESS_ACCOUNT_ID' };
+
+    const createRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(igId)}/media`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          media_type: 'REELS',
+          video_url: publicVideoUrl,
+          caption,
+          share_to_feed: true,
+          access_token: token,
+        }),
+      }
+    );
+    const created = await createRes.json().catch(() => ({}));
+    if (!createRes.ok || !created.id) {
+      return { status: 'failed', reason: created?.error?.message || `HTTP ${createRes.status}` };
+    }
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const statusRes = await fetchWithTimeout(
+        `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(created.id)}?fields=status_code&access_token=${encodeURIComponent(token)}`
+      );
+      const statusData = await statusRes.json().catch(() => ({}));
+      if (!statusRes.ok) {
+        return { status: 'failed', reason: `Instagram Reel status HTTP ${statusRes.status}` };
+      }
+      const status = String(statusData?.status_code || '').toUpperCase();
+      if (status === 'FINISHED') break;
+      if (status === 'ERROR') {
+        return { status: 'failed', reason: 'Instagram could not process the uploaded Reel video' };
+      }
+      if (attempt === 9) return { status: 'failed', reason: 'Instagram Reel processing timed out' };
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
+    const publishRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${encodeURIComponent(version)}/${encodeURIComponent(igId)}/media_publish`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ creation_id: created.id, access_token: token }),
+      }
+    );
+    const published = await publishRes.json().catch(() => ({}));
+    if (!publishRes.ok) {
+      return { status: 'failed', reason: published?.error?.message || `HTTP ${publishRes.status}` };
+    }
+    return { status: 'published', id: published.id, type: 'reel', videoUrl: publicVideoUrl };
+  } catch (err) {
+    return { status: 'failed', reason: err?.message || 'Network error' };
+  }
+}
+
+async function publishToFacebookVideo(message, videoPath) {
+  const pageId = (process.env.FACEBOOK_PAGE_ID || '').trim();
+  const pageToken = (process.env.FACEBOOK_PAGE_ACCESS_TOKEN || '').trim();
+  const uploadToken = (process.env.META_SYSTEM_USER_TOKEN || pageToken).trim();
+  const appId = (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID || '').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v27.0').trim();
+  if (!pageId || !pageToken || !appId) {
+    return { status: 'skipped', reason: 'Missing FACEBOOK_PAGE_ID, FACEBOOK_PAGE_ACCESS_TOKEN, or META_APP_ID' };
+  }
+  if (!fs.existsSync(videoPath)) return { status: 'skipped', reason: 'Generated MP4 file is missing' };
+
+  try {
+    const video = fs.readFileSync(videoPath);
+    const startUrl = new URL(`https://graph.facebook.com/${version}/${encodeURIComponent(appId)}/uploads`);
+    startUrl.searchParams.set('file_name', path.basename(videoPath));
+    startUrl.searchParams.set('file_length', String(video.length));
+    startUrl.searchParams.set('file_type', 'video/mp4');
+    startUrl.searchParams.set('access_token', uploadToken);
+    const startRes = await fetchWithTimeout(startUrl, { method: 'POST' }, 30000);
+    const started = await startRes.json().catch(() => ({}));
+    if (!startRes.ok || !started.id) {
+      return { status: 'failed', reason: started?.error?.message || `Upload initialization HTTP ${startRes.status}` };
+    }
+
+    const uploadRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${version}/${encodeURIComponent(started.id)}`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `OAuth ${uploadToken}`,
+          file_offset: '0',
+          'Content-Type': 'application/octet-stream',
         },
-        visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' },
-      }),
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { status: 'failed', reason: json?.message || `HTTP ${res.status}` };
-    return { status: 'published', id: json.id };
+        body: video,
+      },
+      120000
+    );
+    const uploaded = await uploadRes.json().catch(() => ({}));
+    if (!uploadRes.ok || !uploaded.h) {
+      return { status: 'failed', reason: uploaded?.error?.message || `Video upload HTTP ${uploadRes.status}` };
+    }
+
+    const form = new FormData();
+    form.append('fbuploader_video_file_chunk', uploaded.h);
+    form.append('description', message);
+    form.append('title', 'CodesNStack Software Development Story');
+    form.append('published', 'true');
+    form.append('access_token', pageToken);
+    const publishRes = await fetchWithTimeout(
+      `https://graph.facebook.com/${version}/${encodeURIComponent(pageId)}/videos`,
+      { method: 'POST', body: form },
+      60000
+    );
+    const published = await publishRes.json().catch(() => ({}));
+    if (!publishRes.ok || !published.id) {
+      return { status: 'failed', reason: published?.error?.message || `Video publication HTTP ${publishRes.status}` };
+    }
+    return { status: 'published', id: published.id, type: 'video' };
+  } catch (err) {
+    return { status: 'failed', reason: err?.message || 'Network error' };
+  }
+}
+
+async function publishToLinkedIn(text, videoPath = '') {
+  const token = (process.env.LINKEDIN_PUBLISH_ACCESS_TOKEN || '').trim();
+  const rawOrg = (process.env.LINKEDIN_ORG_URN || '').trim();
+  const version = (process.env.LINKEDIN_API_VERSION || '202611').trim();
+  if (!token || !rawOrg) {
+    return { status: 'skipped', reason: 'Missing LINKEDIN_PUBLISH_ACCESS_TOKEN or LINKEDIN_ORG_URN' };
+  }
+  if (videoPath && !fs.existsSync(videoPath)) {
+    return { status: 'skipped', reason: 'Generated MP4 file is missing' };
+  }
+  const orgUrn = /^\d+$/.test(rawOrg) ? `urn:li:organization:${rawOrg}` : rawOrg;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    'LinkedIn-Version': version,
+    'X-Restli-Protocol-Version': '2.0.0',
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    let media;
+    if (videoPath && fs.existsSync(videoPath)) {
+      const bytes = fs.readFileSync(videoPath);
+      const initRes = await fetchWithTimeout(
+        'https://api.linkedin.com/rest/videos?action=initializeUpload',
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            initializeUploadRequest: {
+              owner: orgUrn,
+              fileSizeBytes: bytes.length,
+              uploadCaptions: false,
+              uploadThumbnail: false,
+            },
+          }),
+        },
+        30000
+      );
+      const init = await initRes.json().catch(() => ({}));
+      const upload = init?.value;
+      if (!initRes.ok || !upload?.video || !Array.isArray(upload?.uploadInstructions)) {
+        return { status: 'failed', reason: `LinkedIn video upload initialization HTTP ${initRes.status}` };
+      }
+      const uploadedPartIds = [];
+      for (const instruction of upload.uploadInstructions) {
+        const first = Number(instruction.firstByte);
+        const last = Number(instruction.lastByte);
+        if (!instruction.uploadUrl || !Number.isInteger(first) || !Number.isInteger(last) || first < 0 || last < first || last >= bytes.length) {
+          return { status: 'failed', reason: 'LinkedIn returned invalid video upload instructions' };
+        }
+        const partRes = await fetchWithTimeout(
+          instruction.uploadUrl,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: bytes.subarray(first, last + 1),
+          },
+          120000
+        );
+        const etag = partRes.headers.get('etag');
+        if (!partRes.ok || !etag) {
+          return { status: 'failed', reason: `LinkedIn video chunk upload HTTP ${partRes.status}` };
+        }
+        uploadedPartIds.push(etag.replace(/^"|"$/g, ''));
+      }
+      const finalizeRes = await fetchWithTimeout(
+        'https://api.linkedin.com/rest/videos?action=finalizeUpload',
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            finalizeUploadRequest: {
+              video: upload.video,
+              uploadToken: upload.uploadToken,
+              uploadedPartIds,
+            },
+          }),
+        },
+        30000
+      );
+      if (!finalizeRes.ok) return { status: 'failed', reason: `LinkedIn video finalization HTTP ${finalizeRes.status}` };
+      media = { title: 'CodesNStack Software Development Story', id: upload.video };
+    }
+
+    const postBody = {
+      author: orgUrn,
+      commentary: text,
+      visibility: 'PUBLIC',
+      distribution: {
+        feedDistribution: 'MAIN_FEED',
+        targetEntities: [],
+        thirdPartyDistributionChannels: [],
+      },
+      ...(media ? { content: { media } } : {}),
+      lifecycleState: 'PUBLISHED',
+      isReshareDisabledByAuthor: false,
+    };
+    const response = await fetchWithTimeout(
+      'https://api.linkedin.com/rest/posts',
+      { method: 'POST', headers, body: JSON.stringify(postBody) },
+      30000
+    );
+    if (!response.ok) return { status: 'failed', reason: `LinkedIn post HTTP ${response.status}` };
+    return {
+      status: 'published',
+      id: response.headers.get('x-restli-id') || '',
+      type: media ? 'video' : 'text',
+    };
   } catch (err) {
     return { status: 'failed', reason: err?.message || 'Network error' };
   }
@@ -674,6 +778,7 @@ async function publishToLinkedIn(text) {
 // === MAIN EXECUTION ===
 const publishOnly = process.argv.includes('--publish-from-latest');
 const noPublish = process.argv.includes('--no-publish');
+const imagesOnly = process.argv.includes('--images-only');
 
 if (publishOnly) {
   if (!fs.existsSync(jsonPath)) {
@@ -686,17 +791,39 @@ if (publishOnly) {
   const igFile = latest.mediaResults?.instagram?.file || '';
   const fbImagePath = fbFile ? path.join(socialMediaDir, 'facebook', pubDate, fbFile) : '';
   const igPublicUrl = igFile ? buildPublicGithubImageUrl('instagram', pubDate, igFile) : '';
+  const videoFile = latest.videoAsset?.file || `social-media/generated/${pubDate}/software-development-benefits-9x16.mp4`;
+  const videoPath = path.join(root, videoFile);
+  const publicVideoUrl = fs.existsSync(videoPath) ? buildPublicGithubAssetUrl(videoFile) : '';
+  const videoCaption = cleanSocialCopy(latest.facebook || latest.instagram || latest.linkedin || '');
 
-  const publishResults = freeMode
+  const publishResults = shouldPublish && !noPublish
     ? {
-        facebook: { status: 'draft_only' },
-        instagram: { status: 'draft_only' },
-        linkedin: { status: 'draft_only' },
+        facebook: {
+          ...await publishToFacebook(cleanSocialCopy(latest.facebook), fbImagePath),
+          video: imagesOnly ? { status: 'deferred_to_video_workflow' } : await publishToFacebookVideo(videoCaption, videoPath),
+        },
+        instagram: {
+          ...await publishToInstagram(cleanSocialCopy(latest.instagram), igPublicUrl),
+          video: imagesOnly ? { status: 'deferred_to_video_workflow' } : await publishToInstagramReel(videoCaption, publicVideoUrl),
+        },
+        linkedin: {
+          ...await publishToLinkedIn(cleanSocialCopy(latest.linkedin)),
+          video: imagesOnly ? { status: 'deferred_to_video_workflow' } : await publishToLinkedIn(videoCaption, videoPath),
+        },
       }
     : {
-        facebook: await publishToFacebook(cleanSocialCopy(latest.facebook), fbImagePath),
-        instagram: await publishToInstagram(cleanSocialCopy(latest.instagram), igPublicUrl),
-        linkedin: await publishToLinkedIn(cleanSocialCopy(latest.linkedin)),
+        facebook: {
+          status: noPublish ? 'pending_publish' : 'draft_only',
+          video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+        },
+        instagram: {
+          status: noPublish ? 'pending_publish' : 'draft_only',
+          video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+        },
+        linkedin: {
+          status: noPublish ? 'pending_publish' : 'draft_only',
+          video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+        },
       };
 
   latest.publishResults = publishResults;
@@ -729,7 +856,6 @@ for (const platform of ['linkedin', 'instagram', 'facebook']) {
   const imgInfo = await generatePlatformImage(
     platform,
     posts.theme,
-    posts.visualBrief,
     generatedImgPath,
     fallbackImg
   );
@@ -750,6 +876,7 @@ let episodePost = '';
 let generatedSceneImages = [];
 let storyArchivePaths = [];
 let storyStateCommitted = false;
+if (process.env.DISABLE_AI_STORY_VIDEOS !== 'true') {
 try {
   let storyState = createEmptyStoryState();
   if (fs.existsSync(storySeriesPath)) {
@@ -886,24 +1013,56 @@ try {
   }
   console.warn('[social-daily] Story episode was not completed:', err?.message || err);
 }
+}
 
 // 2. Publish (unless deferred to --publish-from-latest after git push)
 const doPublishNow = shouldPublish && !noPublish;
+const videoRelativePath = `social-media/generated/${today}/software-development-benefits-9x16.mp4`;
+const videoPath = path.join(root, videoRelativePath);
+const videoAsset = fs.existsSync(videoPath)
+  ? {
+      file: videoRelativePath,
+      url: buildPublicGithubAssetUrl(videoRelativePath),
+      status: 'ready',
+      report: `social-media/generated/${today}/story-video-report.json`,
+    }
+  : { file: '', url: '', status: 'not_generated' };
 const publishResults = doPublishNow
   ? {
-      facebook: await publishToFacebook(posts.facebook, mediaPaths.facebook),
-      instagram: await publishToInstagram(
-        posts.instagram,
-        mediaResults.instagram?.file
-          ? buildPublicGithubImageUrl('instagram', today, mediaResults.instagram.file)
-          : ''
-      ),
-      linkedin: await publishToLinkedIn(posts.linkedin),
+      facebook: {
+        ...await publishToFacebook(posts.facebook, mediaPaths.facebook),
+        video: await publishToFacebookVideo(posts.facebook, videoPath),
+      },
+      instagram: {
+        ...await publishToInstagram(
+          posts.instagram,
+          mediaResults.instagram?.file
+            ? buildPublicGithubImageUrl('instagram', today, mediaResults.instagram.file)
+            : ''
+        ),
+        video: await publishToInstagramReel(
+          posts.instagram,
+          videoAsset.url
+        ),
+      },
+      linkedin: {
+        ...await publishToLinkedIn(posts.linkedin),
+        video: await publishToLinkedIn(posts.linkedin, videoPath),
+      },
     }
   : {
-      facebook: { status: noPublish ? 'pending_publish' : 'draft_only' },
-      instagram: { status: noPublish ? 'pending_publish' : 'draft_only' },
-      linkedin: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      facebook: {
+        status: noPublish ? 'pending_publish' : 'draft_only',
+        video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      },
+      instagram: {
+        status: noPublish ? 'pending_publish' : 'draft_only',
+        video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      },
+      linkedin: {
+        status: noPublish ? 'pending_publish' : 'draft_only',
+        video: { status: noPublish ? 'pending_publish' : 'draft_only' },
+      },
     };
 
 for (const platform of ['linkedin', 'instagram', 'facebook']) {
@@ -926,6 +1085,7 @@ _Theme:_ **${posts.theme}**
 _Pillar:_ ${posts.pillar || targetPillar}  
 _Provider:_ \`${posts.provider}\`  
 _Publish Status:_ \`${publishResults[platform].status}\`  
+_Video Publish Status:_ \`${publishResults[platform].video?.status || 'not generated'}\`  
 _Image:_ \`${relImagePath}\` (\`${imgInfo.source}\`)
 
 ---
@@ -972,6 +1132,7 @@ const record = {
   ...posts,
   mediaResults,
   videoResults,
+  videoAsset,
   videoStoryboard,
   storyEpisode,
   episodePost,
@@ -986,13 +1147,15 @@ fs.writeFileSync(
 _Theme:_ **${posts.theme}**  
 _Provider:_ \`${posts.provider}\` | _Free Mode:_ \`${freeMode}\`
 
-## LinkedIn (${publishResults.linkedin.status} · image: ${mediaResults.linkedin.source})
+_9:16 MP4:_ \`${videoAsset.status}\` ${videoAsset.url || videoAsset.file || ''}
+
+## LinkedIn (post: ${publishResults.linkedin.status} · video: ${publishResults.linkedin.video?.status || 'not generated'} · image: ${mediaResults.linkedin.source})
 ${posts.linkedin}
 
-## Instagram (${publishResults.instagram.status} · image: ${mediaResults.instagram.source})
+## Instagram (post: ${publishResults.instagram.status} · video: ${publishResults.instagram.video?.status || 'not generated'} · image: ${mediaResults.instagram.source})
 ${posts.instagram}
 
-## Facebook (${publishResults.facebook.status} · image: ${mediaResults.facebook.source})
+## Facebook (post: ${publishResults.facebook.status} · video: ${publishResults.facebook.video?.status || 'not generated'} · image: ${mediaResults.facebook.source})
 ${posts.facebook}
 
 ${storyEpisode ? `## Story Episode ${storyEpisode.episodeNumber}/${storyEpisode.episodeCount}: ${storyEpisode.episodeTitle}
@@ -1000,7 +1163,7 @@ ${storyEpisode ? `## Story Episode ${storyEpisode.episodeNumber}/${storyEpisode.
 ${episodePost}
 
 _Video:_ \`${storyEpisode.video}\` · _Voice:_ \`${videoResults['reels-9x16']?.audio || 'unavailable'}\` · _Duration:_ \`${videoResults['reels-9x16']?.durationSeconds ?? 'unavailable'}s\`
-` : '## Story Episode\n\nNo new episode was saved because a distinct narrated Reel could not be verified.\n'}
+` : `## Story Episode\n\nThe narrated portrait MP4 is generated locally in the same scheduled run and published as native video/Reel content where platform credentials permit. This run did not create an additional episode narrative.\n`}
 `,
   'utf8'
 );
@@ -1023,7 +1186,7 @@ try {
         imgTag = `<img class="img-preview" src="data:${mime};base64,${b64}" alt="${platform} graphic" />`;
       }
       return `<div class="section">
-        <h2>${platform.toUpperCase()} <span class="badge">${escapeHtml(publishResults[platform].status)}</span> <span class="badge">${escapeHtml(m?.source || 'none')}</span></h2>
+        <h2>${platform.toUpperCase()} <span class="badge">Post: ${escapeHtml(publishResults[platform].status)}</span> <span class="badge">Video: ${escapeHtml(publishResults[platform].video?.status || 'not generated')}</span> <span class="badge">${escapeHtml(m?.source || 'none')}</span></h2>
         <p class="pre">${escapeHtml(posts[platform])}</p>
         ${imgTag}
       </div>`;
@@ -1046,51 +1209,6 @@ try {
   console.warn('[social-daily] PDF report skipped:', err?.message || err);
 } finally {
   await closeBrandMediaBrowser();
-}
-
-// Notify Admin WhatsApp (uses WHATSAPP_ACCESS_TOKEN or META_SYSTEM_USER_TOKEN)
-const waToken = (process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_SYSTEM_USER_TOKEN || '').trim();
-const waPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
-const waAdmin = (process.env.WHATSAPP_ADMIN_NUMBER || '96874198879').replace(/[^\d]/g, '');
-const waVersion = (process.env.META_GRAPH_VERSION || 'v20.0').trim();
-
-if (waToken && waPhoneId && waAdmin) {
-  const waText = [
-    `CodesNStack Social Kit (${today} ${slot.toUpperCase()})`,
-    `Theme: ${posts.theme}`,
-    `AI Provider: ${posts.provider}`,
-    `Images: LI=${mediaResults.linkedin.source} | IG=${mediaResults.instagram.source} | FB=${mediaResults.facebook.source}`,
-    `Publish: LI=${publishResults.linkedin.status} | IG=${publishResults.instagram.status} | FB=${publishResults.facebook.status}`,
-    '',
-    'Folder: https://github.com/Taha-0697/CodesNStack-Website/tree/main/social-media',
-  ].join('\n');
-
-  try {
-    const waRes = await fetchWithTimeout(
-      `https://graph.facebook.com/${encodeURIComponent(waVersion)}/${encodeURIComponent(waPhoneId)}/messages`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${waToken}`,
-        },
-        body: JSON.stringify({
-          messaging_product: 'whatsapp',
-          to: `+${waAdmin}`,
-          type: 'text',
-          text: { body: waText.slice(0, 3500) },
-        }),
-      }
-    );
-    const waBody = await waRes.text().catch(() => '');
-    if (waRes.ok) {
-      console.log(`[social-daily] WhatsApp notification sent: HTTP ${waRes.status}`);
-    } else {
-      console.warn(`[social-daily] WhatsApp notification failed: HTTP ${waRes.status} — ${waBody.slice(0, 300)}`);
-    }
-  } catch (err) {
-    console.warn('[social-daily] WhatsApp notification skipped:', err?.message || err);
-  }
 }
 
 console.log(`[social-daily] Done! provider=${posts.provider} | media=${JSON.stringify(mediaResults)}`);

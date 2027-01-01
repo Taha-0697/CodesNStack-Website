@@ -98,6 +98,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </button>
               </li>
               <li>
+                <a href="/blog/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors cursor-pointer font-bold text-slate-800 dark:text-slate-200">
+                  {language === 'ar' ? 'المدونة التقنية' : 'Blogs'}
+                </a>
+              </li>
+              <li>
                 <button onClick={() => handleLinkClick('portfolio')} className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors cursor-pointer">
                   {t('nav.portfolio')}
                 </button>

@@ -17,7 +17,7 @@ export async function createMarketingCampaign(data: any) {
   const spendAmount = Number(data.spendAmount || data.spent) || 0;
   const dailyBudget = Number(data.dailyBudget) || 0;
   const ctr = impressions > 0 ? (clicks / impressions) * 100 : Number(data.ctr) || 0;
-  const roas = spendAmount > 0 ? Number(data.roas) || (conversions * 250) / spendAmount : 0;
+  const roas = Number(data.roas) || 0;
 
   return await prisma.marketingCampaign.create({
     data: {
@@ -156,60 +156,6 @@ export async function getAllAccountConnections() {
     orderBy: { platform: 'asc' },
   });
 
-  if (connections.length === 0) {
-    // Seed default connections if empty
-    const defaults = [
-      {
-        platform: 'Google Ads',
-        accountName: 'CodesNStack Global (Search & Demand Gen)',
-        accountId: '824-910-4491',
-        status: 'connected',
-        webhookUrl: 'https://api.codesnstack.io/v1/webhooks/google-ads',
-        apiKeyMasked: 'AIzaSyD984••••••••••••••••382kL',
-        developerToken: 'dev-tok-98402941-nx',
-      },
-      {
-        platform: 'Meta Ads',
-        accountName: 'CodesNStack (Facebook & Instagram Business)',
-        accountId: 'act_94820194820',
-        status: 'connected',
-        webhookUrl: 'https://api.codesnstack.io/v1/webhooks/meta-conversions',
-        apiKeyMasked: 'EAAG9824••••••••••••••••ZAd10',
-        developerToken: 'graph-api-v20.0',
-      },
-      {
-        platform: 'LinkedIn',
-        accountName: 'CodesNStack Official Page (B2B Enterprise)',
-        accountId: 'urn:li:organization:8492041',
-        status: 'connected',
-        webhookUrl: 'https://api.codesnstack.io/v1/webhooks/linkedin-leads',
-        apiKeyMasked: 'AQVz••••••••••••••••09Lp',
-        developerToken: 'linkedin-marketing-developer',
-      },
-      {
-        platform: 'X',
-        accountName: '@CodesNStackSystems (X Ads & Developer API v2)',
-        accountId: 'x-ad-account-583091',
-        status: 'connected',
-        webhookUrl: 'https://api.codesnstack.io/v1/webhooks/x-campaigns',
-        apiKeyMasked: 'Bearer AAAAAAAAAAAAAAAAAAAA••••••••3a9f',
-        developerToken: 'x-api-v2-developer',
-      },
-    ];
-
-    for (const d of defaults) {
-      await prisma.marketingAccountConnection.upsert({
-        where: { platform: d.platform },
-        update: {},
-        create: d,
-      });
-    }
-
-    return await prisma.marketingAccountConnection.findMany({
-      orderBy: { platform: 'asc' },
-    });
-  }
-
   return connections;
 }
 
@@ -240,21 +186,7 @@ export async function updateAccountConnection(platform: string, data: any) {
 
 // --- MARKETING BANNER & PIXEL SETTINGS ---
 export async function getMarketingBannerPixel() {
-  const first = await prisma.marketingBannerPixel.findFirst();
-  if (first) return first;
-
-  return await prisma.marketingBannerPixel.create({
-    data: {
-      bannerActive: true,
-      bannerText: '⚡ GCC Tech Expansion: Custom .NET Core & Odoo ERP Modernization Available for Q1-Q2 2026',
-      bannerCtaLabel: 'Claim Advisory Slot',
-      bannerCtaUrl: '#contact',
-      googleAdsPixel: 'AW-948201948',
-      metaPixel: '294820194820194',
-      linkedinPixel: '9482019',
-      xPixel: 'tw-nx-49201',
-    },
-  });
+  return await prisma.marketingBannerPixel.findFirst();
 }
 
 export async function updateMarketingBannerPixel(data: any) {
@@ -269,6 +201,12 @@ export async function updateMarketingBannerPixel(data: any) {
   if (data.metaPixel !== undefined) updateData.metaPixel = data.metaPixel;
   if (data.linkedinPixel !== undefined) updateData.linkedinPixel = data.linkedinPixel;
   if (data.xPixel !== undefined) updateData.xPixel = data.xPixel;
+
+  if (!existing) {
+    return await prisma.marketingBannerPixel.create({
+      data: { bannerActive: Boolean(data.bannerActive), ...updateData },
+    });
+  }
 
   return await prisma.marketingBannerPixel.update({
     where: { id: existing.id },

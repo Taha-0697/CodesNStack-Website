@@ -55,9 +55,35 @@ export const CurrencyConverter: React.FC<CurrencyConverterProps> = ({ compact = 
   const [detectedCountry, setDetectedCountry] = useState<string>('');
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Instant locale detection first, then IP lookup
+  // Instant PC browser-based currency & country detection (timezone + locale, zero external IP API)
   useEffect(() => {
     try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const tzCountryMap: Record<string, string> = {
+        'Asia/Muscat': 'OM',
+        'Asia/Dubai': 'AE',
+        'Asia/Riyadh': 'SA',
+        'Asia/Qatar': 'QA',
+        'Asia/Kuwait': 'KW',
+        'Asia/Bahrain': 'BH',
+        'Asia/Karachi': 'PK',
+        'Asia/Kuala_Lumpur': 'MY',
+        'Europe/London': 'GB',
+        'Europe/Berlin': 'DE',
+        'America/New_York': 'US',
+        'America/Chicago': 'US',
+        'America/Denver': 'US',
+        'America/Los_Angeles': 'US',
+      };
+      const tzCountry = tzCountryMap[tz];
+      if (tzCountry) {
+        setDetectedCountry(tzCountry);
+        if (COUNTRY_CURRENCY[tzCountry]) {
+          setTargetCurrency(COUNTRY_CURRENCY[tzCountry]);
+          return;
+        }
+      }
+
       const browserLang = (navigator.language || 'en-US').toLowerCase();
       for (const [key, curr] of Object.entries(LOCALE_CURRENCY)) {
         if (browserLang.includes(key)) {
@@ -68,27 +94,6 @@ export const CurrencyConverter: React.FC<CurrencyConverterProps> = ({ compact = 
     } catch {
       // Default to USD
     }
-
-    // Secondary IP Geolocation
-    const detectCountryByIP = async () => {
-      try {
-        const res = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
-        if (res.ok) {
-          const data = await res.json();
-          const country = data.country_code as string;
-          if (country) {
-            setDetectedCountry(country);
-            const detected = COUNTRY_CURRENCY[country];
-            if (detected) {
-              setTargetCurrency(detected);
-            }
-          }
-        }
-      } catch {
-        // Fallback silently
-      }
-    };
-    detectCountryByIP();
   }, []);
 
   // Fetch live exchange rates

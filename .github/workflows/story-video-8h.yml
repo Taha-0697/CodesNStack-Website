@@ -1,0 +1,123 @@
+name: AI 3D Story Video Drafts & Approval (8h)
+
+concurrency:
+  group: local-story-video-drafts
+  cancel-in-progress: false
+
+on:
+  schedule:
+    # Runs every 8 hours: 07:07, 15:07, and 23:07 Muscat time (UTC+4).
+    - cron: '7 3,11,19 * * *'
+  workflow_dispatch:
+    inputs:
+      approve_publish:
+        description: 'Set to true to approve & publish the generated video to Facebook, Instagram Reels & LinkedIn'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+jobs:
+  story-video-8h:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v27.0' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium, ffmpeg & neural human voiceover (edge-tts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip fonts-dejavu-core
+          pip3 install --break-system-packages edge-tts || true
+          npx playwright install --with-deps chromium
+
+      - name: Generate 3D lip-synced narrated story video draft (1:1 MP4)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVDIA_API_KEY: ${{ secrets.NVDIA_API_KEY }}
+          OPENCODE_API_KEY_NVDIA: ${{ secrets.OPENCODE_API_KEY_NVDIA }}
+        run: node scripts/gen-video.mjs --all-episodes
+
+      - name: Run Video QA Agent (pixel-perfect 1080x1080, H.264/AAC, SRT sync)
+        run: node scripts/test-videos.mjs
+
+      - name: Upload video draft artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: codesnstack-story-video-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            social-media/videos/**
+
+      - name: Commit & Publish ONLY when approved (approve_publish == true)
+        if: inputs.approve_publish == 'true'
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          LINKEDIN_PUBLISH_ACCESS_TOKEN: ${{ secrets.LINKEDIN_PUBLISH_ACCESS_TOKEN }}
+          LINKEDIN_ORG_URN: ${{ vars.LINKEDIN_ORG_URN || secrets.LINKEDIN_ORG_URN }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202611' }}
+        run: |
+          git config user.name "codesnstack-bot"
+          git config user.email "contact@codesnstack.com"
+          git add -A -- social-media/generated || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(video): save approved 3D story video"
+            git fetch origin main && git rebase origin/main && git push origin HEAD:main
+          fi
+          node scripts/social-daily.mjs --publish-from-latest
+
+      - name: Email Video Draft & Permission Request via Hostinger
+        if: always()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.hostinger.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER || 'contact@codesnstack.com' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || 'CodesNStack <contact@codesnstack.com>' }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'info@codesnstack.com' }}
+          REPORT_SUBJECT: >-
+            ${{ inputs.approve_publish == 'true' && '[VIDEO PUBLISHED] CodesNStack 3D Story Video' || '[PERMISSION REQUIRED] New CodesNStack 3D Story Video Draft Ready' }}
+          REPORT_BODY: >-
+            Status: ${{ job.status }} | Publish Approved: ${{ inputs.approve_publish || 'false' }}.
+            Download & preview the MP4 draft from the workflow artifacts below.
+            To approve & publish to Facebook, Instagram Reels, and LinkedIn:
+            Open Actions -> AI 3D Story Video Drafts & Approval (8h) -> Run workflow -> set approve_publish = true.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/send-report-email.mjs
+
+      - name: Ask permission on WhatsApp when draft is ready
+        if: always()
+        env:
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || secrets.META_SYSTEM_USER_TOKEN }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
+          WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+          WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+          WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+          ALERT_TITLE: '3D Story Video Draft Ready — Permission Needed'
+          ALERT_DETAILS: 'Preview the 3D MP4 draft in GitHub Actions Artifacts and run with approve_publish=true to publish.'
+          ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        run: node scripts/notify-whatsapp.mjs

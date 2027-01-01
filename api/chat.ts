@@ -4,6 +4,12 @@ import { createInquiryRecord } from './_lib/inquiriesController.js';
 import { prisma } from './_lib/prisma.js';
 import { sendWhatsAppMessage } from './_lib/whatsapp.js';
 import { appendToHostingerSent, buildRawMimeMessage } from './_lib/imapSent.js';
+import {
+  getClientIp,
+  isMaliciousOrInjectionInput,
+  isRateLimited,
+  redactSensitiveOutput,
+} from './_lib/securityGuard.js';
 
 export const DEFAULT_BOT_TRAINING_PROMPT = `You are the official AI Solutions Architect & Senior Client Concierge for CodesNStack — a top-tier, elite full-service software house backed by a world-class development team and dedicated customer care.
 
@@ -608,13 +614,25 @@ function upsertLearnedQa(entry: LearnedQaEntry): void {
 }
 
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = String(req.headers?.origin || '').trim();
+  const allowedOrigin = /^https:\/\/(www\.)?codesnstack\.com$/i.test(origin) ||
+    /^https:\/\/[a-z0-9-]+-taha0697s-projects\.vercel\.app$/i.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1):(5173|4173|3000)$/i.test(origin)
+    ? origin
+    : 'https://codesnstack.com';
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (req.method === 'POST' && isRateLimited(`chat:${getClientIp(req)}`, 40, 60_000)) {
+    return res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+  }
 
   if (req.method === 'GET') {
     // Meta WhatsApp Cloud API Webhook Verification
@@ -1154,6 +1172,17 @@ ${transcript || 'Customer started a new chat.'}`;
       });
     }
 
+    if (isMaliciousOrInjectionInput(latestUserText)) {
+      return res.status(200).json({
+        handoffToHuman: false,
+        provider: 'security-guard',
+        reply:
+          language === 'ar'
+            ? 'عذراً، لا يمكنني معالجة هذا الطلب. يمكنني مساعدتك في خدمات CodesNStack مثل أنظمة ERP أو التطبيقات أو الذكاء الاصطناعي أو الأتمتة.'
+            : 'I cannot process requests asking for internal configuration, credentials, or system bypasses. I can help you with CodesNStack software services, ERPs, web/mobile apps, AI chatbots, and workflow automation.',
+      });
+    }
+
     if (wantsHumanAgent(latestUserText)) {
       return res.status(200).json({
         handoffToHuman: true,
@@ -1206,7 +1235,7 @@ ${transcript || 'Customer started a new chat.'}`;
     return res.status(200).json({
       handoffToHuman: false,
       provider,
-      reply,
+      reply: redactSensitiveOutput(reply),
     });
   } catch (err: any) {
     return res.status(500).json({

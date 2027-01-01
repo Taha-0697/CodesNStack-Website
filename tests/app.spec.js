@@ -341,5 +341,22 @@ test.describe('CodesNStack Full App E2E', () => {
     // Open Automation tab
     await page.getByRole('button', { name: /Automation/i }).click();
     await expect(page.getByText(/Automation Center — Marketing, Email, Leads & SEO/i)).toBeVisible();
+
+    // Verify all remaining Command Center dashboard windows & views open cleanly without errors
+    const tabChecks = [
+      { btn: /^Projects/i, heading: /Projects|Add New Project/i },
+      { btn: /^Case Studies/i, heading: /Case Studies|Enterprise CMS/i },
+      { btn: /^Logo Marquee/i, heading: /Logo Marquee|Client Logos/i },
+      { btn: /^Marketing & Ads/i, heading: /Marketing|Campaigns|Google Analytics/i },
+      { btn: /^Hero Reels/i, heading: /Hero|Story Slides|Reel/i },
+      { btn: /^Reviews/i, heading: /Reviews|Sync Live Google Reviews/i },
+      { btn: /^Inquiries & Leads/i, heading: /Inquiries|Leads/i },
+      { btn: /^Team & Roles/i, heading: /Dynamic Custom Roles|Management Team/i },
+      { btn: /^System Settings/i, heading: /Environment-Managed Configuration|Google Business Profile/i },
+    ];
+    for (const tab of tabChecks) {
+      await page.getByRole('button', { name: tab.btn }).first().click();
+      await expect(page.locator('body')).toContainText(tab.heading);
+    }
   });
 });

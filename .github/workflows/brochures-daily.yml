@@ -1,4 +1,4 @@
-name: AI Brochures & Flyers (12h — 4 New Flyers + Neon DB + PDF)
+name: AI Brochures & Flyers (8h — 4 New Flyers + Neon DB + PDF)
 
 concurrency:
   group: daily-ai-brochures
@@ -6,8 +6,8 @@ concurrency:
 
 on:
   schedule:
-    # Runs every 12 hours at 00:00 and 12:00 UTC
-    - cron: '0 */12 * * *'
+    # Runs every 8 hours at 02:00, 10:00, and 18:00 UTC.
+    - cron: '0 2,10,18 * * *'
   workflow_dispatch:
 
 jobs:
@@ -83,8 +83,11 @@ jobs:
           META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
           WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
           WHATSAPP_ADMIN_NUMBER: ${{ secrets.WHATSAPP_ADMIN_NUMBER }}
-          META_GRAPH_VERSION: 'v20.0'
-          ALERT_TITLE: 'AI Brochures (12h) Failed'
-          ALERT_DETAILS: 'Generating or syncing the 4 consultation brochures every 12 hours failed.'
+          WHATSAPP_REPORT_TEMPLATE_NAME: ${{ vars.WHATSAPP_REPORT_TEMPLATE_NAME }}
+          WHATSAPP_REPORT_TEMPLATE_LANGUAGE: ${{ vars.WHATSAPP_REPORT_TEMPLATE_LANGUAGE || 'en' }}
+          WHATSAPP_ADMIN_OPTED_IN: ${{ vars.WHATSAPP_ADMIN_OPTED_IN }}
+          META_GRAPH_VERSION: 'v27.0'
+          ALERT_TITLE: 'AI Brochures (8h) Failed'
+          ALERT_DETAILS: 'Generating or syncing the scheduled consultation brochures failed.'
           ALERT_URL: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
         run: node scripts/notify-whatsapp.mjs

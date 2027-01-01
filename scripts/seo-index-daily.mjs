@@ -10,12 +10,8 @@ const today = new Date().toISOString().slice(0, 10);
 const sitemapRaw = fs.readFileSync(sitemapPath, 'utf8');
 const urls = Array.from(sitemapRaw.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g), (m) => m[1].trim()).filter(Boolean);
 
-// 1. Refresh <lastmod> dates in sitemap.xml so crawlers detect daily freshness
-const updatedSitemap = sitemapRaw.replace(/<lastmod>.*?<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
-if (updatedSitemap !== sitemapRaw) {
-  fs.writeFileSync(sitemapPath, updatedSitemap, 'utf8');
-  console.log(`[seo-index] Updated ${urls.length} sitemap <lastmod> dates to ${today}.`);
-}
+// Sitemap <lastmod> values describe real content edits; never bump them just
+// because this health-check ran.
 
 // 2. Verify live HTTP status for every sitemap URL
 const urlChecks = [];
@@ -75,8 +71,9 @@ fs.writeFileSync(
       healthyCount: healthyUrls.length,
       failedCount: failedUrls.length,
       indexNowStatus,
+      sitemapLastmodPolicy: 'Unchanged by this health check; dates represent source content updates only.',
       googleNote:
-        'Google crawls sitemap.xml automatically via Search Console (no anonymous ping endpoint since 2023).',
+        'Google sitemap monitoring uses the Search Console API report; sitemap submission/processing is monitored there. IndexNow is separate and does not submit URLs to Google.',
       results: urlChecks,
     },
     null,
