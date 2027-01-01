@@ -94,6 +94,39 @@ function validateSrt(relFile, label) {
   return { label, file: relFile, ok, cues, errors: ok ? [] : [`Invalid SRT (cues=${cues})`] };
 }
 
+function resolveFfprobe() {
+  const candidates = [
+    process.env.FFPROBE_PATH,
+    'ffprobe',
+    '/usr/bin/ffprobe',
+    '/usr/local/bin/ffprobe',
+  ].filter(Boolean);
+
+  for (const bin of candidates) {
+    try {
+      execFileSync(bin, ['-version'], { stdio: 'ignore' });
+      return bin;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
+const FFPROBE_BIN = resolveFfprobe();
+
+function probeVideo(filePath) {
+  if (!FFPROBE_BIN) {
+    throw new Error('ffprobe not found on PATH (install ffmpeg via apt-get install -y ffmpeg or set FFPROBE_PATH)');
+  }
+  const out = execFileSync(
+    FFPROBE_BIN,
+    ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  return JSON.parse(out);
+}
+
 const explicitReport = process.argv.find((a) => a.startsWith('--report='))?.split('=')[1];
 const reportPath = explicitReport ? path.resolve(explicitReport) : findLatestReport(videosRoot);
 
