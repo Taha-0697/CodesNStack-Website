@@ -1,15 +1,15 @@
-# CodesNStack LINKEDIN Post (2027-01-01 · PM UTC)
+# CodesNStack LINKEDIN Post (2027-01-02 · AM UTC)
 
-_Theme:_ **Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo**  
-_Pillar:_ Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo  
+_Theme:_ **Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits**  
+_Pillar:_ Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
 _Video Publish Status:_ `pending_publish`  
-_Image:_ `social-media/linkedin/2027-01-01/codesnstack-linkedin-20270101T231756000Z-53215056092.png` (`branded-render:png`)
+_Image:_ `social-media/linkedin/2027-01-02/codesnstack-linkedin-20270102T112216216Z-53290272452.png` (`branded-render:png`)
 
 ---
 
-Still running a growing company on a 47-tab spreadsheet named "FINAL_v9_REAL"? Let's talk about Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo.
+Fun fact: customers don't wait 6 hours for a manual reply anymore. Here is how Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits fixes that.
 
 What breaks first when a business scales on duct-taped tools:
 • Manual handoffs that lose warm leads after hours

@@ -1,17 +1,17 @@
-# CodesNStack FACEBOOK Post (2027-01-01 · PM UTC)
+# CodesNStack FACEBOOK Post (2027-01-02 · AM UTC)
 
-_Theme:_ **Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo**  
-_Pillar:_ Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo  
+_Theme:_ **Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits**  
+_Pillar:_ Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits  
 _Provider:_ `template-rotated`  
 _Publish Status:_ `pending_publish`  
 _Video Publish Status:_ `pending_publish`  
-_Image:_ `social-media/facebook/2027-01-01/codesnstack-facebook-20270101T231756000Z-53215056092.png` (`branded-render:png`)
+_Image:_ `social-media/facebook/2027-01-02/codesnstack-facebook-20270102T112216216Z-53290272452.png` (`branded-render:png`)
 
 ---
 
 Be honest—how many hours did your team lose this week to manual follow-ups and slow software?
 
-With Why Growing Companies Outgrow Spreadsheets — When to Move to a Custom ERP vs. Odoo, CodesNStack turns messy office workflows into fast, automated systems:
+With Fixing Slow, Vulnerable WordPress & WooCommerce Stores Before Peak Sales Traffic Hits, CodesNStack turns messy office workflows into fast, automated systems:
 • Custom ERPs, Odoo & SaaS Dashboards
 • AI Chatbots that reply & qualify leads 24/7
 • High-speed Web, Mobile, Shopify & WordPress builds
