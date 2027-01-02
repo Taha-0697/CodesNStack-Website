@@ -1,15 +1,15 @@
-# CodesNStack Google Business Profile Post (2027-01-01 · PM UTC)
+# CodesNStack Google Business Profile Post (2027-01-02 · AM UTC)
 
-**Service:** Technical SEO & Core Web Vitals Optimization  
-**Target URL:** https://codesnstack.com/services/seo-performance  
+**Service:** Cloud Architecture & 24/7 DevOps Operations  
+**Target URL:** https://codesnstack.com/services/cloud-devops  
 **Status:** `draft_ready` | **Provider:** `template-rotated`  
-**Image:** google-posts/2027-01-01/codesnstack-gbp-20270101T201552995Z-53193495487.png
+**Image:** google-posts/2027-01-02/codesnstack-gbp-20270102T065728666Z-53263035017.png
 
 ---
 
-## Technical SEO & Core Web Vitals Optimization
+## Cloud Architecture & 24/7 DevOps Operations
 
-Looking to modernize operations with Technical SEO & Core Web Vitals Optimization? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/seo-performance to explore our approach and book a technical consultation.
+Looking to modernize operations with Cloud Architecture & 24/7 DevOps Operations? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/cloud-devops to explore our approach and book a technical consultation.
 
 **Key Points:**
 - Senior architecture & clean scalable delivery
