@@ -1,19 +1,19 @@
 {
   "date": "2027-01-02",
-  "slot": "am",
-  "runKey": "20270102T065728666Z-53263035017",
-  "service": "Cloud Architecture & 24/7 DevOps Operations",
-  "serviceUrl": "https://codesnstack.com/services/cloud-devops",
+  "slot": "pm",
+  "runKey": "20270102T153924768Z-53318808090",
+  "service": "UI/UX Design & Figma Design Systems",
+  "serviceUrl": "https://codesnstack.com/services/ui-ux-design",
   "provider": "template-rotated",
-  "headline": "Cloud Architecture & 24/7 DevOps Operations",
-  "summary": "Looking to modernize operations with Cloud Architecture & 24/7 DevOps Operations? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/cloud-devops to explore our approach and book a technical consultation.",
+  "headline": "UI/UX Design & Figma Design Systems",
+  "summary": "Looking to modernize operations with UI/UX Design & Figma Design Systems? CodesNStack partners with growing teams from our headquarters in Muscat, Oman and across Pakistan, UAE, UK, USA, Germany, and Malaysia to build fast, secure, scalable software systems. From architecture discovery to automated testing and cloud deployment, we deliver measurable business outcomes without vendor lock-in. Visit https://codesnstack.com/services/ui-ux-design to explore our approach and book a technical consultation.",
   "keyPoints": [
     "Senior architecture & clean scalable delivery",
     "Automated QA, security hardening & fast performance",
     "Direct support from Muscat HQ & global engineers"
   ],
-  "image": "google-posts/2027-01-02/codesnstack-gbp-20270102T065728666Z-53263035017.png",
-  "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/google-posts/2027-01-02/codesnstack-gbp-20270102T065728666Z-53263035017.png",
+  "image": "google-posts/2027-01-02/codesnstack-gbp-20270102T153924768Z-53318808090.png",
+  "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/google-posts/2027-01-02/codesnstack-gbp-20270102T153924768Z-53318808090.png",
   "publishResult": {
     "status": "draft_ready",
     "reason": "Set GOOGLE_GBP_ACCESS_TOKEN, GOOGLE_GBP_ACCOUNT_ID, and GOOGLE_GBP_LOCATION_ID secrets to auto-publish to Google Business Profile."
