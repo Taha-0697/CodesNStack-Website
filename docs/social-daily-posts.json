@@ -43,21 +43,26 @@
   "episodePost": "",
   "publishResults": {
     "facebook": {
-      "status": "pending_publish",
+      "status": "published",
+      "id": "1534807136382932_122104425333602578",
+      "type": "photo",
       "video": {
-        "status": "pending_publish"
+        "status": "deferred_to_video_workflow"
       }
     },
     "instagram": {
-      "status": "pending_publish",
+      "status": "published",
+      "id": "18064561493563508",
+      "imageUrl": "https://raw.githubusercontent.com/Taha-0697/CodesNStack-Website/main/social-media/instagram/2027-01-02/codesnstack-instagram-20270102T181733394Z-53337842493.png",
       "video": {
-        "status": "pending_publish"
+        "status": "deferred_to_video_workflow"
       }
     },
     "linkedin": {
-      "status": "pending_publish",
+      "status": "skipped",
+      "reason": "Missing LINKEDIN_PUBLISH_ACCESS_TOKEN or LINKEDIN_ORG_URN",
       "video": {
-        "status": "pending_publish"
+        "status": "deferred_to_video_workflow"
       }
     }
   }
