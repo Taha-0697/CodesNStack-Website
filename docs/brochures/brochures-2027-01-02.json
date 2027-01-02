@@ -1,0 +1,70 @@
+{
+  "date": "2027-01-02",
+  "provider": "rotated-fallback",
+  "brochures": [
+    {
+      "id": "brochure-2027-01-02-1",
+      "iconKey": "code",
+      "accent": "from-blue-600/15 via-indigo-500/10 to-cyan-500/15 border-blue-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "High-Converting Next.js, React & Laravel Web Apps",
+      "titleAr": "منصات ويب سريعة ومهيأة لمحركات البحث لرفع التحويلات.",
+      "subtitleEn": "Fast, SEO-ready web platforms engineered for conversion.",
+      "subtitleAr": "منصات ويب سريعة ومهيأة لمحركات البحث لرفع التحويلات.",
+      "pointsEnJson": "[\"React.js, Next.js, TypeScript & PHP/Laravel backends\",\"Responsive UI/UX targeting Core Web Vitals LCP < 2.5s\",\"Automated Playwright QA & clean REST/GraphQL APIs\"]",
+      "pointsArJson": "[\"تطوير بـ React و Next.js و Laravel بأعلى معايير الأداء\",\"تصميم متجاوب وسرعة تحميل عالية لتحسين التحويل\",\"اختبارات جودة آلية وواجهات API منظمة\"]",
+      "category": "web-apps",
+      "displayOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2027-01-02-2",
+      "iconKey": "smartphone",
+      "accent": "from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border-emerald-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "Android (Kotlin), iOS (Swift) & Flutter Mobile Apps",
+      "titleAr": "تطبيقات أصيلة بـ Kotlin و Swift و Flutter سريعة وجذابة للمستخدمين.",
+      "subtitleEn": "Native Kotlin, Swift & Flutter apps built for speed and retention.",
+      "subtitleAr": "تطبيقات أصيلة بـ Kotlin و Swift و Flutter سريعة وجذابة للمستخدمين.",
+      "pointsEnJson": "[\"Android (Kotlin), iOS (Swift) & cross-platform Flutter\",\"Offline sync, push notifications & secure payments\",\"App Store & Google Play publishing with ongoing care\"]",
+      "pointsArJson": "[\"تطوير Android و iOS و Flutter بأداء عالٍ\",\"مزامنة دون اتصال وإشعارات فورية ودفع آمن\",\"نشر وإدارة التطبيقات على المتاجر الرسمية\"]",
+      "category": "mobile-apps",
+      "displayOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2027-01-02-3",
+      "iconKey": "bot",
+      "accent": "from-violet-500/15 via-purple-500/10 to-indigo-500/15 border-violet-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "AI Chatbots, LLM Agents & n8n Workflow Automation",
+      "titleAr": "مساعدون أذكياء وأتمتة n8n لتأهيل العملاء على مدار الساعة.",
+      "subtitleEn": "24/7 AI assistants & n8n workflows that qualify leads automatically.",
+      "subtitleAr": "مساعدون أذكياء وأتمتة n8n لتأهيل العملاء على مدار الساعة.",
+      "pointsEnJson": "[\"Custom AI chatbots, RAG knowledge bases & LLM agents\",\"n8n pipelines syncing CRM, WhatsApp, email & billing\",\"Strict safety guardrails with instant human handoff\"]",
+      "pointsArJson": "[\"روبوتات محادثة ذكية وبحث معرفي RAG ووكلاء LLM\",\"ربط n8n مع CRM و WhatsApp والبريد والفوترة\",\"ضوابط أمان دقيقة مع تحويل فوري للفريق البشري\"]",
+      "category": "ai-automation",
+      "displayOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "brochure-2027-01-02-4",
+      "iconKey": "globe",
+      "accent": "from-amber-500/15 via-orange-500/10 to-rose-500/15 border-amber-400/30",
+      "badgeEn": "Service Focus",
+      "badgeAr": "خدمة مميزة",
+      "titleEn": "WordPress, Shopify & WooCommerce Growth Acceleration",
+      "titleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "subtitleEn": "High-converting Shopify, WordPress & WooCommerce stores tuned for SEO.",
+      "subtitleAr": "متاجر Shopify و WordPress و WooCommerce سريعة ومحسّنة للمبيعات.",
+      "pointsEnJson": "[\"Custom Shopify & WordPress themes built for speed\",\"Streamlined checkout, Stripe/PayPal & shipping sync\",\"Technical SEO, JSON-LD schema & Core Web Vitals\"]",
+      "pointsArJson": "[\"تصاميم Shopify و WordPress مخصصة وسريعة\",\"تحسين الدفع والشحن وتكامل Stripe و PayPal\",\"تهيئة SEO تقني ومخططات JSON-LD وسرعة الأداء\"]",
+      "category": "ecommerce-cms",
+      "displayOrder": 4,
+      "isActive": true
+    }
+  ]
+}
